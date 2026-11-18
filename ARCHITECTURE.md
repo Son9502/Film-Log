@@ -174,7 +174,7 @@ Apart from rolls and frames, there's no conflict resolution: remote rows overwri
 - After import, the app verifies each scan can be fetched back and stamps `rolls.backed_up_at` / `backed_up_count`.
 
 ### Development calculator, chemical sets and batches
-- `src/utils/devCalc.ts` is pure: B&W lookups by film/developer/dilution, push/pull curves, temperature compensation, and fixed-temperature C-41/E-6/ECN-2 kits. Reference data is bundled (`src/constants/devData*.ts`), not stored in Supabase.
+- `src/utils/devCalc.ts` is pure: B&W lookups by film/developer/dilution, push/pull curves, temperature compensation, and fixed-temperature C-41/E-6/ECN-2 kits. `tempWarnings()` flags B&W temperatures outside 18–26 °C (where the chart clamps), warm 24–26 °C, and developer times under 5 minutes; `pushRangeNote()` flags push/pull past a curve's reference points (extrapolated). Both appear as notes in the calculator and, deduplicated across rolls, in the batch plan. Reference data is bundled (`src/constants/devData*.ts`), not stored in Supabase.
 - The Develop tab lists chemical sets, recent batches and links to the calculator. `src/utils/filmMatch.ts` maps the app's film stocks onto the calculator's reference data; `src/utils/batchPlan.ts` computes each picked roll's time and blocks bad combinations (different processes, remjet mixed with non-remjet, times more than 5% apart, no recipe for the film).
 - Chemical sets (`chemical_sets`) track shelf life and capacity (`src/utils/chemistry.ts`). A batch (`dev_batches`) stores its roll IDs, the time and temperature used, and on finish writes development fields onto each roll and moves them to In Scanning.
 

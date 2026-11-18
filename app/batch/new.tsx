@@ -88,8 +88,11 @@ export default function NewBatchScreen() {
     ? temperatureToCelsius(parseFloat(tempText), temperatureUnit)
     : undefined;
   const plan = useMemo(
-    () => planBatch({ rolls: pickedRolls, stocks: filmStocks, set: chemSet, tempC: tempOverride, today: todayISO() }),
-    [pickedRolls, filmStocks, chemSet, tempOverride]
+    () => planBatch({
+      rolls: pickedRolls, stocks: filmStocks, set: chemSet, tempC: tempOverride, today: todayISO(),
+      formatTemp: (c) => formatTemperature(c, temperatureUnit),
+    }),
+    [pickedRolls, filmStocks, chemSet, tempOverride, temperatureUnit]
   );
   const time = timeText ?? (plan.seconds ? formatDuration(plan.seconds) : "");
   const temp = tempText ?? (plan.tempC != null ? String(temperatureFromCelsius(plan.tempC, temperatureUnit)) : "");

@@ -10,6 +10,8 @@ export const HELP = {
     "Shooting → To Develop (finished, waiting) → In Development (you're developing it) or In Lab (a lab has it) → In Scanning (developed, waiting for scans) → Archived (scanned and done). The buttons only offer the next valid step.",
   pushPull:
     "Pushing means shooting film at a higher ISO than the box says (400 film at 800) and developing it longer to make up for it. Pulling is the reverse. Each doubling of ISO is one stop. Film Log works it out from the box speed and the ISO you shot at.",
+  temperature:
+    "B&W developer is normally used at 20°C (68°F). Film Log adjusts the time between 18°C and 26°C (64–79°F). Colder than that, development is slow and uneven; warmer, the emulsion softens and can crack (reticulation). Keep the stop, fixer and wash within a few degrees of the developer.",
   expired:
     "Old film loses sensitivity, so it's usually given extra exposure: about a stop per decade past expiry, less if it was kept cold, more for fast film. It's then developed as normal (box speed), not pulled, because the extra exposure only makes up for its age.",
   batches:
@@ -29,6 +31,7 @@ export const HELP = {
 export const FAQ: { q: string; a: string }[] = [
   { q: "How do roll statuses work?", a: HELP.statuses },
   { q: "What do push and pull mean?", a: HELP.pushPull },
+  { q: "What temperature should B&W developer be?", a: HELP.temperature },
   { q: "How does expired film work?", a: HELP.expired },
   { q: "Why won't a batch take some rolls?", a: HELP.batches },
   { q: "How are scans matched to frames?", a: HELP.scanMatching },

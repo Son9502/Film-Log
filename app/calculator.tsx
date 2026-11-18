@@ -76,6 +76,7 @@ export default function CalculatorScreen() {
     const r = calculateDevTime({
       recipes: BW_RECIPES, filmStockId: filmId, developerId: devId, dilution: dil,
       shotIso, tempC, pushCurve: bwCurve.curve, tempChart: BW_TEMP_CHART,
+      formatTemp: (c) => formatTemperature(c, temperatureUnit),
     });
     if (r) {
       const notes = r.stops !== 0 ? [...r.notes, `Using ${bwCurve.label}.`] : r.notes;
@@ -150,7 +151,7 @@ export default function CalculatorScreen() {
         </View>
         {isBW ? (
           <View style={s.col}>
-            <Text style={s.label}>Temp °{temperatureUnit}</Text>
+            <HelpLabel style={s.label} text={HELP.temperature}>{`Temp °${temperatureUnit}`}</HelpLabel>
             <TextInput style={s.input} value={temp ?? String(defaultTemp)} onChangeText={setTemp} keyboardType="decimal-pad" />
           </View>
         ) : (

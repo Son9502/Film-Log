@@ -37,7 +37,8 @@ function planRoll(
   roll: Roll,
   stock: FilmStock | undefined,
   set: ChemicalSet,
-  tempOverride: number | undefined
+  tempOverride: number | undefined,
+  formatTemp?: (celsius: number) => string
 ): RollPlan {
   const label = roll.name || stock?.name || "Unknown film";
   const shotIso = parseInt(roll.iso, 10) || stock?.iso || 0;
@@ -67,7 +68,7 @@ function planRoll(
     const curve = bwPushCurve(set.chemistryId, match.calcId);
     const r = calculateDevTime({
       recipes: BW_RECIPES, filmStockId: match.calcId, developerId: set.chemistryId, dilution,
-      shotIso: devIso(recipe.exposureIso || match.boxIso), tempC, pushCurve: curve.curve, tempChart: BW_TEMP_CHART,
+      shotIso: devIso(recipe.exposureIso || match.boxIso), tempC, pushCurve: curve.curve, tempChart: BW_TEMP_CHART, formatTemp,
     });
     if (!r) return base;
     return { ...base, seconds: r.timeSeconds, tempC, stops: r.stops, notes: [...base.notes, ...r.notes] };
@@ -89,12 +90,13 @@ export function planBatch(input: {
   set: ChemicalSet | undefined;
   tempC?: number;
   today: string;
+  formatTemp?: (celsius: number) => string;
 }): BatchPlan {
   const { rolls, stocks, set, today } = input;
   const plan: BatchPlan = { rolls: [], seconds: null, tempC: null, blockers: [], warnings: [] };
   if (!set || rolls.length === 0) return plan;
 
-  plan.rolls = rolls.map((r) => planRoll(r, stocks.find((s) => s.id === r.filmStockId), set, input.tempC));
+  plan.rolls = rolls.map((r) => planRoll(r, stocks.find((s) => s.id === r.filmStockId), set, input.tempC, input.formatTemp));
 
   const unknown = plan.rolls.filter((p) => !p.match);
   if (unknown.length > 0) {
@@ -147,7 +149,12 @@ export function planBatch(input: {
     }
   }
 
-  for (const p of matched) for (const n of p.notes) plan.warnings.push(`${p.label}: ${n}`);
+  // A note several rolls share (a temperature warning, say) is listed once with their names.
+  const byNote = new Map<string, string[]>();
+  for (const p of matched) for (const n of p.notes) byNote.set(n, [...(byNote.get(n) ?? []), p.label]);
+  for (const [n, labels] of byNote) {
+    plan.warnings.push(labels.length === matched.length && matched.length > 1 ? n : `${labels.join(", ")}: ${n}`);
+  }
 
   const st = chemSetStatus(set, today);
   if (st.expired) plan.warnings.push("This chemical set is past its shelf life.");
