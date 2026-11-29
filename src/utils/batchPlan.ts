@@ -15,6 +15,8 @@ export interface RollPlan {
   seconds: number | null;
   tempC: number | null;
   notes: string[];
+  /** Risks to the film from the calculator; shown in red. */
+  warnings: string[];
 }
 
 export interface BatchPlan {
@@ -24,6 +26,8 @@ export interface BatchPlan {
   tempC: number | null;
   blockers: string[];
   warnings: string[];
+  /** Risks to the film (temperature, very short times, guessed push/pull times), each listed once; shown in red. */
+  risks: string[];
   /** Rolls need noticeably different times; no shared time is suggested. */
   timeMismatch?: boolean;
 }
@@ -46,7 +50,7 @@ function planRoll(
   // Reference data for a different process than the user set doesn't apply.
   const found = stock ? matchFilm(stock) : null;
   const match = found && found.process === process ? found : null;
-  const base: RollPlan = { rollId: roll.id, label, match, process, shotIso, stops: 0, seconds: null, tempC: null, notes: [] };
+  const base: RollPlan = { rollId: roll.id, label, match, process, shotIso, stops: 0, seconds: null, tempC: null, notes: [], warnings: [] };
   if (!match) return base;
 
   // Extra exposure for the film's age isn't a pull: develop as if rated that much faster.
@@ -71,7 +75,7 @@ function planRoll(
       shotIso: devIso(recipe.exposureIso || match.boxIso), tempC, pushCurve: curve.curve, tempChart: BW_TEMP_CHART, formatTemp,
     });
     if (!r) return base;
-    return { ...base, seconds: r.timeSeconds, tempC, stops: r.stops, notes: [...base.notes, ...r.notes] };
+    return { ...base, seconds: r.timeSeconds, tempC, stops: r.stops, notes: [...base.notes, ...r.notes], warnings: r.warnings };
   }
 
   const kit = COLOR_KITS.find((k) => k.id === set.chemistryId);
@@ -81,7 +85,7 @@ function planRoll(
   });
   if (!r) return base;
   const dev = kit.steps.find((s) => s.isDevelop);
-  return { ...base, seconds: r.developSeconds, tempC: dev?.tempC ?? null, stops: r.stops, notes: [...base.notes, ...r.notes] };
+  return { ...base, seconds: r.developSeconds, tempC: dev?.tempC ?? null, stops: r.stops, notes: [...base.notes, ...r.notes], warnings: r.warnings };
 }
 
 export function planBatch(input: {
@@ -93,7 +97,7 @@ export function planBatch(input: {
   formatTemp?: (celsius: number) => string;
 }): BatchPlan {
   const { rolls, stocks, set, today } = input;
-  const plan: BatchPlan = { rolls: [], seconds: null, tempC: null, blockers: [], warnings: [] };
+  const plan: BatchPlan = { rolls: [], seconds: null, tempC: null, blockers: [], warnings: [], risks: [] };
   if (!set || rolls.length === 0) return plan;
 
   plan.rolls = rolls.map((r) => planRoll(r, stocks.find((s) => s.id === r.filmStockId), set, input.tempC, input.formatTemp));
@@ -149,12 +153,16 @@ export function planBatch(input: {
     }
   }
 
-  // A note several rolls share (a temperature warning, say) is listed once with their names.
-  const byNote = new Map<string, string[]>();
-  for (const p of matched) for (const n of p.notes) byNote.set(n, [...(byNote.get(n) ?? []), p.label]);
-  for (const [n, labels] of byNote) {
-    plan.warnings.push(labels.length === matched.length && matched.length > 1 ? n : `${labels.join(", ")}: ${n}`);
-  }
+  // A note or risk several rolls share (a temperature warning, say) is listed once with their names.
+  const listOnce = (pick: (p: RollPlan) => string[], out: string[]) => {
+    const byText = new Map<string, string[]>();
+    for (const p of matched) for (const n of pick(p)) byText.set(n, [...(byText.get(n) ?? []), p.label]);
+    for (const [n, labels] of byText) {
+      out.push(labels.length === matched.length && matched.length > 1 ? n : `${labels.join(", ")}: ${n}`);
+    }
+  };
+  listOnce((p) => p.notes, plan.warnings);
+  listOnce((p) => p.warnings, plan.risks);
 
   const st = chemSetStatus(set, today);
   if (st.expired) plan.warnings.push("This chemical set is past its shelf life.");

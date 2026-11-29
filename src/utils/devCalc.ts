@@ -53,6 +53,8 @@ export interface CalcResult {
   stops: number;
   agitation: string;
   notes: string[];
+  /** Risks to the film (temperature, very short times, guessed push/pull times); shown in red. */
+  warnings: string[];
 }
 
 export const stopsFromBox = (boxIso: number, shotIso: number) =>
@@ -162,6 +164,7 @@ export function calculateDevTime(input: CalcInput): CalcResult | null {
   const recipe = matching.find((r) => r.filmStockId === input.filmStockId) ?? matching[0];
 
   const notes: string[] = [];
+  const warnings: string[] = [];
   let stops = 0;
   let seconds = recipe.timeSeconds;
 
@@ -174,7 +177,7 @@ export function calculateDevTime(input: CalcInput): CalcResult | null {
     } else if (stops !== 0) {
       seconds = applyPush(seconds, stops, input.pushCurve);
       const range = pushRangeNote(stops, input.pushCurve);
-      if (range) notes.push(range);
+      if (range) warnings.push(range);
     }
   } else if (!recipe.push && !recipe.pull) {
     notes.push("Time isn't ISO-specific for this developer.");
@@ -182,7 +185,7 @@ export function calculateDevTime(input: CalcInput): CalcResult | null {
 
   if (input.tempChart && input.tempChart.length > 0 && recipe.tempC != null) {
     seconds *= tempFactor(input.tempChart, input.tempC) / tempFactor(input.tempChart, recipe.tempC);
-    notes.push(...tempWarnings(input.tempC, Math.round(seconds), input.formatTemp));
+    warnings.push(...tempWarnings(input.tempC, Math.round(seconds), input.formatTemp));
   }
 
   return {
@@ -192,6 +195,7 @@ export function calculateDevTime(input: CalcInput): CalcResult | null {
     stops,
     agitation: recipe.agitation,
     notes,
+    warnings,
   };
 }
 
@@ -208,6 +212,8 @@ export interface KitResult {
   baseSeconds: number;
   stops: number;
   notes: string[];
+  /** Risks to the film (guessed push/pull times); shown in red. */
+  warnings: string[];
 }
 
 /** Color kits run at a fixed temperature, so only push/pull and reuse change the developer time. */
@@ -215,15 +221,16 @@ export function calculateKitTime(input: KitInput): KitResult | null {
   const dev = input.kit.steps.find((s) => s.isDevelop);
   if (!dev) return null;
   const notes: string[] = [];
+  const warnings: string[] = [];
   const stops = input.boxIso > 0 && input.shotIso > 0 ? stopsFromBox(input.boxIso, input.shotIso) : 0;
   let seconds = stops !== 0 ? applyPush(dev.timeSeconds, stops, input.pushCurve) : dev.timeSeconds;
   const range = stops !== 0 ? pushRangeNote(stops, input.pushCurve) : null;
-  if (range) notes.push(range);
+  if (range) warnings.push(range);
   if (input.rollsDeveloped > 0 && input.kit.exhaustionPctPerRoll > 0) {
     seconds *= 1 + input.rollsDeveloped * input.kit.exhaustionPctPerRoll;
     notes.push(`+${Math.round(input.kit.exhaustionPctPerRoll * 100)}% per roll already processed (${input.rollsDeveloped}). Follow your kit's reuse chart.`);
   }
-  return { developSeconds: Math.round(seconds), baseSeconds: dev.timeSeconds, stops, notes };
+  return { developSeconds: Math.round(seconds), baseSeconds: dev.timeSeconds, stops, notes, warnings };
 }
 
 /** Steps with the develop time replaced and remjet-only steps filtered. */

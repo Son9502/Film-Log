@@ -122,11 +122,12 @@ describe("warnings", () => {
   });
   it("adds temperature warnings to the B&W time", () => {
     const r = calculateDevTime({ ...base, shotIso: 400, tempC: 30, tempChart: BW_TEMP_CHART })!;
-    expect(r.notes.join(" ")).toMatch(/Too warm/);
+    expect(r.warnings.join(" ")).toMatch(/Too warm/);
+    expect(r.notes).toEqual([]);
     const short = calculateDevTime({ ...base, filmStockId: "fp", developerId: "perc", shotIso: 64, tempC: 26, tempChart: BW_TEMP_CHART })!;
     expect(short.timeSeconds).toBeLessThan(SHORT_DEV_SECONDS);
-    expect(short.notes.join(" ")).toMatch(/^Warm.*Under 5 minutes/);
-    expect(calculateDevTime({ ...base, shotIso: 400, tempC: 20, tempChart: BW_TEMP_CHART })!.notes).toEqual([]);
+    expect(short.warnings.join(" ")).toMatch(/^Warm.*Under 5 minutes/);
+    expect(calculateDevTime({ ...base, shotIso: 400, tempC: 20, tempChart: BW_TEMP_CHART })!.warnings).toEqual([]);
   });
   it("flags pushes and pulls past the reference data", () => {
     expect(pushRangeNote(3, PUSH_CURVES.bwStandard)).toBeNull();
@@ -134,9 +135,9 @@ describe("warnings", () => {
     expect(pushRangeNote(-2, PUSH_CURVES.bwStandard)).toMatch(/past -1 stop/);
     expect(pushRangeNote(2, PUSH_CURVES.c41)).toBeNull();
     expect(pushRangeNote(3, PUSH_CURVES.c41)).toMatch(/past \+2 stops/);
-    expect(calculateDevTime({ ...base, shotIso: 6400 })!.notes.join(" ")).toMatch(/estimate/);
+    expect(calculateDevTime({ ...base, shotIso: 6400 })!.warnings.join(" ")).toMatch(/estimate/);
     const kit = COLOR_KITS.find((k) => k.process === "C-41")!;
     const r = calculateKitTime({ kit, shotIso: 1600, boxIso: 200, pushCurve: PUSH_CURVES.c41, rollsDeveloped: 0 })!;
-    expect(r.notes.join(" ")).toMatch(/past \+2 stops/);
+    expect(r.warnings.join(" ")).toMatch(/past \+2 stops/);
   });
 });

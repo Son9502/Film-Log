@@ -70,12 +70,12 @@ describe("planBatch", () => {
 
   it("lists a temperature warning once for the whole batch", () => {
     const hot = planBatch({ rolls: [roll("a", "hp5-plus", "400"), roll("b", "hp5-plus", "400")], stocks, set: bwSet(), tempC: 30, today });
-    const tooWarm = hot.warnings.filter((w) => /Too warm/.test(w));
+    const tooWarm = hot.risks.filter((w) => /Too warm/.test(w));
     expect(tooWarm).toHaveLength(1);
     expect(tooWarm[0]).toMatch(/^Too warm/);
     const one = planBatch({ rolls: [roll("a", "hp5-plus", "400")], stocks, set: bwSet(), tempC: 17, today });
-    expect(one.warnings.some((w) => /: Below 18°C/.test(w))).toBe(true);
-    expect(planBatch({ rolls: [roll("a", "hp5-plus", "400")], stocks, set: bwSet(), tempC: 20, today }).warnings).toEqual([]);
+    expect(one.risks.some((w) => /: Below 18°C/.test(w))).toBe(true);
+    expect(planBatch({ rolls: [roll("a", "hp5-plus", "400")], stocks, set: bwSet(), tempC: 20, today }).risks).toEqual([]);
   });
 
   it("blocks films with different base times", () => {

@@ -216,6 +216,7 @@ export default function NewBatchScreen() {
       ) : null}
 
       {plan.blockers.map((b) => <Text key={b} style={s.error}>✕ {b}</Text>)}
+      {plan.risks.map((w) => <Text key={w} style={s.danger} accessibilityRole="alert">⚠ {w}</Text>)}
       {plan.warnings.map((w, i) => (
         <Text key={w} style={[s.warn, plan.timeMismatch && i === 0 && s.notice]}>⚠ {w}</Text>
       ))}
@@ -307,6 +308,7 @@ const s = StyleSheet.create({
   rollSub: { fontSize: 10, color: COLORS.textMuted, fontFamily: mono, marginTop: 2 },
   hint: { fontSize: 11, color: COLORS.textMuted, fontFamily: mono, marginTop: 10 },
   warn: { fontSize: 11, color: COLORS.amberLight, fontFamily: mono, marginTop: 8 },
+  danger: { fontSize: 12, color: COLORS.dangerLight, fontFamily: mono, marginTop: 10, lineHeight: 17, borderWidth: 1, borderColor: COLORS.danger, borderLeftWidth: 3, borderLeftColor: COLORS.dangerLight, backgroundColor: COLORS.dangerBg, padding: 10 },
   empty: { fontSize: 12, color: COLORS.textMuted, fontFamily: mono, lineHeight: 18, marginBottom: 12 },
   link: { fontSize: 11, color: COLORS.amberLight, fontFamily: mono, marginTop: 10 },
   mix: { fontSize: 12, color: COLORS.amberLight, fontFamily: mono, marginTop: 8, lineHeight: 17 },
