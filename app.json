@@ -17,8 +17,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#0d0d0d",
-        "foregroundImage": "./assets/icon.png"
+        "backgroundColor": "#101820",
+        "foregroundImage": "./assets/adaptive-icon.png"
       },
       "package": "com.sotieojo.filmlog",
       "permissions": [
@@ -37,10 +37,15 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0d0d0d"
+          "backgroundColor": "#101820",
+          "image": "./assets/adaptive-icon.png",
+          "imageWidth": 200
         }
       ]
     ],
-    "scheme": "filmlog"
+    "scheme": "filmlog",
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
   }
 }
