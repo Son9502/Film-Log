@@ -16,6 +16,7 @@ import { backOrReplace } from "@/utils/navigation";
 import { useScanImportFrames } from "@/utils/useScanImportFrames";
 import { useKeepAwakeWhile } from "@/utils/useKeepAwakeWhile";
 import { assignScanFrames, identifyScanFiles } from "@/utils/scanImport";
+import { themedStyles } from "@/theme/themedStyles";
 
 const IMAGE_EXTS = /\.(jpg|jpeg|png|heic|heif|tiff|tif)$/i;
 
@@ -423,7 +424,7 @@ export default function ImportScansScreen() {
 
 // ── Styles ────────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.bg, padding: 16 },
   center: { flex: 1, backgroundColor: COLORS.bg, justifyContent: "center", alignItems: "center", padding: 24 },
   listContent: { paddingBottom: 32 },
@@ -501,4 +502,4 @@ const s = StyleSheet.create({
   pickerOptionMuted: { fontSize: 13, color: COLORS.textDim, fontFamily: FONTS.sans },
   pickerCancel: { paddingVertical: 16, alignItems: "center" },
   pickerCancelText: { fontSize: 14, color: COLORS.textMuted, fontFamily: FONTS.sans, letterSpacing: 1 },
-});
+}));

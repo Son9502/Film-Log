@@ -11,6 +11,7 @@ import {
 } from "@/constants/devData";
 import { calculateDevTime, calculateKitTime, buildSteps, formatDuration, ProcessStep } from "@/utils/devCalc";
 import { formatTemperature, temperatureToCelsius, temperatureFromCelsius } from "@/utils/units";
+import { themedStyles } from "@/theme/themedStyles";
 
 type Process = "B&W" | "C-41" | "E-6" | "ECN-2";
 const PROCESSES: Process[] = ["B&W", "C-41", "E-6", "ECN-2"];
@@ -221,7 +222,7 @@ export default function CalculatorScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.bg },
   tabs: { borderRadius: RADIUS.md, overflow: "hidden", flexDirection: "row", borderWidth: 1, borderColor: COLORS.border },
   tab: { flex: 1, paddingVertical: 10, alignItems: "center" },
@@ -247,4 +248,4 @@ const s = StyleSheet.create({
   saveBox: { marginTop: 16, borderTopWidth: 1, borderTopColor: COLORS.border, paddingTop: 14 },
   saveBtn: { borderRadius: RADIUS.md, marginTop: 10, backgroundColor: COLORS.amberDim, paddingVertical: 11, alignItems: "center" },
   saveBtnText: { color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 12, letterSpacing: 1 },
-});
+}));

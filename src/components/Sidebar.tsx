@@ -6,6 +6,7 @@ import { COLORS, FONTS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
 import { signOut } from "@/services/supabase";
 import { SIDEBAR_WIDTH } from "@/utils/layout";
+import { themedStyles } from "@/theme/themedStyles";
 
 type TabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>["tabBar"]>>[0];
 
@@ -62,7 +63,7 @@ export function Sidebar({ state, descriptors, navigateToTab }: TabBarProps) {
   );
 }
 
-const st = StyleSheet.create({
+const st = themedStyles(() => ({
   bar: {
     width: SIDEBAR_WIDTH, height: "100%", backgroundColor: COLORS.bgSidebar,
     borderRightWidth: 1, borderRightColor: COLORS.borderSubtle, paddingTop: 20, paddingBottom: 12,
@@ -79,4 +80,4 @@ const st = StyleSheet.create({
   },
   email: { flex: 1, minWidth: 0, fontFamily: FONTS.sans, fontSize: 12, color: COLORS.textMuted },
   signOut: { padding: 6, borderRadius: RADIUS.md },
-});
+}));

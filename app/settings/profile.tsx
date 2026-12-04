@@ -8,6 +8,7 @@ import * as ImagePicker from "expo-image-picker";
 import { COLORS, FONTS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
 import { uploadAvatar } from "@/services/supabase";
+import { themedStyles } from "@/theme/themedStyles";
 
 export default function ProfileSettingsScreen() {
   const router = useRouter();
@@ -208,7 +209,7 @@ export default function ProfileSettingsScreen() {
 
 const AVATAR_SIZE = 88;
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.bg },
   content: { padding: 20 },
 
@@ -298,4 +299,4 @@ const s = StyleSheet.create({
     paddingVertical: 14, alignItems: "center",
   },
   viewProfileText: { fontSize: 12, color: COLORS.textPrimary, fontFamily: FONTS.sans, letterSpacing: 1 },
-});
+}));

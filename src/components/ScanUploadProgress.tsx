@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { COLORS, FONTS } from "@/constants";
+import { themedStyles } from "@/theme/themedStyles";
 
 function WaitingMessage({ currentFile, processed }: { currentFile?: string; processed: number }) {
   const [elapsed, setElapsed] = useState(0);
@@ -49,7 +50,7 @@ export default function ScanUploadProgress({ uploaded, failed, total, currentFil
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { width: "100%", maxWidth: 480, alignItems: "center" },
   title: { color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 18, marginTop: 16 },
   track: { height: 12, width: "100%", backgroundColor: COLORS.bgElevated, borderWidth: 1, borderColor: COLORS.border, marginTop: 20 },
@@ -58,4 +59,4 @@ const styles = StyleSheet.create({
   details: { color: COLORS.textSecondary, fontFamily: FONTS.sans, fontSize: 14, marginTop: 8, textAlign: "center" },
   current: { color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 14, marginTop: 12, textAlign: "center" },
   hint: { color: COLORS.textMuted, fontFamily: FONTS.sans, fontSize: 14, lineHeight: 21, marginTop: 12, textAlign: "center" },
-});
+}));

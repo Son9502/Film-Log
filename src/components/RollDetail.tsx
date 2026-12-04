@@ -33,6 +33,7 @@ import { ScanViewer } from "@/components/ScanViewer";
 import { useLayout } from "@/hooks/useLayout";
 import { moreDetailsCount } from "@/utils/frameEditor";
 import { contactSheetColumns } from "@/utils/layout";
+import { themedStyles } from "@/theme/themedStyles";
 
 // ── Geocoding helper ─────────────────────────────────────────────────────────
 // Converts a text location (e.g. "Seattle, WA") to lat/lng.
@@ -2287,7 +2288,7 @@ export function RollDetail({ rollId: id, embedded = false, onDeleted }: RollDeta
 
 // ── Styles ────────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.bg },
   center: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: COLORS.bg },
   notFound: { color: COLORS.textMuted, fontFamily: FONTS.sans },
@@ -2460,9 +2461,9 @@ const s = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 }, elevation: 6,
   },
   fabText: { fontSize: 28, color: COLORS.bg, fontWeight: "bold", lineHeight: 32 },
-});
+}));
 
-const m = StyleSheet.create({
+const m = themedStyles(() => ({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.75)", justifyContent: "flex-end" },
   sheet: { backgroundColor: COLORS.bgElevated, borderTopWidth: 1, borderTopColor: COLORS.border, maxHeight: "90%", padding: 24 },
   innerSheet: { backgroundColor: COLORS.bgElevated, borderTopWidth: 1, borderTopColor: COLORS.border, paddingTop: 20, paddingBottom: 32 },
@@ -2613,7 +2614,7 @@ const m = StyleSheet.create({
   },
   toggleLabel: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.sans },
   toggleSub: { fontSize: 9, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 2 },
-});
+}));
 
 // ── Film strip stylesheet ─────────────────────────────────────────────────────
 
@@ -2632,7 +2633,7 @@ const SPROCKET_OUTER = 7;
 const SPROCKET_INNER = 1.75;
 const SPROCKET_H = SPROCKET_OUTER + HOLE_H + SPROCKET_INNER; // 18.25
 
-const fs = StyleSheet.create({
+const fs = themedStyles(() => ({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.85)", justifyContent: "flex-end" },
   sheet: {
     backgroundColor: COLORS.bgElevated,
@@ -2704,11 +2705,11 @@ const fs = StyleSheet.create({
     letterSpacing: 0.8, textAlign: "center", marginTop: 10,
   },
   // Internal lightbox
-});
+}));
 
 // ── Roll map stylesheet ───────────────────────────────────────────────────────
 
-const mp = StyleSheet.create({
+const mp = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.bg },
   header: {
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
@@ -2732,4 +2733,4 @@ const mp = StyleSheet.create({
   },
   listFrame: { fontSize: 11, color: COLORS.amber, fontFamily: FONTS.mono, letterSpacing: 1 },
   listCoord: { fontSize: 10, color: COLORS.textDim, fontFamily: FONTS.sans, marginTop: 2 },
-});
+}));

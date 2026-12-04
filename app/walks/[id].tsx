@@ -9,6 +9,7 @@ import { uid } from "@/utils";
 import { UserProfile } from "@/types";
 import { formatDistance } from "@/utils/units";
 import { backOrReplace } from "@/utils/navigation";
+import { themedStyles } from "@/theme/themedStyles";
 
 const DIFFICULTY_COLOR: Record<string, string> = {
   Easy: COLORS.success,
@@ -297,7 +298,7 @@ export default function WalkDetailScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.bg },
   content: { padding: 16 },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: COLORS.bg },
@@ -420,4 +421,4 @@ const s = StyleSheet.create({
   deleteBtnText: { fontSize: 11, color: COLORS.danger, fontFamily: FONTS.mono, letterSpacing: 2 },
   confirmRow: { flexDirection: "row", alignItems: "center", paddingVertical: 12 },
   confirmText: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.sans },
-});
+}));

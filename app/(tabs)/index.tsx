@@ -14,6 +14,7 @@ import Dropdown from "@/components/Dropdown";
 import { RollDetail } from "@/components/RollDetail";
 import { useLayout } from "@/hooks/useLayout";
 import { ROLL_LIST_WIDTH, pickOpenRoll } from "@/utils/layout";
+import { themedStyles } from "@/theme/themedStyles";
 
 export default function RollsScreen() {
   const router = useRouter();
@@ -208,6 +209,9 @@ export default function RollsScreen() {
         </View>
       )}
 
+      {/* Separates search and filters from the list, like the line under the stats */}
+      <View style={s.listDivider} />
+
       <SectionList
         sections={sections}
         keyExtractor={(r) => r.id}
@@ -252,8 +256,9 @@ export default function RollsScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.bg },
+  listDivider: { height: 1, backgroundColor: COLORS.border, marginTop: 12 },
   split: { flex: 1, flexDirection: "row", backgroundColor: COLORS.bg },
   // Overrides container's flex: 1, which on the web also sets a 0 basis that would win over the width.
   listPane: { flexGrow: 0, flexShrink: 0, flexBasis: ROLL_LIST_WIDTH, width: ROLL_LIST_WIDTH, borderRightWidth: 1, borderRightColor: COLORS.borderSubtle },
@@ -328,4 +333,4 @@ const s = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
   },
   fabText: { fontSize: 28, color: COLORS.bg, fontWeight: "bold", lineHeight: 32 },
-});
+}));

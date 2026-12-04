@@ -9,6 +9,7 @@ import AuthScreen from "@/components/AuthScreen";
 import PasswordInput from "@/components/PasswordInput";
 import { ACCOUNT_SWITCH_BLOCKED_MESSAGE, isAccountSwitchBlocked, unsyncedRollChanges } from "@/utils/accountSyncSafety";
 import { exportCurrentLocalSnapshot } from "@/utils/snapshotExport";
+import { themedStyles } from "@/theme/themedStyles";
 
 /**
  * Where the reset email's link goes. The password is always reset on the web:
@@ -221,7 +222,7 @@ export default function LoginScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   title: { fontSize: 22, color: COLORS.amber, fontFamily: FONTS.mono, letterSpacing: 4, textTransform: "uppercase", marginBottom: 4 },
   subtitle: { fontSize: 15, color: COLORS.textMuted, fontFamily: FONTS.sans, marginBottom: 24, lineHeight: 22 },
   sectionTitle: { fontSize: 14, color: COLORS.amberLight, letterSpacing: 2, textTransform: "uppercase", fontFamily: FONTS.mono, marginBottom: 20, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: COLORS.border },
@@ -236,4 +237,4 @@ const s = StyleSheet.create({
   email: { fontSize: 16, color: COLORS.textPrimary, fontFamily: FONTS.sans, marginTop: 4 },
   signOutBtn: { borderRadius: RADIUS.md, minHeight: 48, borderWidth: 1, borderColor: COLORS.danger, paddingVertical: 12, alignItems: "center", justifyContent: "center" },
   signOutText: { fontSize: 15, color: "#ff9588", fontFamily: FONTS.sansBold },
-});
+}));

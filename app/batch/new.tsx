@@ -13,6 +13,7 @@ import { BATCH_STATUSES } from "@/utils/rollStatus";
 import type { DevProcess, Roll } from "@/types";
 import Dropdown from "@/components/Dropdown";
 import { formatTemperature, temperatureFromCelsius, temperatureToCelsius } from "@/utils/units";
+import { themedStyles } from "@/theme/themedStyles";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MIN_STOPS = -2;
@@ -287,7 +288,7 @@ export default function NewBatchScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.bg },
   stepRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 },
   stepLabel: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.mono, textTransform: "uppercase", letterSpacing: 1, marginRight: 4 },
@@ -316,4 +317,4 @@ const s = StyleSheet.create({
   error: { fontSize: 11, color: COLORS.danger, fontFamily: FONTS.sans, marginTop: 14 },
   primary: { borderRadius: RADIUS.md, backgroundColor: COLORS.amberDim, paddingVertical: 13, alignItems: "center" },
   primaryText: { color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 12, letterSpacing: 1 },
-});
+}));

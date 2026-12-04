@@ -8,6 +8,7 @@ import { COLORS, MAX_STARS, SOCIAL_ENABLED, normalizeStatus, FONTS, RADIUS } fro
 import { useFilmLogStore } from "@/store";
 import { supabase } from "@/services/supabase";
 import { UserProfile, Walk, Roll } from "@/types";
+import { themedStyles } from "@/theme/themedStyles";
 
 const DIFFICULTY_COLOR: Record<string, string> = {
   Easy: COLORS.success,
@@ -68,7 +69,7 @@ function AvatarCircle({ profile }: { profile: UserProfile }) {
   );
 }
 
-const av = StyleSheet.create({
+const av = themedStyles(() => ({
   circle: {
     width: AVATAR_SIZE, height: AVATAR_SIZE, borderRadius: AVATAR_SIZE / 2,
     backgroundColor: COLORS.bgCard, alignItems: "center", justifyContent: "center", overflow: "hidden",
@@ -76,7 +77,7 @@ const av = StyleSheet.create({
   },
   image: { width: AVATAR_SIZE, height: AVATAR_SIZE },
   initial: { fontSize: 26, color: COLORS.amber, fontFamily: FONTS.sansBold },
-});
+}));
 
 export default function PublicProfileScreen() {
   const { userId } = useLocalSearchParams<{ userId: string }>();
@@ -325,7 +326,7 @@ export default function PublicProfileScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.bg },
   content: { padding: 16 },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: COLORS.bg, padding: 32 },
@@ -404,4 +405,4 @@ const s = StyleSheet.create({
   notFoundSub: { fontSize: 11, color: COLORS.textDim, fontFamily: FONTS.sans, textAlign: "center", lineHeight: 16, marginBottom: 20 },
   ctaBtn: { borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.amber, paddingVertical: 12, paddingHorizontal: 24 },
   ctaBtnText: { fontSize: 11, color: COLORS.amber, fontFamily: FONTS.sans, letterSpacing: 1 },
-});
+}));

@@ -1,6 +1,7 @@
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from "react-native";
 import { COLORS, FONTS, RADIUS } from "@/constants";
 import { pushLabel } from "@/utils/devCalc";
+import { themedStyles } from "@/theme/themedStyles";
 
 /**
  * "Shot at ISO": the speed the roll is rated at. Rating above box speed means it will
@@ -46,7 +47,7 @@ export default function ShotIsoField({
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   label: { fontSize: 9, color: COLORS.textMuted, letterSpacing: 1.5, textTransform: "uppercase", fontFamily: FONTS.mono, marginBottom: 6, marginTop: 16 },
   input: { borderRadius: RADIUS.md, backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border, color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 13, paddingHorizontal: 12, paddingVertical: 10 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
@@ -55,4 +56,4 @@ const s = StyleSheet.create({
   chipText: { color: COLORS.textMuted, fontFamily: FONTS.mono, fontSize: 12 },
   chipTextOn: { color: COLORS.amberLight },
   hint: { color: COLORS.amberLight, fontFamily: FONTS.sans, fontSize: 11, marginTop: 8 },
-});
+}));

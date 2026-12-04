@@ -9,6 +9,7 @@ import { Walk, WalkStop } from "@/types";
 import { uid } from "@/utils";
 import { kmToMiles, milesToKm } from "@/utils/units";
 import { backOrReplace } from "@/utils/navigation";
+import { themedStyles } from "@/theme/themedStyles";
 
 export default function NewWalkScreen() {
   const { editId } = useLocalSearchParams<{ editId?: string }>();
@@ -324,7 +325,7 @@ export default function NewWalkScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.bg },
   content: { padding: 20 },
 
@@ -435,4 +436,4 @@ const s = StyleSheet.create({
   saveBtnText: {
     fontSize: 14, color: COLORS.bg, fontFamily: FONTS.sansBold
   },
-});
+}));

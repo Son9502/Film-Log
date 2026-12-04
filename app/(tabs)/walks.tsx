@@ -7,6 +7,7 @@ import { COLORS, FONTS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
 import { Walk } from "@/types";
 import { formatDistance } from "@/utils/units";
+import { themedStyles } from "@/theme/themedStyles";
 
 type Section = "mine" | "community" | "recommended";
 
@@ -146,7 +147,7 @@ export default function WalksScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.bg },
   list: { padding: 16, paddingBottom: 90 },
 
@@ -177,9 +178,9 @@ const s = StyleSheet.create({
     backgroundColor: COLORS.amber, alignItems: "center", justifyContent: "center",
   },
   fabText: { fontSize: 26, color: COLORS.bg, fontWeight: "bold", lineHeight: 30 },
-});
+}));
 
-const wc = StyleSheet.create({
+const wc = themedStyles(() => ({
   card: { borderRadius: RADIUS.lg,
     backgroundColor: COLORS.bgCard, padding: 14, marginBottom: 10,
   },
@@ -200,4 +201,4 @@ const wc = StyleSheet.create({
     paddingHorizontal: 8, paddingVertical: 3,
   },
   tagText: { fontSize: 9, color: COLORS.textMuted, fontFamily: FONTS.mono },
-});
+}));

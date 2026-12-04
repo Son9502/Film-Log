@@ -7,6 +7,8 @@ import { COLORS, SOCIAL_ENABLED, FONTS } from "@/constants";
 import { useLayout } from "@/hooks/useLayout";
 import { CONTENT_MAX_WIDTH, centeringPadding } from "@/utils/layout";
 import { Sidebar } from "@/components/Sidebar";
+import { getAppearance, themedText } from "@/theme/themedStyles";
+import { textScale } from "@/theme/appearance";
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
@@ -35,7 +37,8 @@ export default function TabLayout() {
               borderTopColor: COLORS.border,
               borderTopWidth: 1,
               // Room for a 22px icon and a Plex label, plus the home-indicator area on phones.
-              height: 64 + insets.bottom,
+              // Grows with Settings → Appearance → Text size so the labels never clip.
+              height: Math.round(64 + 15 * (textScale(getAppearance().textSize) - 1)) + insets.bottom,
               paddingTop: 4,
               paddingBottom: 4 + insets.bottom,
             },
@@ -45,11 +48,11 @@ export default function TabLayout() {
         tabBarItemStyle: wide ? { borderRadius: 6, marginHorizontal: 8, marginVertical: 2 } : undefined,
         tabBarLabelStyle: wide
           ? { fontFamily: FONTS.sans, fontSize: 14, lineHeight: 20 }
-          : {
+          : themedText({
               fontFamily: FONTS.sans,
               fontSize: 11,
               lineHeight: 15, // without it, Plex's taller line box gets clipped
-            },
+            }),
         // Single-column screens keep a readable width on wide windows; Rolls uses the full width.
         // The scene itself stays full width and opaque (inactive tabs sit underneath it);
         // side padding centres the content instead.
@@ -58,10 +61,10 @@ export default function TabLayout() {
           : undefined,
         headerStyle: { backgroundColor: COLORS.bg },
         headerTintColor: COLORS.textPrimary,
-        headerTitleStyle: {
+        headerTitleStyle: themedText({
           fontFamily: FONTS.sansBold,
           fontSize: 19,
-        },
+        }),
       }}
     >
       <Tabs.Screen

@@ -10,6 +10,7 @@ import {
   FilmStorage, MAX_COMP_STOPS, STORAGE_OPTIONS, expiryAdvice, formatAge, formatExpiry, isValidExpiry,
   rateSlower, roundCompStops,
 } from "@/utils/expiredFilm";
+import { themedStyles } from "@/theme/themedStyles";
 
 /**
  * The film's expiry date and the extra exposure given for its age. Changing the
@@ -116,7 +117,7 @@ export default function ExpiredFilmField({
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   label: { fontSize: 9, color: COLORS.textMuted, letterSpacing: 1.5, textTransform: "uppercase", fontFamily: FONTS.mono, marginBottom: 6, marginTop: 16 },
   input: { borderRadius: RADIUS.md, backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border, color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 13, paddingHorizontal: 12, paddingVertical: 10 },
   readOnly: { color: COLORS.textSecondary, fontFamily: FONTS.sans, fontSize: 12 },
@@ -141,4 +142,4 @@ const s = StyleSheet.create({
   stepBtnText: { color: COLORS.textPrimary, fontFamily: FONTS.mono, fontSize: 16 },
   stepValue: { color: COLORS.textPrimary, fontFamily: FONTS.mono, fontSize: 12, minWidth: 80, textAlign: "center" },
   dim: { opacity: 0.3 },
-});
+}));

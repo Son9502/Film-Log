@@ -14,6 +14,7 @@ import {
 } from "@/utils/rollMerge";
 import { ACCOUNT_SWITCH_BLOCKED_MESSAGE } from "@/utils/accountSyncSafety";
 import { withoutShots } from "@/utils/frameSelection";
+import { DEFAULT_APPEARANCE, parseAppearance, type Appearance } from "@/theme/appearance";
 
 // ── Storage keys ──────────────────────────────────────────────────────────────
 const KEYS = {
@@ -394,6 +395,8 @@ interface FilmLogState {
   notifications: AppNotification[];
   shownProgressNudges: string[];
   temperatureUnit: TemperatureUnit;
+  /** Settings → Appearance: text size, font and accent colour (this device only). */
+  appearance: Appearance;
   distanceUnit: DistanceUnit;
 
   /** What this device last agreed with the cloud for each roll and frame (see utils/rollMerge). */
@@ -465,6 +468,7 @@ interface FilmLogState {
 
   setUser: (user: User | null) => void;
   setTemperatureUnit: (unit: TemperatureUnit) => void;
+  setAppearance: (patch: Partial<Appearance>) => void;
   setDistanceUnit: (unit: DistanceUnit) => void;
   hydrate: () => Promise<void>;
   persist: () => Promise<void>;
@@ -497,6 +501,7 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
   notifications: [],
   shownProgressNudges: [],
   temperatureUnit: "C",
+  appearance: DEFAULT_APPEARANCE,
   distanceUnit: "km",
   rollSyncMeta: emptyMeta(),
   rollSyncOwner: null,
@@ -1111,6 +1116,10 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
     set({ temperatureUnit });
     get().persist();
   },
+  setAppearance: (patch) => {
+    set((st) => ({ appearance: { ...st.appearance, ...patch } }));
+    get().persist();
+  },
   setDistanceUnit: (distanceUnit) => {
     set({ distanceUnit });
     get().persist();
@@ -1457,7 +1466,7 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
         AsyncStorage.getItem(KEYS.rollSyncMeta),
       ]);
       const syncSaved = syncRaw ? JSON.parse(syncRaw) as { owner: string | null; meta: SyncMeta } : null;
-      const preferences = preferencesRaw ? JSON.parse(preferencesRaw) as Partial<{ temperatureUnit: TemperatureUnit; distanceUnit: DistanceUnit }> : {};
+      const preferences = preferencesRaw ? JSON.parse(preferencesRaw) as Partial<{ temperatureUnit: TemperatureUnit; distanceUnit: DistanceUnit; appearance: unknown }> : {};
       set({
         rolls: rollsRaw ? (JSON.parse(rollsRaw) as Roll[]).map((r) => ({ ...r, status: normalizeStatus(r.status) })) : [],
         purchases: purchasesRaw ? JSON.parse(purchasesRaw) : [],
@@ -1474,6 +1483,7 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
         shownProgressNudges: nudgesRaw ? JSON.parse(nudgesRaw) : [],
         temperatureUnit: preferences.temperatureUnit === "F" ? "F" : "C",
         distanceUnit: preferences.distanceUnit === "mi" ? "mi" : "km",
+        appearance: parseAppearance(preferences.appearance),
         rollSyncMeta: syncSaved?.meta ?? emptyMeta(),
         rollSyncOwner: syncSaved?.owner ?? null,
         hydrated: true,
@@ -1486,7 +1496,7 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
   },
 
   persist: async () => {
-    const { rolls, purchases, dropoffs, chemSets, batches, cameras, filmStocks, journals, personalWalks, completions, myReviews, shownProgressNudges, temperatureUnit, distanceUnit } = get();
+    const { rolls, purchases, dropoffs, chemSets, batches, cameras, filmStocks, journals, personalWalks, completions, myReviews, shownProgressNudges, temperatureUnit, distanceUnit, appearance } = get();
     try {
       await Promise.all([
         AsyncStorage.setItem(KEYS.rolls, JSON.stringify(rolls)),
@@ -1501,7 +1511,7 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
         AsyncStorage.setItem(KEYS.completions, JSON.stringify(completions)),
         AsyncStorage.setItem(KEYS.myReviews, JSON.stringify(myReviews)),
         AsyncStorage.setItem(KEYS.shownNudges, JSON.stringify(shownProgressNudges)),
-        AsyncStorage.setItem(KEYS.preferences, JSON.stringify({ temperatureUnit, distanceUnit })),
+        AsyncStorage.setItem(KEYS.preferences, JSON.stringify({ temperatureUnit, distanceUnit, appearance })),
       ]);
     } catch (e) {
       console.error("Persist failed:", e);

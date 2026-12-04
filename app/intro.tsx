@@ -7,6 +7,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFilmLogStore } from "@/store";
 import { COLORS, FONTS, RADIUS } from "@/constants";
 import { INTRO_CARDS, introSeenKey } from "@/utils/intro";
+import { themedStyles } from "@/theme/themedStyles";
 
 
 export default function IntroScreen() {
@@ -68,7 +69,7 @@ export default function IntroScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   screen: { flex: 1, backgroundColor: COLORS.bg, paddingHorizontal: 24, paddingTop: 56, paddingBottom: 36, width: "100%", maxWidth: 520, alignSelf: "center" },
   top: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", minHeight: 24 },
   step: { color: COLORS.textDim, fontFamily: FONTS.mono, fontSize: 12, letterSpacing: 1 },
@@ -87,4 +88,4 @@ const s = StyleSheet.create({
   btnSecondary: { borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.border },
   btnSecondaryText: { color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 16 },
   hidden: { opacity: 0 },
-});
+}));

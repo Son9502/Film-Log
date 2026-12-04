@@ -4,6 +4,7 @@ import { COLORS, FONTS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
 import { formatSyncValue } from "@/utils/rollSyncComparison";
 import { countPending, SyncConflict } from "@/utils/rollMerge";
+import { themedStyles } from "@/theme/themedStyles";
 
 const FIELD_LABELS: Record<string, string> = {
   film_stock_id: "Film", camera_id: "Camera", frame_count: "Frame count", loaded_at: "Loaded",
@@ -127,7 +128,7 @@ function ConflictCard({
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: COLORS.borderSubtle },
   label: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.sans },
   sub: { fontSize: 12, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 3, lineHeight: 17 },
@@ -144,4 +145,4 @@ const s = StyleSheet.create({
   choiceText: { fontSize: 12, color: COLORS.textPrimary, fontFamily: FONTS.sans, marginTop: 2 },
   apply: { marginTop: 14, backgroundColor: COLORS.amberDim, paddingVertical: 10, alignItems: "center" },
   applyText: { color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 12 },
-});
+}));

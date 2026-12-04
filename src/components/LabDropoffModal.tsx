@@ -5,6 +5,7 @@ import {
 import { COLORS, FONTS, RADIUS } from "@/constants";
 import { todayISO } from "@/utils";
 import { LabDropoff } from "@/types";
+import { themedStyles } from "@/theme/themedStyles";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -134,7 +135,7 @@ export default function LabDropoffModal({
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.7)", justifyContent: "flex-end" },
   sheet: { backgroundColor: COLORS.bgElevated, maxHeight: "90%", padding: 20 },
   title: { fontSize: 12, color: COLORS.textPrimary, fontFamily: FONTS.mono, letterSpacing: 3, textTransform: "uppercase" },
@@ -154,4 +155,4 @@ const s = StyleSheet.create({
   saveText: { color: COLORS.bg, fontFamily: FONTS.sansBold, fontSize: 14 },
   cancelBtn: { paddingVertical: 14, alignItems: "center", marginBottom: 20 },
   cancelText: { color: COLORS.textMuted, fontFamily: FONTS.sans, fontSize: 11 },
-});
+}));

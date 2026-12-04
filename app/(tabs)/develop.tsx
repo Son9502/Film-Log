@@ -10,6 +10,7 @@ import { formatDuration } from "@/utils/devCalc";
 import { formatTemperature } from "@/utils/units";
 import { DevProcess } from "@/types";
 import Dropdown from "@/components/Dropdown";
+import { themedStyles } from "@/theme/themedStyles";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const PROCESSES: DevProcess[] = ["B&W", "C-41", "E-6", "ECN-2"];
@@ -247,7 +248,7 @@ export default function DevelopScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.bg },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   primary: { borderRadius: RADIUS.md, flex: 1, minWidth: 140, minHeight: 48, backgroundColor: COLORS.amberDim, paddingVertical: 12, paddingHorizontal: 8, justifyContent: "center", alignItems: "center" },
@@ -279,4 +280,4 @@ const s = StyleSheet.create({
   setRolls: { marginTop: 10, borderTopWidth: 1, borderTopColor: COLORS.border, paddingTop: 8 },
   setRollsLabel: { fontSize: 9, color: COLORS.textDim, fontFamily: FONTS.mono, letterSpacing: 1, textTransform: "uppercase" },
   more: { fontSize: 11, color: COLORS.amberLight, fontFamily: FONTS.sans, marginTop: 6 },
-});
+}));

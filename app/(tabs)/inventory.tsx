@@ -9,6 +9,7 @@ import { uid, todayISO, formatDate, isExpired, rollsRemaining } from "@/utils";
 import { formatExpiry, isValidExpiry } from "@/utils/expiredFilm";
 import { FilmPurchase } from "@/types";
 import Dropdown from "@/components/Dropdown";
+import { themedStyles } from "@/theme/themedStyles";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -174,7 +175,7 @@ export default function InventoryScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.bg },
   content: { padding: 16, paddingBottom: 100 },
   summary: { alignItems: "center", paddingVertical: 16 },
@@ -210,4 +211,4 @@ const s = StyleSheet.create({
   saveText: { color: COLORS.bg, fontFamily: FONTS.sansBold, fontSize: 14 },
   cancelBtn: { paddingVertical: 14, alignItems: "center", marginBottom: 20 },
   cancelText: { color: COLORS.textMuted, fontFamily: FONTS.sans, fontSize: 11 },
-});
+}));

@@ -5,6 +5,7 @@ import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "r
 import { useRouter } from "expo-router";
 import { COLORS, FONTS, RADIUS } from "@/constants";
 import { FAQ, FEEDBACK_URL } from "@/utils/help";
+import { themedStyles } from "@/theme/themedStyles";
 
 
 export default function HelpScreen() {
@@ -61,7 +62,7 @@ export default function HelpScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   screen: { flex: 1, backgroundColor: COLORS.bg },
   container: { padding: 16, paddingBottom: 48, width: "100%", maxWidth: 640, alignSelf: "center" },
   sectionLabel: { fontSize: 10, color: COLORS.amber, letterSpacing: 2, textTransform: "uppercase", fontFamily: FONTS.mono, marginBottom: 8 },
@@ -79,4 +80,4 @@ const s = StyleSheet.create({
   faqQText: { flex: 1, color: COLORS.textPrimary, fontSize: 15 },
   chevron: { color: COLORS.amber, fontSize: 18, width: 24, textAlign: "center" },
   faqA: { color: COLORS.textSecondary, fontSize: 14, lineHeight: 21, paddingBottom: 14 },
-});
+}));

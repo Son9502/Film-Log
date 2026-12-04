@@ -8,6 +8,7 @@ import { useFilmLogStore } from "@/store";
 import { uid } from "@/utils";
 import { Shot } from "@/types";
 import { backOrReplace } from "@/utils/navigation";
+import { themedStyles } from "@/theme/themedStyles";
 
 interface LocShot {
   shot: Shot;
@@ -235,7 +236,7 @@ export default function LocationJournalScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.bg },
   content: { padding: 16, paddingBottom: 80 },
 
@@ -320,4 +321,4 @@ const s = StyleSheet.create({
   },
   shotTime: { fontSize: 9, color: COLORS.textDim, fontFamily: FONTS.mono, marginTop: 2 },
   shotArrow: { fontSize: 16, color: COLORS.textDim, alignSelf: "center" },
-});
+}));

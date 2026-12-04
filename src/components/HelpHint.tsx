@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { StyleSheet, Text, TouchableOpacity, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
 import { COLORS, RADIUS } from "@/constants";
+import { themedStyles } from "@/theme/themedStyles";
 
 export function HelpButton({ open, onPress, label }: { open: boolean; onPress: () => void; label: string }) {
   return (
@@ -43,7 +44,7 @@ export function HelpLabel({ children, text, style, containerStyle }: {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
   btn: {
     width: 18, height: 18, borderRadius: 9, borderWidth: 1, borderColor: COLORS.textDim,
@@ -56,4 +57,4 @@ const s = StyleSheet.create({
     color: COLORS.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 6, marginBottom: 4,
     padding: 10, backgroundColor: COLORS.bgElevated, borderLeftWidth: 2, borderLeftColor: COLORS.amber,
   },
-});
+}));

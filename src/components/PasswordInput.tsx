@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View, type StyleProp, type TextInputProps, type TextStyle } from "react-native";
 import { COLORS, FONTS } from "@/constants";
+import { themedStyles } from "@/theme/themedStyles";
 
 type Props = Omit<TextInputProps, "secureTextEntry" | "style"> & {
   style?: StyleProp<TextStyle>;
@@ -35,9 +36,9 @@ export default function PasswordInput({ style, kind = "current", ...rest }: Prop
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   wrap: { position: "relative", justifyContent: "center" },
   input: { paddingRight: 64 },
   toggle: { position: "absolute", right: 0, top: 0, bottom: 0, paddingHorizontal: 12, justifyContent: "center" },
   toggleText: { color: COLORS.textMuted, fontFamily: FONTS.sans, fontSize: 13, textDecorationLine: "underline" },
-});
+}));

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { DarkTheme, Stack, ThemeProvider, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -20,20 +20,7 @@ import { ACCOUNT_SWITCH_BLOCKED_MESSAGE, isAccountSwitchBlocked } from "@/utils/
 import { introAction, introSeenKey } from "@/utils/intro";
 import { useLayout } from "@/hooks/useLayout";
 import { CONTENT_MAX_WIDTH } from "@/utils/layout";
-
-// Navigation chrome in the app's colours. Without it, areas the screens don't cover
-// (beside a width-capped screen on a wide window) show the default light grey.
-const FILM_LOG_THEME = {
-  ...DarkTheme,
-  colors: {
-    ...DarkTheme.colors,
-    background: COLORS.bg,
-    card: COLORS.bg,
-    border: COLORS.borderSubtle,
-    primary: COLORS.amberLight,
-    text: COLORS.textPrimary,
-  },
-};
+import { appearanceVersion, applyAppearance, themedText } from "@/theme/themedStyles";
 
 export default function RootLayout() {
   // The keys must match the family names in FONTS (src/constants).
@@ -46,6 +33,25 @@ export default function RootLayout() {
   }, [fontsLoaded, fontError]);
   // Screens opened over the tabs keep a readable width on wide windows.
   const wide = useLayout() === "wide";
+
+  // Settings → Appearance. Applied before any screen draws; a change redraws the app
+  // (the Stack is keyed on the appearance version) so every style sheet rebuilds.
+  const appearance = useFilmLogStore((st) => st.appearance);
+  applyAppearance(appearance);
+  const appearanceKey = appearanceVersion();
+  // Navigation chrome in the app's colours. Without it, areas the screens don't cover
+  // (beside a width-capped screen on a wide window) show the default light grey.
+  const navTheme = useMemo(() => ({
+    ...DarkTheme,
+    colors: {
+      ...DarkTheme.colors,
+      background: COLORS.bg,
+      card: COLORS.bg,
+      border: COLORS.borderSubtle,
+      primary: COLORS.amberLight,
+      text: COLORS.textPrimary,
+    },
+  }), [appearanceKey]);
   const router = useRouter();
   const segments = useSegments();
   const { hydrate, user, setUser, syncFromSupabase, uploadLocalToSupabase, clearUserData, clearAllData, subscribeToCreatorNotifications, subscribeToNewRolls, loadMyProfile } = useFilmLogStore();
@@ -184,16 +190,17 @@ export default function RootLayout() {
   }, [user, ready, segments]);
 
   return (
-    <ThemeProvider value={FILM_LOG_THEME}>
+    <ThemeProvider value={navTheme}>
       <StatusBar style="light" />
       <Stack
+        key={appearanceKey}
         screenOptions={{
           headerStyle: { backgroundColor: COLORS.bg },
           headerTintColor: COLORS.textPrimary,
-          headerTitleStyle: {
+          headerTitleStyle: themedText({
             fontFamily: FONTS.sansMedium,
             fontSize: 16,
-          },
+          }),
           contentStyle: wide
             ? { backgroundColor: COLORS.bg, maxWidth: CONTENT_MAX_WIDTH + 2 * 24, width: "100%", alignSelf: "center" }
             : { backgroundColor: COLORS.bg },

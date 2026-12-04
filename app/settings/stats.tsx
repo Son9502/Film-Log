@@ -5,6 +5,7 @@ import { monthSummary } from "@/utils/summary";
 import { COLORS, BADGES, SOCIAL_ENABLED, FONTS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
 import { computeBadgeStats } from "@/utils/badges";
+import { themedStyles } from "@/theme/themedStyles";
 
 export default function StatsScreen() {
   const { rolls, personalWalks, completions, myReviews, user, purchases, dropoffs, filmStocks } = useFilmLogStore();
@@ -115,7 +116,7 @@ export default function StatsScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.bg },
   content: { padding: 20, paddingBottom: 40 },
 
@@ -168,4 +169,4 @@ const s = StyleSheet.create({
     fontSize: 7, color: COLORS.amber, fontFamily: FONTS.mono,
     letterSpacing: 2, marginTop: 8, textTransform: "uppercase",
   },
-});
+}));

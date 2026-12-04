@@ -6,6 +6,7 @@ import {
 import { COLORS, FONTS } from "@/constants";
 import { fitContain } from "@/utils/layout";
 import { ScanThumb } from "@/components/ScanThumb";
+import { themedStyles } from "@/theme/themedStyles";
 
 export interface ViewerFrame {
   id: string;
@@ -132,7 +133,7 @@ export function ScanViewer({ frames, index, onIndexChange, onClose }: {
   );
 }
 
-const st = StyleSheet.create({
+const st = themedStyles(() => ({
   overlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.96)", zIndex: 20 },
   // Each page fills the window, so a tap anywhere around the photo lands on it and closes.
   page: { alignItems: "center", justifyContent: "center" },
@@ -151,4 +152,4 @@ const st = StyleSheet.create({
   frame: { fontFamily: FONTS.mono, fontSize: 14, color: COLORS.amberLight },
   caption: { fontFamily: FONTS.sans, fontSize: 14, color: COLORS.textSecondary, textAlign: "center" },
   hint: { fontFamily: FONTS.sans, fontSize: 12, color: COLORS.textDim, marginTop: 6 },
-});
+}));

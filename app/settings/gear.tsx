@@ -8,6 +8,7 @@ import { COLORS, FONTS, RADIUS } from "@/constants";
 import { uid, pickableCameras } from "@/utils";
 import { Camera, DevProcess, FilmStock } from "@/types";
 import { DEV_PROCESSES, matchFilm } from "@/utils/filmMatch";
+import { themedStyles } from "@/theme/themedStyles";
 
 // ── Add/Edit Camera Modal ─────────────────────────────────────────────────────
 
@@ -244,7 +245,7 @@ export default function GearScreen() {
 
 // ── Styles ────────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.bg },
   content: { padding: 20, paddingBottom: 60 },
   sectionTitle: {
@@ -270,9 +271,9 @@ const s = StyleSheet.create({
     borderColor: COLORS.amberDim, borderStyle: "dashed", alignItems: "center",
   },
   addBtnText: { fontSize: 11, color: COLORS.amber, fontFamily: FONTS.sans, letterSpacing: 1 },
-});
+}));
 
-const m = StyleSheet.create({
+const m = themedStyles(() => ({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.7)", justifyContent: "flex-end" },
   sheet: { backgroundColor: COLORS.bgElevated, padding: 24, borderTopWidth: 1, borderTopColor: COLORS.border },
   title: {
@@ -297,4 +298,4 @@ const m = StyleSheet.create({
   btnPrimaryText: { color: COLORS.bg, fontFamily: FONTS.sansBold, fontSize: 14 },
   btnSecondary: { borderRadius: RADIUS.md, flex: 1, borderWidth: 1, borderColor: COLORS.border, paddingVertical: 12, alignItems: "center" },
   btnSecondaryText: { color: COLORS.textMuted, fontFamily: FONTS.sansBold, fontSize: 14 },
-});
+}));

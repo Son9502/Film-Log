@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { Animated, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useFilmLogStore } from "@/store";
 import { COLORS, FONTS, RADIUS } from "@/constants";
+import { themedStyles } from "@/theme/themedStyles";
 
 const DISPLAY_MS = 5500;
 const FADE_MS    = 280;
@@ -81,7 +82,7 @@ export function BadgeToast() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   toast: {
     position: "absolute",
     bottom: 96,
@@ -151,4 +152,4 @@ const s = StyleSheet.create({
     lineHeight: 15,
     marginTop: 1,
   },
-});
+}));

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Platform } from "react-native";
 import { useRouter } from "expo-router";
 import { COLORS, SOCIAL_ENABLED, FONTS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
@@ -10,12 +10,15 @@ import { todayISO } from "@/utils";
 import { buildScanArchive } from "@/utils/exportZip";
 import { exportCurrentLocalSnapshot } from "@/utils/snapshotExport";
 import SyncPanel from "@/components/SyncPanel";
+import { themedStyles } from "@/theme/themedStyles";
+import { ACCENTS, FONT_CHOICES, TEXT_SIZES, fontStacks } from "@/theme/appearance";
 
 export default function SettingsScreen() {
   const router = useRouter();
   const {
     user, clearUserData, rolls, cameras, filmStocks,
     temperatureUnit, distanceUnit, setTemperatureUnit, setDistanceUnit,
+    appearance, setAppearance,
   } = useFilmLogStore();
   const [exportMsg, setExportMsg] = useState("");
   const [scanExportMsg, setScanExportMsg] = useState("");
@@ -117,6 +120,73 @@ export default function SettingsScreen() {
         </TouchableOpacity>
       )}
 
+      <Text style={[s.sectionLabel, { marginTop: 28 }]}>Appearance</Text>
+      <View style={s.appRow}>
+        <Text style={s.rowLabel}>Text size</Text>
+        <View style={s.appChoices}>
+          {TEXT_SIZES.map((t) => {
+            const on = appearance.textSize === t.id;
+            return (
+              <TouchableOpacity
+                key={t.id}
+                style={[s.appChoice, on && s.appChoiceOn]}
+                onPress={() => setAppearance({ textSize: t.id })}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: on }}
+                accessibilityLabel={`Text size ${t.label}`}
+              >
+                <Text style={[s.appChoiceText, on && s.appChoiceTextOn]}>{t.label}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </View>
+      <View style={s.appRow}>
+        <Text style={s.rowLabel}>Font</Text>
+        <View style={s.appChoices}>
+          {FONT_CHOICES.map((f) => {
+            const on = appearance.font === f.id;
+            // Each option is drawn in its own font, so you can see it before choosing.
+            const stacks = fontStacks(f.id, Platform.OS);
+            const preview = stacks ? { fontFamily: stacks.sans } : { fontFamily: FONTS.sans };
+            return (
+              <TouchableOpacity
+                key={f.id}
+                style={[s.appChoice, s.fontChoice, on && s.appChoiceOn]}
+                onPress={() => setAppearance({ font: f.id })}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: on }}
+                accessibilityLabel={`Font ${f.label}`}
+              >
+                <Text style={[s.appChoiceText, on && s.appChoiceTextOn, preview]}>{f.label}</Text>
+                <Text style={[s.fontNote, preview]}>{f.note}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </View>
+      <View style={s.appRow}>
+        <Text style={s.rowLabel}>Accent colour</Text>
+        <View style={s.appChoices}>
+          {ACCENTS.map((a) => {
+            const on = appearance.accent === a.id;
+            return (
+              <TouchableOpacity
+                key={a.id}
+                style={[s.appChoice, s.accentChoice, on && { borderColor: a.amberLight }]}
+                onPress={() => setAppearance({ accent: a.id })}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: on }}
+                accessibilityLabel={`Accent ${a.label}`}
+              >
+                <View style={[s.swatch, { backgroundColor: a.amberLight }]} />
+                <Text style={[s.appChoiceText, on && { color: a.amberLight }]}>{a.label}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </View>
+
       <Text style={[s.sectionLabel, { marginTop: 28 }]}>Units</Text>
       <View style={s.unitRow}>
         <Text style={s.rowLabel}>Temperature</Text>
@@ -165,12 +235,12 @@ export default function SettingsScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   screen: { flex: 1, backgroundColor: COLORS.bg },
   container: { padding: 20, paddingBottom: 40 },
 
   sectionLabel: {
-    fontSize: 9, color: COLORS.amber, letterSpacing: 3,
+    fontSize: 11, color: COLORS.amber, letterSpacing: 3,
     textTransform: "uppercase", fontFamily: FONTS.mono,
     marginBottom: 8, paddingBottom: 8,
     borderBottomWidth: 1, borderBottomColor: COLORS.border,
@@ -180,18 +250,32 @@ const s = StyleSheet.create({
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
     paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: COLORS.borderSubtle,
   },
-  rowLabel: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.sans },
-  rowSub: { fontSize: 12, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 2, flexShrink: 1 },
+  rowLabel: { fontSize: 15, color: COLORS.textPrimary, fontFamily: FONTS.sans },
+  rowSub: { fontSize: 13, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 2, flexShrink: 1 },
   arrow: { fontSize: 20, color: COLORS.textDim },
   unitRow: {
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
     paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: COLORS.borderSubtle,
   },
   unitChoices: { flexDirection: "row", gap: 6 },
-  unitChoice: { minWidth: 42, borderWidth: 1, borderColor: COLORS.border, paddingVertical: 6, alignItems: "center" },
+  unitChoice: { minWidth: 48, borderWidth: 1, borderColor: COLORS.border, borderRadius: RADIUS.md, paddingVertical: 7, alignItems: "center" },
   unitChoiceOn: { borderColor: COLORS.amber, backgroundColor: COLORS.bgCard },
-  unitText: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans },
-  unitTextOn: { color: COLORS.amber },
+  unitText: { fontSize: 13, color: COLORS.textMuted, fontFamily: FONTS.sans },
+  unitTextOn: { color: COLORS.amberLight },
+
+  appRow: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: COLORS.borderSubtle, gap: 10 },
+  appChoices: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  appChoice: {
+    borderWidth: 1, borderColor: COLORS.border, borderRadius: RADIUS.md,
+    paddingHorizontal: 12, paddingVertical: 8, alignItems: "center",
+  },
+  appChoiceOn: { borderColor: COLORS.amberLight, backgroundColor: COLORS.bgCard },
+  appChoiceText: { fontSize: 14, color: COLORS.textSecondary, fontFamily: FONTS.sans },
+  appChoiceTextOn: { color: COLORS.amberLight },
+  fontChoice: { alignItems: "flex-start", minWidth: 150, flexGrow: 1 },
+  fontNote: { fontSize: 12, color: COLORS.textMuted, marginTop: 2 },
+  accentChoice: { flexDirection: "row", gap: 8 },
+  swatch: { width: 14, height: 14, borderRadius: 7 },
 
   accountCard: { borderRadius: RADIUS.lg,
     backgroundColor: COLORS.bgCard, padding: 14, marginBottom: 14,
@@ -207,4 +291,4 @@ const s = StyleSheet.create({
     minHeight: 48, paddingVertical: 12, alignItems: "center", justifyContent: "center",
   },
   signOutText: { fontSize: 15, color: COLORS.dangerLight, fontFamily: FONTS.sansBold },
-});
+}));

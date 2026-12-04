@@ -13,6 +13,7 @@ import { stockProcess } from "@/utils/filmMatch";
 import { formatExpiry, isValidExpiry } from "@/utils/expiredFilm";
 import Dropdown from "@/components/Dropdown";
 import { backOrReplace } from "@/utils/navigation";
+import { themedStyles } from "@/theme/themedStyles";
 
 // ── Generic picker modal ──────────────────────────────────────────────────────
 
@@ -341,7 +342,7 @@ export default function NewRollScreen() {
 
 // ── Styles ────────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.bg },
   content: { padding: 20, paddingBottom: 60 },
   label: {
@@ -390,9 +391,9 @@ const s = StyleSheet.create({
   submitText: {
     fontSize: 14, color: COLORS.bg, fontFamily: FONTS.sansBold,
   },
-});
+}));
 
-const m = StyleSheet.create({
+const m = themedStyles(() => ({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.7)", justifyContent: "flex-end" },
   sheet: {
     backgroundColor: COLORS.bgElevated, borderTopWidth: 1,
@@ -412,4 +413,4 @@ const m = StyleSheet.create({
   optionSub: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 2 },
   cancelBtn: { marginTop: 8, paddingVertical: 14, alignItems: "center" },
   cancelText: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.sans, letterSpacing: 1 },
-});
+}));

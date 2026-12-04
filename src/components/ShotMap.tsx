@@ -3,6 +3,7 @@ import MapView, { Marker } from "react-native-maps";
 import { useRouter } from "expo-router";
 import { useFilmLogStore } from "@/store";
 import { COLORS, FONTS, RADIUS } from "@/constants";
+import { themedStyles } from "@/theme/themedStyles";
 
 // Native only: react-native-maps is stubbed on web, where Journal hides the map toggle.
 export function ShotMap() {
@@ -72,7 +73,7 @@ export function ShotMap() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.bg },
   map: { flex: 1 },
 
@@ -111,4 +112,4 @@ const s = StyleSheet.create({
     fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.mono,
     letterSpacing: 1.5, textTransform: "uppercase",
   },
-});
+}));

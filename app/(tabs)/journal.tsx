@@ -5,6 +5,7 @@ import { COLORS, FONTS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
 import { formatDate } from "@/utils";
 import { ShotMap } from "@/components/ShotMap";
+import { themedStyles } from "@/theme/themedStyles";
 
 type ViewMode = "list" | "map";
 
@@ -163,7 +164,7 @@ export default function JournalScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.bg },
   list: { flex: 1, backgroundColor: COLORS.bg },
 
@@ -219,4 +220,4 @@ const s = StyleSheet.create({
     fontSize: 11, color: COLORS.textDim, fontFamily: FONTS.sans,
     textAlign: "center", lineHeight: 18,
   },
-});
+}));

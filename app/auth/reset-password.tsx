@@ -9,6 +9,7 @@ import { updatePassword } from "@/services/supabase";
 import { COLORS, FONTS, RADIUS } from "@/constants";
 import AuthScreen from "@/components/AuthScreen";
 import PasswordInput from "@/components/PasswordInput";
+import { themedStyles } from "@/theme/themedStyles";
 
 export default function ResetPasswordScreen() {
   const router = useRouter();
@@ -154,7 +155,7 @@ export default function ResetPasswordScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   title: {
     fontSize: 22, color: COLORS.amber, fontFamily: FONTS.mono,
     letterSpacing: 4, textTransform: "uppercase", marginBottom: 4,
@@ -190,4 +191,4 @@ const s = StyleSheet.create({
     marginTop: 16, fontSize: 15, color: COLORS.textMuted,
     fontFamily: FONTS.sans, textAlign: "center",
   },
-});
+}));
