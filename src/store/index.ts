@@ -13,6 +13,7 @@ import {
   SyncMeta, SyncConflict, emptyMeta, reconcile, pendingOps, countPending, resolveConflict,
 } from "@/utils/rollMerge";
 import { ACCOUNT_SWITCH_BLOCKED_MESSAGE } from "@/utils/accountSyncSafety";
+import { withoutShots } from "@/utils/frameSelection";
 
 // ── Storage keys ──────────────────────────────────────────────────────────────
 const KEYS = {
@@ -431,6 +432,8 @@ interface FilmLogState {
   createScanImportFrames: (rollId: string, frames: number[]) => Promise<void>;
   updateShot: (rollId: string, shot: Shot) => void;
   deleteShot: (rollId: string, shotId: string) => void;
+  /** Deletes several frames at once; the others keep their frame numbers. */
+  deleteShots: (rollId: string, shotIds: string[]) => void;
 
   addCamera: (camera: Camera) => void;
   updateCamera: (camera: Camera) => void;
@@ -723,14 +726,12 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
     get().scheduleRollSync();
   },
 
-  deleteShot: (rollId, shotId) => {
-    set((s) => ({
-      rolls: s.rolls.map((r) =>
-        r.id === rollId
-          ? { ...r, shots: r.shots.filter((sh) => sh.id !== shotId), updatedAt: new Date().toISOString() }
-          : r
-      ),
-    }));
+  deleteShot: (rollId, shotId) => get().deleteShots(rollId, [shotId]),
+
+  deleteShots: (rollId, shotIds) => {
+    if (shotIds.length === 0) return;
+    const now = new Date().toISOString();
+    set((s) => ({ rolls: s.rolls.map((r) => (r.id === rollId ? withoutShots(r, shotIds, now) : r)) }));
     get().persist();
     get().scheduleRollSync();
   },

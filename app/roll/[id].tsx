@@ -27,6 +27,7 @@ import { formatExpiry, isValidExpiry, ratingSummary } from "@/utils/expiredFilm"
 import { stockProcess } from "@/utils/filmMatch";
 import { filmStripScanLayout, fitScanPreview } from "@/utils/scanLayout";
 import { readScanImageSize } from "@/utils/scanImageSize";
+import { deleteConfirmText, pruneSelection, toggleSelected } from "@/utils/frameSelection";
 
 // ── Scan thumbnail (fetches signed URL on mount) ───────────────────────────────
 
@@ -406,14 +407,12 @@ function EditShotModal({
   visible,
   shot,
   rollId,
-  isLastFrame,
   rollStatus,
   onClose,
 }: {
   visible: boolean;
   shot: Shot | null;
   rollId: string;
-  isLastFrame: boolean;
   rollStatus: RollStatus;
   onClose: () => void;
 }) {
@@ -845,8 +844,8 @@ function EditShotModal({
             </TouchableOpacity>
           </View>
 
-          {/* Delete — only available on the last logged frame */}
-          {isLastFrame && (
+          {/* Delete — any frame; the others keep their numbers */}
+          {(
             <View style={m.deleteRow}>
               {confirmingDelete ? (
                 <>
@@ -1612,7 +1611,7 @@ function RollMapModal({
 export default function RollDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { rolls, cameras, filmStocks, dropoffs, batches, chemSets, updateRoll, deleteRoll, addShot, addDropoff, updateDropoff, temperatureUnit } = useFilmLogStore();
+  const { rolls, cameras, filmStocks, dropoffs, batches, chemSets, updateRoll, deleteRoll, addShot, deleteShots, addDropoff, updateDropoff, temperatureUnit } = useFilmLogStore();
 
   const [dropoffOpen, setDropoffOpen] = useState(false);
   const [developedOpen, setDevelopedOpen] = useState(false);
@@ -1628,8 +1627,19 @@ export default function RollDetailScreen() {
   const [quickLogging, setQuickLogging] = useState(false);
   const [statusHelpOpen, setStatusHelpOpen] = useState(false);
   const [lightboxShotId, setLightboxShotId] = useState<string | null>(null);
+  // Selecting frames to delete several at once
+  const [selecting, setSelecting] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(() => new Set());
+  const [confirmingBulkDelete, setConfirmingBulkDelete] = useState(false);
 
   const roll = rolls.find((r) => r.id === id);
+
+  // Frames can disappear underneath a selection (sync from another device); drop them.
+  useEffect(() => {
+    if (!roll || selected.size === 0) return;
+    const pruned = pruneSelection(selected, roll);
+    if (pruned.size !== selected.size) setSelected(pruned);
+  }, [roll, selected]);
 
   // Supabase returns nested shots in no fixed order, so always show frames by number.
   const shotsForNav = [...(roll?.shots ?? [])].sort((a, b) => a.frame - b.frame);
@@ -1777,18 +1787,48 @@ export default function RollDetailScreen() {
     setDropoffOpen(false);
   }
 
+  function stopSelecting() {
+    setSelecting(false);
+    setSelected(new Set());
+    setConfirmingBulkDelete(false);
+  }
+
+  function toggleFrame(shotId: string) {
+    setConfirmingBulkDelete(false);
+    setSelected((cur) => toggleSelected(cur, shotId));
+  }
+
+  function deleteSelectedFrames() {
+    deleteShots(roll!.id, [...selected]);
+    stopSelecting();
+  }
+
   function confirmDelete() {
     const rollId = roll!.id;
     deleteRoll(rollId);
     backOrReplace(router, "/(tabs)");
   }
 
-  const renderShot = ({ item }: { item: Shot }) => (
-    <TouchableOpacity style={s.shotRow} onPress={() => setEditingShotId(item.id)} activeOpacity={0.6}>
+  const renderShot = ({ item }: { item: Shot }) => {
+    const isSelected = selected.has(item.id);
+    return (
+    <TouchableOpacity
+      style={[s.shotRow, isSelected && s.shotRowSelected]}
+      onPress={() => (selecting ? toggleFrame(item.id) : setEditingShotId(item.id))}
+      activeOpacity={0.6}
+      accessibilityRole={selecting ? "checkbox" : "button"}
+      accessibilityState={selecting ? { checked: isSelected } : undefined}
+      accessibilityLabel={selecting ? `Frame ${item.frame}` : undefined}
+    >
+      {selecting && (
+        <View style={[s.checkbox, isSelected && s.checkboxOn]}>
+          {isSelected && <Text style={s.checkboxMark}>✓</Text>}
+        </View>
+      )}
       {/* Left: scan thumbnail (taps open lightbox) or frame-number placeholder */}
       {item.scanUri ? (
         <TouchableOpacity
-          onPress={(e) => { e.stopPropagation?.(); setLightboxShotId(item.id); }}
+          onPress={(e) => { e.stopPropagation?.(); if (selecting) toggleFrame(item.id); else setLightboxShotId(item.id); }}
           activeOpacity={0.8}
         >
           <ScanThumb path={item.scanUri} style={s.shotThumb} />
@@ -1842,9 +1882,10 @@ export default function RollDetailScreen() {
         )}
       </View>
 
-      <Text style={s.shotEditHint}>›</Text>
+      {!selecting && <Text style={s.shotEditHint}>›</Text>}
     </TouchableOpacity>
-  );
+    );
+  };
 
   return (
     <View style={s.container}>
@@ -1852,7 +1893,8 @@ export default function RollDetailScreen() {
         data={shotsForNav}
         keyExtractor={(sh) => sh.id}
         renderItem={renderShot}
-        contentContainerStyle={s.list}
+        extraData={[selecting, selected]}
+        contentContainerStyle={[s.list, selecting && s.listSelecting]}
         ListHeaderComponent={
           <>
             {/* Roll card */}
@@ -2022,7 +2064,17 @@ export default function RollDetailScreen() {
             )}
 
             {/* Shots header */}
-            <Text style={s.sectionTitle}>Frames</Text>
+            <View style={s.framesHeader}>
+              <Text style={s.framesTitle}>Frames</Text>
+              {roll.shots.length > 0 && (
+                <TouchableOpacity onPress={() => (selecting ? stopSelecting() : setSelecting(true))} hitSlop={8}>
+                  <Text style={s.selectToggle}>{selecting ? "Done" : "Select"}</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+            {selecting && (
+              <Text style={s.selectHint}>Tap frames to select them, then delete them below.</Text>
+            )}
             {roll.shots.length === 0 && (
               <Text style={s.emptyShots}>
                 {roll.status === "Shooting"
@@ -2045,8 +2097,44 @@ export default function RollDetailScreen() {
         }
       />
 
+      {/* Bottom bar while selecting frames */}
+      {selecting && (
+        <View style={s.selectBar}>
+          {confirmingBulkDelete ? (
+            <>
+              <Text style={s.selectConfirmText}>{deleteConfirmText(roll, selected)}</Text>
+              <View style={s.selectBarRow}>
+                <TouchableOpacity style={s.selectBtnGhost} onPress={() => setConfirmingBulkDelete(false)}>
+                  <Text style={s.selectBtnGhostText}>Keep</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={s.selectBtnDanger} onPress={deleteSelectedFrames}>
+                  <Text style={s.selectBtnDangerText}>Delete {selected.size}</Text>
+                </TouchableOpacity>
+              </View>
+            </>
+          ) : (
+            <View style={s.selectBarRow}>
+              <TouchableOpacity
+                onPress={() => setSelected(selected.size === roll.shots.length ? new Set() : new Set(roll.shots.map((sh) => sh.id)))}
+                hitSlop={8}
+              >
+                <Text style={s.selectToggle}>{selected.size === roll.shots.length ? "Clear" : "Select all"}</Text>
+              </TouchableOpacity>
+              <Text style={s.selectCount}>{selected.size} selected</Text>
+              <TouchableOpacity
+                style={[s.selectBtnDanger, selected.size === 0 && s.selectBtnDisabled]}
+                onPress={() => setConfirmingBulkDelete(true)}
+                disabled={selected.size === 0}
+              >
+                <Text style={s.selectBtnDangerText}>Delete</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+        </View>
+      )}
+
       {/* FABs — quick log (⚡) and full log (+), only while shooting */}
-      {roll.status === "Shooting" && roll.shots.length < roll.frameCount && (
+      {!selecting && roll.status === "Shooting" && roll.shots.length < roll.frameCount && (
         <View style={s.fabRow}>
           <TouchableOpacity
             style={s.fabQuick}
@@ -2121,11 +2209,6 @@ export default function RollDetailScreen() {
         shot={roll.shots.find((s) => s.id === editingShotId) ?? null}
         rollId={roll.id}
         rollStatus={roll.status}
-        isLastFrame={
-          !!editingShotId &&
-          roll.shots.find((s) => s.id === editingShotId)?.frame ===
-            Math.max(...roll.shots.map((s) => s.frame))
-        }
         onClose={() => setEditingShotId(null)}
       />
 
@@ -2204,6 +2287,7 @@ const s = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: COLORS.bg },
   notFound: { color: COLORS.textMuted, fontFamily: "Courier New" },
   list: { padding: 16, paddingBottom: 100 },
+  listSelecting: { paddingBottom: 190 }, // room for the delete bar
 
   card: {
     backgroundColor: COLORS.bgCard, borderWidth: 1,
@@ -2278,6 +2362,35 @@ const s = StyleSheet.create({
     flexDirection: "row", paddingVertical: 10, alignItems: "flex-start",
     borderBottomWidth: 1, borderBottomColor: COLORS.borderSubtle, gap: 12,
   },
+  shotRowSelected: { backgroundColor: COLORS.dangerBg },
+
+  // Selecting frames
+  framesHeader: {
+    flexDirection: "row", justifyContent: "space-between", alignItems: "baseline",
+    marginBottom: 12, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: COLORS.border,
+  },
+  framesTitle: { fontSize: 15, color: COLORS.amberLight, letterSpacing: 1, textTransform: "uppercase", fontFamily: "Courier New" },
+  selectToggle: { fontSize: 13, color: COLORS.amberLight, fontFamily: "Courier New", letterSpacing: 1, textTransform: "uppercase" },
+  selectHint: { fontSize: 12, color: COLORS.textDim, fontFamily: "Courier New", marginBottom: 8 },
+  checkbox: {
+    width: 22, height: 22, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bgCard,
+    alignItems: "center", justifyContent: "center", alignSelf: "center",
+  },
+  checkboxOn: { borderColor: COLORS.dangerLight, backgroundColor: COLORS.danger },
+  checkboxMark: { fontSize: 14, color: COLORS.textPrimary, fontWeight: "bold" },
+  selectBar: {
+    position: "absolute", left: 0, right: 0, bottom: 0,
+    backgroundColor: COLORS.bgElevated, borderTopWidth: 1, borderTopColor: COLORS.border,
+    paddingHorizontal: 16, paddingTop: 12, paddingBottom: 20, gap: 10,
+  },
+  selectBarRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  selectCount: { flex: 1, textAlign: "center", fontSize: 13, color: COLORS.textSecondary, fontFamily: "Courier New" },
+  selectConfirmText: { fontSize: 13, color: COLORS.dangerLight, fontFamily: "Courier New", lineHeight: 19 },
+  selectBtnDanger: { backgroundColor: COLORS.danger, borderWidth: 1, borderColor: COLORS.dangerLight, paddingVertical: 10, paddingHorizontal: 18 },
+  selectBtnDangerText: { fontSize: 13, color: COLORS.textPrimary, fontFamily: "Courier New", letterSpacing: 1, textTransform: "uppercase" },
+  selectBtnDisabled: { opacity: 0.4 },
+  selectBtnGhost: { borderWidth: 1, borderColor: COLORS.border, paddingVertical: 10, paddingHorizontal: 18 },
+  selectBtnGhostText: { fontSize: 13, color: COLORS.textSecondary, fontFamily: "Courier New", letterSpacing: 1, textTransform: "uppercase" },
   shotThumb: { width: 72, height: 72 },
   shotThumbEmpty: {
     width: 72, height: 72,
