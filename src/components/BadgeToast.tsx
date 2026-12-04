@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Animated, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useFilmLogStore } from "@/store";
-import { COLORS } from "@/constants";
+import { COLORS, FONTS } from "@/constants";
 
 const DISPLAY_MS = 5500;
 const FADE_MS    = 280;
@@ -126,8 +126,7 @@ const s = StyleSheet.create({
   },
   title: {
     fontSize: 11,
-    fontFamily: "Courier New",
-    fontWeight: "bold",
+    fontFamily: FONTS.sansBold,
     letterSpacing: 0.5,
   },
   titleBadge:    { color: COLORS.amber },
@@ -135,21 +134,20 @@ const s = StyleSheet.create({
   titleWalk:     { color: "#4caf63" },
   message: {
     fontSize: 11,
-    fontFamily: "Courier New",
+    fontFamily: FONTS.sans,
     color: COLORS.textMuted,
     lineHeight: 16,
   },
   subtitle: {
     fontSize: 13,
-    fontFamily: "Courier New",
+    fontFamily: FONTS.mono,
     letterSpacing: 2,
     marginTop: 1,
   },
   subtext: {
     fontSize: 10,
-    fontFamily: "Courier New",
+    fontFamily: FONTS.sansItalic,
     color: COLORS.textMuted,
-    fontStyle: "italic",
     lineHeight: 15,
     marginTop: 1,
   },

@@ -9,7 +9,7 @@ import { pickScansFromFiles, pickScansFromPhotos } from "@/utils/pickScans";
 import { ScanFileError, checkZipSize, friendlyUploadError, logUploadError } from "@/utils/scanUploadSafety";
 import { unzipSync } from "fflate";
 import { useFilmLogStore } from "@/store";
-import { COLORS } from "@/constants";
+import { COLORS, FONTS } from "@/constants";
 import { uploadScan } from "@/services/supabase";
 import ScanUploadProgress from "@/components/ScanUploadProgress";
 import { backOrReplace } from "@/utils/navigation";
@@ -430,39 +430,39 @@ const s = StyleSheet.create({
 
   sectionTitle: {
     fontSize: 16, color: COLORS.amberLight, letterSpacing: 1, textTransform: "uppercase",
-    fontFamily: "Courier New", marginBottom: 10, paddingBottom: 8,
+    fontFamily: FONTS.mono, marginBottom: 10, paddingBottom: 8,
     borderBottomWidth: 1, borderBottomColor: COLORS.border,
   },
   instructions: {
-    fontSize: 15, color: COLORS.textMuted, fontFamily: "Courier New",
+    fontSize: 15, color: COLORS.textMuted, fontFamily: FONTS.sans,
     lineHeight: 22, marginBottom: 16,
   },
-  warning: { fontSize: 14, color: COLORS.amberLight, fontFamily: "Courier New", marginBottom: 16 },
-  error: { fontSize: 14, color: "#ff9588", fontFamily: "Courier New", marginBottom: 12, lineHeight: 20 },
-  muted: { fontSize: 15, color: COLORS.textMuted, fontFamily: "Courier New" },
+  warning: { fontSize: 14, color: COLORS.amberLight, fontFamily: FONTS.sans, marginBottom: 16 },
+  error: { fontSize: 14, color: "#ff9588", fontFamily: FONTS.sans, marginBottom: 12, lineHeight: 20 },
+  muted: { fontSize: 15, color: COLORS.textMuted, fontFamily: FONTS.sans },
 
   optionBtn: {
     borderWidth: 1, borderColor: COLORS.border,
     padding: 16, marginBottom: 12, backgroundColor: COLORS.bgCard,
   },
-  optionBtnTitle: { fontSize: 16, color: COLORS.textPrimary, fontFamily: "Courier New", marginBottom: 4 },
-  optionBtnSub: { fontSize: 14, color: COLORS.textMuted, fontFamily: "Courier New" },
+  optionBtnTitle: { fontSize: 16, color: COLORS.textPrimary, fontFamily: FONTS.sans, marginBottom: 4 },
+  optionBtnSub: { fontSize: 14, color: COLORS.textMuted, fontFamily: FONTS.sans },
 
   mismatchBanner: {
     borderWidth: 1, borderColor: COLORS.amberDim,
     backgroundColor: COLORS.bgCard, padding: 12, marginBottom: 12,
   },
-  mismatchText: { fontSize: 14, color: COLORS.textMuted, fontFamily: "Courier New", lineHeight: 21 },
+  mismatchText: { fontSize: 14, color: COLORS.textMuted, fontFamily: FONTS.sans, lineHeight: 21 },
   createFramesBtn: { marginTop: 10, borderWidth: 1, borderColor: COLORS.amber, paddingVertical: 8, alignItems: "center" },
-  createFramesText: { fontSize: 14, color: COLORS.amberLight, fontFamily: "Courier New", letterSpacing: 0.5, textAlign: "center" },
+  createFramesText: { fontSize: 14, color: COLORS.amberLight, fontFamily: FONTS.sans, letterSpacing: 0.5, textAlign: "center" },
   mismatchHighlight: { color: COLORS.amber },
 
   btn: { flex: 1, backgroundColor: COLORS.amber, paddingVertical: 14, alignItems: "center" },
   btnBlock: { backgroundColor: COLORS.amber, paddingVertical: 14, paddingHorizontal: 40, alignItems: "center" },
-  btnText: { color: COLORS.bg, fontFamily: "Courier New", fontSize: 14, letterSpacing: 1, textTransform: "uppercase", fontWeight: "bold" },
+  btnText: { color: COLORS.bg, fontFamily: FONTS.monoBold, fontSize: 14, letterSpacing: 1, textTransform: "uppercase" },
   btnDisabled: { opacity: 0.4 },
   btnSecondary: { flex: 1, borderWidth: 1, borderColor: COLORS.border, paddingVertical: 14, alignItems: "center", marginRight: 12 },
-  btnSecondaryText: { color: COLORS.textMuted, fontFamily: "Courier New", fontSize: 14, letterSpacing: 1, textTransform: "uppercase" },
+  btnSecondaryText: { color: COLORS.textMuted, fontFamily: FONTS.mono, fontSize: 14, letterSpacing: 1, textTransform: "uppercase" },
 
   fileRow: {
     flexDirection: "row", alignItems: "center", gap: 12,
@@ -470,16 +470,16 @@ const s = StyleSheet.create({
   },
   fileThumb: { width: 52, height: 52, backgroundColor: COLORS.bgCard },
   fileInfo: { flex: 1 },
-  fileName: { fontSize: 14, color: COLORS.textPrimary, fontFamily: "Courier New" },
-  frameAssigned: { fontSize: 14, color: COLORS.amberLight, fontFamily: "Courier New", marginTop: 3 },
-  frameUnassigned: { fontSize: 14, color: COLORS.textDim, fontFamily: "Courier New", marginTop: 3 },
+  fileName: { fontSize: 14, color: COLORS.textPrimary, fontFamily: FONTS.sans },
+  frameAssigned: { fontSize: 14, color: COLORS.amberLight, fontFamily: FONTS.mono, marginTop: 3 },
+  frameUnassigned: { fontSize: 14, color: COLORS.textDim, fontFamily: FONTS.mono, marginTop: 3 },
   chevron: { fontSize: 18, color: COLORS.textDim },
 
   footer: { paddingTop: 20 },
   footerBtns: { flexDirection: "row" },
 
-  doneTitle: { fontSize: 16, color: COLORS.amber, fontFamily: "Courier New", letterSpacing: 2, textTransform: "uppercase", marginBottom: 8 },
-  doneSub: { fontSize: 14, color: COLORS.textMuted, fontFamily: "Courier New", lineHeight: 21, marginBottom: 24 },
+  doneTitle: { fontSize: 16, color: COLORS.amber, fontFamily: FONTS.mono, letterSpacing: 2, textTransform: "uppercase", marginBottom: 8 },
+  doneSub: { fontSize: 14, color: COLORS.textMuted, fontFamily: FONTS.sans, lineHeight: 21, marginBottom: 24 },
 
   pickerOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.75)", justifyContent: "flex-end" },
   pickerSheet: {
@@ -488,17 +488,17 @@ const s = StyleSheet.create({
   },
   pickerTitle: {
     fontSize: 15, color: COLORS.amberLight, letterSpacing: 1, textTransform: "uppercase",
-    fontFamily: "Courier New", marginBottom: 8, paddingHorizontal: 20,
+    fontFamily: FONTS.mono, marginBottom: 8, paddingHorizontal: 20,
   },
   pickerOption: {
     paddingHorizontal: 20, paddingVertical: 14,
     borderBottomWidth: 1, borderBottomColor: COLORS.borderSubtle,
   },
   pickerOptionActive: { backgroundColor: COLORS.bgCard },
-  pickerOptionText: { fontSize: 13, color: COLORS.textSecondary, fontFamily: "Courier New" },
+  pickerOptionText: { fontSize: 13, color: COLORS.textSecondary, fontFamily: FONTS.sans },
   pickerOptionTextActive: { color: COLORS.amber },
-  pickerOptionSub: { fontSize: 13, color: COLORS.textDim, fontFamily: "Courier New", marginTop: 2 },
-  pickerOptionMuted: { fontSize: 13, color: COLORS.textDim, fontFamily: "Courier New" },
+  pickerOptionSub: { fontSize: 13, color: COLORS.textDim, fontFamily: FONTS.sans, marginTop: 2 },
+  pickerOptionMuted: { fontSize: 13, color: COLORS.textDim, fontFamily: FONTS.sans },
   pickerCancel: { paddingVertical: 16, alignItems: "center" },
-  pickerCancelText: { fontSize: 14, color: COLORS.textMuted, fontFamily: "Courier New", letterSpacing: 1 },
+  pickerCancelText: { fontSize: 14, color: COLORS.textMuted, fontFamily: FONTS.sans, letterSpacing: 1 },
 });

@@ -1,11 +1,15 @@
+import type React from "react";
 import { Tabs } from "expo-router";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text, TouchableOpacity, ColorValue } from "react-native";
-import { COLORS, SOCIAL_ENABLED } from "@/constants";
+import { COLORS, SOCIAL_ENABLED, FONTS } from "@/constants";
 import { useFilmLogStore } from "@/store";
 import { signOut } from "@/services/supabase";
 
 export default function TabLayout() {
   const { user, clearUserData } = useFilmLogStore();
+  const insets = useSafeAreaInsets();
 
   function HeaderAccount() {
     if (!user) return null;
@@ -19,7 +23,7 @@ export default function TabLayout() {
           clearUserData();
         }}
       >
-        <Text style={{ fontSize: 14, color: COLORS.amberLight, fontFamily: "Courier New", fontWeight: "bold" }}>
+        <Text style={{ fontSize: 14, color: COLORS.amberLight, fontFamily: FONTS.sansBold }}>
           Sign Out
         </Text>
       </TouchableOpacity>
@@ -33,22 +37,23 @@ export default function TabLayout() {
           backgroundColor: COLORS.bg,
           borderTopColor: COLORS.border,
           borderTopWidth: 1,
+          // Room for a 22px icon and a Plex label, plus the home-indicator area on phones.
+          height: 64 + insets.bottom,
+          paddingTop: 4,
+          paddingBottom: 4 + insets.bottom,
         },
-        tabBarActiveTintColor: COLORS.amber,
+        tabBarActiveTintColor: COLORS.amberLight,
         tabBarInactiveTintColor: COLORS.textMuted,
         tabBarLabelStyle: {
-          fontFamily: "Courier New",
+          fontFamily: FONTS.sans,
           fontSize: 11,
-          letterSpacing: 0,
-          textTransform: "uppercase",
+          lineHeight: 15, // without it, Plex's taller line box gets clipped
         },
         headerStyle: { backgroundColor: COLORS.bg },
         headerTintColor: COLORS.textPrimary,
         headerTitleStyle: {
-          fontFamily: "Courier New",
-          letterSpacing: 3,
-          fontSize: 15,
-          textTransform: "uppercase",
+          fontFamily: FONTS.sansBold,
+          fontSize: 19,
         },
         headerRight: () => <HeaderAccount />,
       }}
@@ -58,7 +63,7 @@ export default function TabLayout() {
         options={{
           title: "Rolls",
           tabBarIcon: ({ color }) => (
-            <TabIcon label="🎞" color={color} />
+            <TabIcon name="filmstrip" color={color} />
           ),
         }}
       />
@@ -67,7 +72,7 @@ export default function TabLayout() {
         options={{
           title: "Film Stash",
           tabBarIcon: ({ color }) => (
-            <TabIcon label="📦" color={color} />
+            <TabIcon name="package-variant-closed" color={color} />
           ),
         }}
       />
@@ -76,7 +81,7 @@ export default function TabLayout() {
         options={{
           title: "Develop",
           tabBarIcon: ({ color }) => (
-            <TabIcon label="🧪" color={color} />
+            <TabIcon name="flask-outline" color={color} />
           ),
         }}
       />
@@ -85,7 +90,7 @@ export default function TabLayout() {
         options={{
           title: "Journal",
           tabBarIcon: ({ color }) => (
-            <TabIcon label="📓" color={color} />
+            <TabIcon name="notebook-outline" color={color} />
           ),
         }}
       />
@@ -95,7 +100,7 @@ export default function TabLayout() {
           title: "Walks",
           href: SOCIAL_ENABLED ? undefined : null,
           tabBarIcon: ({ color }) => (
-            <TabIcon label="🚶" color={color} />
+            <TabIcon name="walk" color={color} />
           ),
         }}
       />
@@ -104,7 +109,7 @@ export default function TabLayout() {
         options={{
           title: "Settings",
           tabBarIcon: ({ color }) => (
-            <TabIcon label="⚙" color={color} />
+            <TabIcon name="cog-outline" color={color} />
           ),
         }}
       />
@@ -112,7 +117,6 @@ export default function TabLayout() {
   );
 }
 
-function TabIcon({ label, color }: { label: string; color: ColorValue }) {
-  const { Text } = require("react-native");
-  return <Text style={{ fontSize: 18, color }}>{label}</Text>;
+function TabIcon({ name, color }: { name: React.ComponentProps<typeof MaterialCommunityIcons>["name"]; color: ColorValue }) {
+  return <MaterialCommunityIcons name={name} size={22} color={color as string} />;
 }

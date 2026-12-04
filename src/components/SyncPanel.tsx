@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { COLORS } from "@/constants";
+import { COLORS, FONTS } from "@/constants";
 import { useFilmLogStore } from "@/store";
 import { formatSyncValue } from "@/utils/rollSyncComparison";
 import { countPending, SyncConflict } from "@/utils/rollMerge";
@@ -127,22 +127,21 @@ function ConflictCard({
   );
 }
 
-const mono = "Courier New";
 const s = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: COLORS.borderSubtle },
-  label: { fontSize: 13, color: COLORS.textPrimary, fontFamily: mono },
-  sub: { fontSize: 12, color: COLORS.textMuted, fontFamily: mono, marginTop: 3, lineHeight: 17 },
+  label: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.sans },
+  sub: { fontSize: 12, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 3, lineHeight: 17 },
   warn: { color: COLORS.amberLight },
   syncBtn: { borderWidth: 1, borderColor: COLORS.amberDim, paddingVertical: 8, paddingHorizontal: 12 },
-  syncText: { color: COLORS.amberLight, fontFamily: mono, fontSize: 11 },
+  syncText: { color: COLORS.amberLight, fontFamily: FONTS.sans, fontSize: 11 },
   card: { marginTop: 12, borderWidth: 1, borderColor: COLORS.amberDim, backgroundColor: COLORS.bgCard, padding: 12 },
   field: { marginTop: 12 },
-  fieldName: { fontSize: 10, color: COLORS.textDim, fontFamily: mono, letterSpacing: 1, textTransform: "uppercase" },
+  fieldName: { fontSize: 10, color: COLORS.textDim, fontFamily: FONTS.mono, letterSpacing: 1, textTransform: "uppercase" },
   actions: { flexDirection: "row", gap: 8, marginTop: 6 },
   choice: { flex: 1, minWidth: 0, borderWidth: 1, borderColor: COLORS.border, padding: 8 },
   choiceOn: { borderColor: COLORS.amber, backgroundColor: COLORS.bgElevated },
-  choiceTag: { fontSize: 9, color: COLORS.textDim, fontFamily: mono, textTransform: "uppercase", letterSpacing: 1 },
-  choiceText: { fontSize: 12, color: COLORS.textPrimary, fontFamily: mono, marginTop: 2 },
+  choiceTag: { fontSize: 9, color: COLORS.textDim, fontFamily: FONTS.mono, textTransform: "uppercase", letterSpacing: 1 },
+  choiceText: { fontSize: 12, color: COLORS.textPrimary, fontFamily: FONTS.sans, marginTop: 2 },
   apply: { marginTop: 14, backgroundColor: COLORS.amberDim, paddingVertical: 10, alignItems: "center" },
-  applyText: { color: COLORS.textPrimary, fontFamily: mono, fontSize: 12 },
+  applyText: { color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 12 },
 });

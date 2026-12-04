@@ -5,7 +5,7 @@ import {
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useFilmLogStore } from "@/store";
-import { COLORS, FRAME_COUNT_OPTIONS, SOCIAL_ENABLED, UNKNOWN_CAMERA_ID } from "@/constants";
+import { COLORS, FRAME_COUNT_OPTIONS, SOCIAL_ENABLED, UNKNOWN_CAMERA_ID, FONTS } from "@/constants";
 import { uid, todayISO, rollsRemaining, hasDuplicateRollName, pickableCameras } from "@/utils";
 import ShotIsoField from "@/components/ShotIsoField";
 import ExpiredFilmField from "@/components/ExpiredFilmField";
@@ -346,23 +346,23 @@ const s = StyleSheet.create({
   content: { padding: 20, paddingBottom: 60 },
   label: {
     fontSize: 9, color: COLORS.amber, letterSpacing: 2,
-    textTransform: "uppercase", fontFamily: "Courier New",
+    textTransform: "uppercase", fontFamily: FONTS.mono,
     marginBottom: 6, marginTop: 20,
   },
   input: {
     backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
-    color: COLORS.textPrimary, fontFamily: "Courier New", fontSize: 13,
+    color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 13,
     paddingHorizontal: 12, paddingVertical: 10,
   },
   inputMulti: { height: 80, textAlignVertical: "top" },
-  nameWarning: { color: COLORS.amber, fontFamily: "Courier New", fontSize: 11, marginTop: 6 },
+  nameWarning: { color: COLORS.amber, fontFamily: FONTS.sans, fontSize: 11, marginTop: 6 },
   picker: {
     backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
     paddingHorizontal: 12, paddingVertical: 10,
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
   },
-  pickerText: { fontSize: 13, color: COLORS.textPrimary, fontFamily: "Courier New" },
-  pickerSub: { fontSize: 10, color: COLORS.textMuted, fontFamily: "Courier New", marginTop: 2 },
+  pickerText: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.sans },
+  pickerSub: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 2 },
   pickerArrow: { fontSize: 20, color: COLORS.textDim },
   segmented: { flexDirection: "row", gap: 8 },
   segment: {
@@ -370,27 +370,27 @@ const s = StyleSheet.create({
     borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bgCard,
   },
   segmentActive: { borderColor: COLORS.amber, backgroundColor: COLORS.amberDim },
-  segmentText: { fontSize: 13, color: COLORS.textMuted, fontFamily: "Courier New" },
+  segmentText: { fontSize: 13, color: COLORS.textMuted, fontFamily: FONTS.sans },
   segmentTextActive: { color: COLORS.textPrimary },
   toggleRow: {
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
     backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
     paddingHorizontal: 12, paddingVertical: 12, marginTop: 0,
   },
-  toggleLabel: { fontSize: 13, color: COLORS.textPrimary, fontFamily: "Courier New" },
-  toggleSub: { fontSize: 9, color: COLORS.textMuted, fontFamily: "Courier New", marginTop: 2 },
-  emptyTitle: { fontSize: 16, color: COLORS.textPrimary, fontFamily: "Courier New", textAlign: "center" },
-  emptySub: { fontSize: 11, color: COLORS.textMuted, fontFamily: "Courier New", textAlign: "center", marginTop: 8 },
+  toggleLabel: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.sans },
+  toggleSub: { fontSize: 9, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 2 },
+  emptyTitle: { fontSize: 16, color: COLORS.textPrimary, fontFamily: FONTS.sans, textAlign: "center" },
+  emptySub: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.sans, textAlign: "center", marginTop: 8 },
   addCameraRow: { flexDirection: "row", gap: 8, marginTop: 8 },
   addCameraBtn: { backgroundColor: COLORS.amber, paddingHorizontal: 16, justifyContent: "center" },
-  addCameraBtnText: { fontSize: 10, color: COLORS.bg, fontFamily: "Courier New", letterSpacing: 1.5, textTransform: "uppercase" },
-  skipText: { fontSize: 10, color: COLORS.textMuted, fontFamily: "Courier New", letterSpacing: 1, textDecorationLine: "underline" },
+  addCameraBtnText: { fontSize: 10, color: COLORS.bg, fontFamily: FONTS.mono, letterSpacing: 1.5, textTransform: "uppercase" },
+  skipText: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans, letterSpacing: 1, textDecorationLine: "underline" },
   submitBtn: {
     marginTop: 32, backgroundColor: COLORS.amber,
     paddingVertical: 14, alignItems: "center",
   },
   submitText: {
-    fontSize: 11, color: COLORS.bg, fontFamily: "Courier New",
+    fontSize: 11, color: COLORS.bg, fontFamily: FONTS.mono,
     letterSpacing: 2, textTransform: "uppercase",
   },
 });
@@ -403,16 +403,16 @@ const m = StyleSheet.create({
   },
   sheetTitle: {
     fontSize: 9, color: COLORS.amber, letterSpacing: 3, textTransform: "uppercase",
-    fontFamily: "Courier New", paddingHorizontal: 20, marginBottom: 12,
+    fontFamily: FONTS.mono, paddingHorizontal: 20, marginBottom: 12,
   },
   option: {
     paddingHorizontal: 20, paddingVertical: 12,
     borderBottomWidth: 1, borderBottomColor: COLORS.borderSubtle,
   },
   optionSelected: { backgroundColor: COLORS.bgCard },
-  optionText: { fontSize: 13, color: COLORS.textSecondary, fontFamily: "Courier New" },
+  optionText: { fontSize: 13, color: COLORS.textSecondary, fontFamily: FONTS.sans },
   optionTextSelected: { color: COLORS.amber },
-  optionSub: { fontSize: 10, color: COLORS.textMuted, fontFamily: "Courier New", marginTop: 2 },
+  optionSub: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 2 },
   cancelBtn: { marginTop: 8, paddingVertical: 14, alignItems: "center" },
-  cancelText: { fontSize: 11, color: COLORS.textMuted, fontFamily: "Courier New", letterSpacing: 1 },
+  cancelText: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.sans, letterSpacing: 1 },
 });

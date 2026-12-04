@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
-import { COLORS, SOCIAL_ENABLED } from "@/constants";
+import { COLORS, SOCIAL_ENABLED, FONTS } from "@/constants";
 import { useFilmLogStore } from "@/store";
 import { signOut } from "@/services/supabase";
 import { buildXlsx } from "@/utils/exportXlsx";
@@ -171,7 +171,7 @@ const s = StyleSheet.create({
 
   sectionLabel: {
     fontSize: 9, color: COLORS.amber, letterSpacing: 3,
-    textTransform: "uppercase", fontFamily: "Courier New",
+    textTransform: "uppercase", fontFamily: FONTS.mono,
     marginBottom: 8, paddingBottom: 8,
     borderBottomWidth: 1, borderBottomColor: COLORS.border,
   },
@@ -180,8 +180,8 @@ const s = StyleSheet.create({
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
     paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: COLORS.borderSubtle,
   },
-  rowLabel: { fontSize: 13, color: COLORS.textPrimary, fontFamily: "Courier New" },
-  rowSub: { fontSize: 12, color: COLORS.textMuted, fontFamily: "Courier New", marginTop: 2, flexShrink: 1 },
+  rowLabel: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.sans },
+  rowSub: { fontSize: 12, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 2, flexShrink: 1 },
   arrow: { fontSize: 20, color: COLORS.textDim },
   unitRow: {
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
@@ -190,7 +190,7 @@ const s = StyleSheet.create({
   unitChoices: { flexDirection: "row", gap: 6 },
   unitChoice: { minWidth: 42, borderWidth: 1, borderColor: COLORS.border, paddingVertical: 6, alignItems: "center" },
   unitChoiceOn: { borderColor: COLORS.amber, backgroundColor: COLORS.bgCard },
-  unitText: { fontSize: 10, color: COLORS.textMuted, fontFamily: "Courier New" },
+  unitText: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans },
   unitTextOn: { color: COLORS.amber },
 
   accountCard: {
@@ -198,17 +198,17 @@ const s = StyleSheet.create({
     padding: 14, marginBottom: 14,
   },
   accountFieldLabel: {
-    fontSize: 14, color: COLORS.textSecondary, fontFamily: "Courier New",
+    fontSize: 14, color: COLORS.textSecondary, fontFamily: FONTS.mono,
     letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 4,
   },
-  accountEmail: { fontSize: 16, color: COLORS.textPrimary, fontFamily: "Courier New" },
+  accountEmail: { fontSize: 16, color: COLORS.textPrimary, fontFamily: FONTS.sans },
 
   signOutBtn: {
     borderWidth: 1, borderColor: COLORS.danger,
     minHeight: 48, paddingVertical: 12, alignItems: "center", justifyContent: "center",
   },
   signOutText: {
-    fontSize: 16, color: "#ff9588", fontFamily: "Courier New",
+    fontSize: 16, color: "#ff9588", fontFamily: FONTS.mono,
     letterSpacing: 2, textTransform: "uppercase",
   },
 });

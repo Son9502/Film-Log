@@ -2,7 +2,7 @@ import { View, Text, ScrollView, StyleSheet } from "react-native";
 import { useMemo, useState } from "react";
 import { TouchableOpacity } from "react-native";
 import { monthSummary } from "@/utils/summary";
-import { COLORS, BADGES, SOCIAL_ENABLED } from "@/constants";
+import { COLORS, BADGES, SOCIAL_ENABLED, FONTS } from "@/constants";
 import { useFilmLogStore } from "@/store";
 import { computeBadgeStats } from "@/utils/badges";
 
@@ -121,10 +121,10 @@ const s = StyleSheet.create({
 
   scopeBtn: { flex: 1, alignItems: "center", paddingVertical: 8, borderWidth: 1, borderColor: COLORS.border },
   scopeBtnOn: { borderColor: COLORS.amber, backgroundColor: COLORS.bgCard },
-  scopeText: { fontSize: 10, color: COLORS.textMuted, fontFamily: "Courier New", letterSpacing: 2, textTransform: "uppercase" },
+  scopeText: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.mono, letterSpacing: 2, textTransform: "uppercase" },
   sectionLabel: {
     fontSize: 9, color: COLORS.amber, letterSpacing: 3,
-    textTransform: "uppercase", fontFamily: "Courier New",
+    textTransform: "uppercase", fontFamily: FONTS.mono,
     marginBottom: 12, paddingBottom: 8,
     borderBottomWidth: 1, borderBottomColor: COLORS.border,
   },
@@ -137,11 +137,11 @@ const s = StyleSheet.create({
     paddingVertical: 12, paddingHorizontal: 16,
   },
   statRowBorder: { borderBottomWidth: 1, borderBottomColor: COLORS.borderSubtle },
-  statLabel: { fontSize: 11, color: COLORS.textMuted, fontFamily: "Courier New" },
-  statValue: { fontSize: 15, color: COLORS.textPrimary, fontFamily: "Courier New", fontWeight: "bold" },
+  statLabel: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.mono },
+  statValue: { fontSize: 15, color: COLORS.textPrimary, fontFamily: FONTS.monoBold },
 
   badgeCount: {
-    fontSize: 10, color: COLORS.textMuted, fontFamily: "Courier New",
+    fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.mono,
     marginBottom: 12, letterSpacing: 0.5,
   },
 
@@ -156,16 +156,16 @@ const s = StyleSheet.create({
   badgeEmoji: { fontSize: 28, marginBottom: 6 },
   badgeEmojiLocked: { opacity: 0.5 },
   badgeName: {
-    fontSize: 11, color: COLORS.textPrimary, fontFamily: "Courier New",
-    fontWeight: "bold", marginBottom: 4, textAlign: "center",
+    fontSize: 11, color: COLORS.textPrimary, fontFamily: FONTS.monoBold,
+    marginBottom: 4, textAlign: "center",
   },
   badgeNameLocked: { color: COLORS.textMuted },
   badgeDesc: {
-    fontSize: 9, color: COLORS.textMuted, fontFamily: "Courier New",
+    fontSize: 9, color: COLORS.textMuted, fontFamily: FONTS.mono,
     textAlign: "center", lineHeight: 14,
   },
   badgeEarned: {
-    fontSize: 7, color: COLORS.amber, fontFamily: "Courier New",
+    fontSize: 7, color: COLORS.amber, fontFamily: FONTS.mono,
     letterSpacing: 2, marginTop: 8, textTransform: "uppercase",
   },
 });

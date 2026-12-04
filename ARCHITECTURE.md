@@ -41,7 +41,7 @@ flowchart LR
 | State | `src/store/index.ts` | Single Zustand store: domain data, auth user, notifications, persistence, and sync with Supabase. |
 | Backend access | `src/services/supabase.ts` | Supabase client setup plus auth and storage helpers (sign in/up, password reset, scan/avatar upload, signed URLs). |
 | Domain model | `src/types/index.ts` | All TypeScript interfaces (`Roll`, `Shot`, `Walk`, `UserProfile`, …). |
-| Static config | `src/constants/index.ts` | Theme (`COLORS`, `FONTS`), default gear, option lists, and the `BADGES` definitions. |
+| Static config | `src/constants/index.ts` | Theme (`COLORS`, `FONTS`), default gear, option lists, and the `BADGES` definitions. `FONTS` names IBM Plex families (loaded with `useFonts` in `app/_layout.tsx`): Mono for numbers, settings and uppercase labels, Sans for names and sentences. Each weight is its own family; don't add `fontWeight` to text that uses them. Tab icons come from `@expo/vector-icons`. |
 | Pure logic | `src/utils/` | IDs, dates, validation (`index.ts`), and badge/stat computation (`badges.ts`). |
 | UI components | `src/components/` | Shared components (currently `BadgeToast`). |
 | Web shims | `src/mocks/` + `metro.config.js` | Native-only modules swapped for no-op stubs on web. |

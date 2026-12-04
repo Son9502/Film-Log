@@ -5,7 +5,7 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import { useFilmLogStore } from "@/store";
-import { COLORS, SOCIAL_ENABLED } from "@/constants";
+import { COLORS, SOCIAL_ENABLED, FONTS } from "@/constants";
 import { formatDate, rollProgress, statusColors, pickableCameras } from "@/utils";
 import { Roll } from "@/types";
 import { ROLL_STATUS_LIST } from "@/constants";
@@ -230,7 +230,7 @@ export default function RollsScreen() {
 const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg },
   realtimeWarning: { paddingHorizontal: 16, paddingVertical: 10, backgroundColor: COLORS.bgElevated, borderBottomWidth: 1, borderColor: COLORS.amber },
-  realtimeWarningText: { color: COLORS.amberLight, fontSize: 12, fontFamily: "Courier New", lineHeight: 18 },
+  realtimeWarningText: { color: COLORS.amberLight, fontSize: 12, fontFamily: FONTS.sans, lineHeight: 18 },
   center: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: COLORS.bg },
   statsRow: {
     flexDirection: "row",
@@ -242,21 +242,21 @@ const s = StyleSheet.create({
     flexWrap: "wrap",
   },
   stat: {},
-  statNum: { fontSize: 18, fontWeight: "bold", color: COLORS.amber, fontFamily: "Courier New" },
-  statLabel: { fontSize: 12, color: COLORS.textMuted, letterSpacing: 0.5, textTransform: "uppercase", fontFamily: "Courier New" },
+  statNum: { fontSize: 18, color: COLORS.amber, fontFamily: FONTS.monoBold },
+  statLabel: { fontSize: 12, color: COLORS.textMuted, letterSpacing: 0.5, textTransform: "uppercase", fontFamily: FONTS.mono },
   searchRow: { flexDirection: "row", gap: 8, padding: 12, paddingBottom: 0 },
   searchInput: {
     flex: 1, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bgCard,
     color: COLORS.textPrimary, paddingHorizontal: 12, paddingVertical: 8,
-    minWidth: 0, minHeight: 44, fontSize: 16, fontFamily: "Courier New",
+    minWidth: 0, minHeight: 44, fontSize: 16, fontFamily: FONTS.sans,
   },
   filterBtn: { borderWidth: 1, borderColor: COLORS.border, paddingHorizontal: 12, justifyContent: "center" },
   filterBtnOn: { borderColor: COLORS.amber },
-  filterBtnText: { fontSize: 13, color: COLORS.textSecondary, fontFamily: "Courier New", letterSpacing: 0.5, textTransform: "uppercase" },
+  filterBtnText: { fontSize: 13, color: COLORS.textSecondary, fontFamily: FONTS.mono, letterSpacing: 0.5, textTransform: "uppercase" },
   filterPanel: { padding: 12, paddingBottom: 0 },
-  clearText: { fontSize: 14, color: COLORS.amberLight, fontFamily: "Courier New", letterSpacing: 1 },
+  clearText: { fontSize: 14, color: COLORS.amberLight, fontFamily: FONTS.sans, letterSpacing: 1 },
   list: { padding: 16, paddingBottom: 100 },
-  sectionHeading: { fontSize: 16, color: COLORS.amberLight, fontFamily: "Courier New", marginBottom: 12, marginTop: 6 },
+  sectionHeading: { fontSize: 16, color: COLORS.amberLight, fontFamily: FONTS.sans, marginBottom: 12, marginTop: 6 },
   card: {
     backgroundColor: COLORS.bgCard,
     borderWidth: 1,
@@ -267,22 +267,22 @@ const s = StyleSheet.create({
   cardHeader: { flexDirection: "row", justifyContent: "space-between", marginBottom: 10 },
   cardLeft: { flex: 1, paddingRight: 8 },
   cardRight: { alignItems: "flex-end" },
-  rollName: { fontSize: 18, fontWeight: "bold", color: COLORS.textPrimary, marginBottom: 2, fontFamily: "Courier New" },
-  filmName: { fontSize: 14, color: COLORS.textSecondary, fontFamily: "Courier New" },
-  meta: { fontSize: 14, color: COLORS.textMuted, marginTop: 2, fontFamily: "Courier New" },
-  shotCount: { fontSize: 22, fontWeight: "bold", color: COLORS.amber, fontFamily: "Courier New" },
-  shotLabel: { fontSize: 12, color: COLORS.textMuted, letterSpacing: 0.5, fontFamily: "Courier New" },
+  rollName: { fontSize: 18, color: COLORS.textPrimary, marginBottom: 2, fontFamily: FONTS.sansBold },
+  filmName: { fontSize: 14, color: COLORS.textSecondary, fontFamily: FONTS.sans },
+  meta: { fontSize: 14, color: COLORS.textMuted, marginTop: 2, fontFamily: FONTS.sans },
+  shotCount: { fontSize: 22, color: COLORS.amber, fontFamily: FONTS.monoBold },
+  shotLabel: { fontSize: 12, color: COLORS.textMuted, letterSpacing: 0.5, fontFamily: FONTS.sans },
   cardFooter: { flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "space-between", alignItems: "center", marginBottom: 10 },
   badge: { borderWidth: 1, paddingHorizontal: 8, paddingVertical: 2 },
-  badgeText: { fontSize: 12, letterSpacing: 0.5, textTransform: "uppercase", fontFamily: "Courier New" },
-  date: { fontSize: 12, color: COLORS.textMuted, fontFamily: "Courier New" },
+  badgeText: { fontSize: 12, letterSpacing: 0.5, textTransform: "uppercase", fontFamily: FONTS.mono },
+  date: { fontSize: 12, color: COLORS.textMuted, fontFamily: FONTS.mono },
   publicBadge: { borderWidth: 1, borderColor: COLORS.amber, paddingHorizontal: 6, paddingVertical: 2 },
-  publicBadgeText: { fontSize: 12, color: COLORS.amberLight, fontFamily: "Courier New", letterSpacing: 0.5 },
+  publicBadgeText: { fontSize: 12, color: COLORS.amberLight, fontFamily: FONTS.sans, letterSpacing: 0.5 },
   progressBg: { height: 2, backgroundColor: COLORS.bgElevated },
   progressFill: { height: "100%", backgroundColor: COLORS.amber },
   empty: { alignItems: "center", paddingTop: 80 },
   emptyIcon: { fontSize: 48, marginBottom: 16 },
-  emptyText: { fontSize: 14, color: COLORS.textMuted, textAlign: "center", lineHeight: 20, fontFamily: "Courier New", letterSpacing: 1 },
+  emptyText: { fontSize: 14, color: COLORS.textMuted, textAlign: "center", lineHeight: 20, fontFamily: FONTS.sans, letterSpacing: 1 },
   fab: {
     position: "absolute",
     bottom: 24,

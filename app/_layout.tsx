@@ -4,12 +4,30 @@ import { StatusBar } from "expo-status-bar";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { supabase } from "@/services/supabase";
 import { useFilmLogStore } from "@/store";
-import { COLORS, SOCIAL_ENABLED } from "@/constants";
+import { COLORS, SOCIAL_ENABLED, FONTS } from "@/constants";
+import * as SplashScreen from "expo-splash-screen";
+import {
+  useFonts,
+  IBMPlexSans_400Regular, IBMPlexSans_400Regular_Italic, IBMPlexSans_500Medium, IBMPlexSans_600SemiBold,
+} from "@expo-google-fonts/ibm-plex-sans";
+import { IBMPlexMono_400Regular, IBMPlexMono_600SemiBold } from "@expo-google-fonts/ibm-plex-mono";
+
+// Keep the native splash up until the fonts are ready, so text doesn't jump from the
+// system font to Plex. On the web there's no splash; text swaps in once loaded.
+SplashScreen.preventAutoHideAsync().catch(() => {});
 import { BadgeToast } from "@/components/BadgeToast";
 import { ACCOUNT_SWITCH_BLOCKED_MESSAGE, isAccountSwitchBlocked } from "@/utils/accountSyncSafety";
 import { introAction, introSeenKey } from "@/utils/intro";
 
 export default function RootLayout() {
+  // The keys must match the family names in FONTS (src/constants).
+  const [fontsLoaded, fontError] = useFonts({
+    IBMPlexSans_400Regular, IBMPlexSans_400Regular_Italic, IBMPlexSans_500Medium, IBMPlexSans_600SemiBold,
+    IBMPlexMono_400Regular, IBMPlexMono_600SemiBold,
+  });
+  useEffect(() => {
+    if (fontsLoaded || fontError) SplashScreen.hideAsync().catch(() => {});
+  }, [fontsLoaded, fontError]);
   const router = useRouter();
   const segments = useSegments();
   const { hydrate, user, setUser, syncFromSupabase, uploadLocalToSupabase, clearUserData, clearAllData, subscribeToCreatorNotifications, subscribeToNewRolls, loadMyProfile } = useFilmLogStore();
@@ -155,8 +173,8 @@ export default function RootLayout() {
           headerStyle: { backgroundColor: COLORS.bg },
           headerTintColor: COLORS.textPrimary,
           headerTitleStyle: {
-            fontFamily: "Courier New",
-            fontSize: 12,
+            fontFamily: FONTS.sansMedium,
+            fontSize: 16,
           },
           contentStyle: { backgroundColor: COLORS.bg },
         }}

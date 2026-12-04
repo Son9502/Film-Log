@@ -4,7 +4,7 @@ import {
   TextInput, Modal, StyleSheet,
 } from "react-native";
 import { useFilmLogStore } from "@/store";
-import { COLORS } from "@/constants";
+import { COLORS, FONTS } from "@/constants";
 import { uid, pickableCameras } from "@/utils";
 import { Camera, DevProcess, FilmStock } from "@/types";
 import { DEV_PROCESSES, matchFilm } from "@/utils/filmMatch";
@@ -249,7 +249,7 @@ const s = StyleSheet.create({
   content: { padding: 20, paddingBottom: 60 },
   sectionTitle: {
     fontSize: 9, color: COLORS.amber, letterSpacing: 3,
-    textTransform: "uppercase", fontFamily: "Courier New",
+    textTransform: "uppercase", fontFamily: FONTS.mono,
     marginBottom: 12, paddingBottom: 8,
     borderBottomWidth: 1, borderBottomColor: COLORS.border,
   },
@@ -257,19 +257,19 @@ const s = StyleSheet.create({
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
     paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: COLORS.borderSubtle,
   },
-  rowLabel: { fontSize: 13, color: COLORS.textPrimary, fontFamily: "Courier New" },
-  rowSub: { fontSize: 10, color: COLORS.textMuted, fontFamily: "Courier New", marginTop: 2 },
+  rowLabel: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.sans },
+  rowSub: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 2 },
   rowActions: { flexDirection: "row", gap: 12 },
   actionBtn: { paddingHorizontal: 4 },
-  actionEdit: { fontSize: 11, color: COLORS.amber, fontFamily: "Courier New" },
-  actionDelete: { fontSize: 11, color: COLORS.danger, fontFamily: "Courier New" },
-  defaultBadge: { fontSize: 9, color: COLORS.textDim, fontFamily: "Courier New", letterSpacing: 1 },
-  confirmText: { fontSize: 11, color: COLORS.textMuted, fontFamily: "Courier New" },
+  actionEdit: { fontSize: 11, color: COLORS.amber, fontFamily: FONTS.sans },
+  actionDelete: { fontSize: 11, color: COLORS.danger, fontFamily: FONTS.sans },
+  defaultBadge: { fontSize: 9, color: COLORS.textDim, fontFamily: FONTS.mono, letterSpacing: 1 },
+  confirmText: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.sans },
   addBtn: {
     marginTop: 12, paddingVertical: 10, borderWidth: 1,
     borderColor: COLORS.amberDim, borderStyle: "dashed", alignItems: "center",
   },
-  addBtnText: { fontSize: 11, color: COLORS.amber, fontFamily: "Courier New", letterSpacing: 1 },
+  addBtnText: { fontSize: 11, color: COLORS.amber, fontFamily: FONTS.sans, letterSpacing: 1 },
 });
 
 const m = StyleSheet.create({
@@ -277,24 +277,24 @@ const m = StyleSheet.create({
   sheet: { backgroundColor: COLORS.bgElevated, padding: 24, borderTopWidth: 1, borderTopColor: COLORS.border },
   title: {
     fontSize: 11, color: COLORS.amber, letterSpacing: 2,
-    textTransform: "uppercase", fontFamily: "Courier New", marginBottom: 20,
+    textTransform: "uppercase", fontFamily: FONTS.mono, marginBottom: 20,
   },
-  label: { fontSize: 9, color: COLORS.textMuted, letterSpacing: 1.5, textTransform: "uppercase", fontFamily: "Courier New", marginBottom: 6 },
+  label: { fontSize: 9, color: COLORS.textMuted, letterSpacing: 1.5, textTransform: "uppercase", fontFamily: FONTS.mono, marginBottom: 6 },
   input: {
     backgroundColor: COLORS.bg, borderWidth: 1, borderColor: COLORS.border,
-    color: COLORS.textPrimary, fontFamily: "Courier New", fontSize: 13,
+    color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 13,
     paddingHorizontal: 12, paddingVertical: 10, marginBottom: 16,
   },
   actions: { flexDirection: "row", gap: 12, marginTop: 4 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 8 },
   chip: { borderWidth: 1, borderColor: COLORS.border, paddingVertical: 8, paddingHorizontal: 12 },
   chipOn: { borderColor: COLORS.amber, backgroundColor: COLORS.bgCard },
-  chipText: { color: COLORS.textMuted, fontFamily: "Courier New", fontSize: 12 },
+  chipText: { color: COLORS.textMuted, fontFamily: FONTS.mono, fontSize: 12 },
   chipTextOn: { color: COLORS.amberLight },
-  hint: { color: COLORS.textDim, fontFamily: "Courier New", fontSize: 10, marginBottom: 8 },
-  error: { color: COLORS.danger, fontFamily: "Courier New", fontSize: 11, marginBottom: 8 },
+  hint: { color: COLORS.textDim, fontFamily: FONTS.sans, fontSize: 10, marginBottom: 8 },
+  error: { color: COLORS.danger, fontFamily: FONTS.sans, fontSize: 11, marginBottom: 8 },
   btnPrimary: { flex: 1, backgroundColor: COLORS.amber, paddingVertical: 12, alignItems: "center" },
-  btnPrimaryText: { color: COLORS.bg, fontFamily: "Courier New", fontSize: 11, letterSpacing: 1, textTransform: "uppercase" },
+  btnPrimaryText: { color: COLORS.bg, fontFamily: FONTS.mono, fontSize: 11, letterSpacing: 1, textTransform: "uppercase" },
   btnSecondary: { flex: 1, borderWidth: 1, borderColor: COLORS.border, paddingVertical: 12, alignItems: "center" },
-  btnSecondaryText: { color: COLORS.textMuted, fontFamily: "Courier New", fontSize: 11, letterSpacing: 1, textTransform: "uppercase" },
+  btnSecondaryText: { color: COLORS.textMuted, fontFamily: FONTS.mono, fontSize: 11, letterSpacing: 1, textTransform: "uppercase" },
 });

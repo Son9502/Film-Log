@@ -24,8 +24,16 @@ export const COLORS = {
   info: "#4a4a8a",
 };
 
+// IBM Plex, loaded in app/_layout.tsx. Each weight and style is its own family name,
+// because custom fonts don't respond to fontWeight/fontStyle reliably (the web fakes bold).
+// Mono: numbers, ISO, shutter/aperture, dates and uppercase labels. Sans: names and sentences.
 export const FONTS = {
-  mono: "Courier New",
+  mono: "IBMPlexMono_400Regular",
+  monoBold: "IBMPlexMono_600SemiBold",
+  sans: "IBMPlexSans_400Regular",
+  sansMedium: "IBMPlexSans_500Medium",
+  sansBold: "IBMPlexSans_600SemiBold",
+  sansItalic: "IBMPlexSans_400Regular_Italic",
 };
 
 // ── Default Gear ─────────────────────────────────────────────────────────────

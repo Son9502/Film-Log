@@ -1,14 +1,13 @@
 // First-run intro: a few cards on how Film Log works. Shown once to a new account
 // (see app/_layout.tsx) and from Settings → Show intro.
 import { useState } from "react";
-import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFilmLogStore } from "@/store";
-import { COLORS } from "@/constants";
+import { COLORS, FONTS } from "@/constants";
 import { INTRO_CARDS, introSeenKey } from "@/utils/intro";
 
-const mono = Platform.OS === "ios" ? "Courier New" : "monospace";
 
 export default function IntroScreen() {
   const router = useRouter();
@@ -72,11 +71,11 @@ export default function IntroScreen() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.bg, paddingHorizontal: 24, paddingTop: 56, paddingBottom: 36, width: "100%", maxWidth: 520, alignSelf: "center" },
   top: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", minHeight: 24 },
-  step: { color: COLORS.textDim, fontFamily: mono, fontSize: 12, letterSpacing: 1 },
-  skip: { color: COLORS.textMuted, fontFamily: mono, fontSize: 14, textDecorationLine: "underline" },
+  step: { color: COLORS.textDim, fontFamily: FONTS.mono, fontSize: 12, letterSpacing: 1 },
+  skip: { color: COLORS.textMuted, fontFamily: FONTS.sans, fontSize: 14, textDecorationLine: "underline" },
   body: { flexGrow: 1, justifyContent: "center", paddingVertical: 24 },
   icon: { fontSize: 56, color: COLORS.amber, marginBottom: 20 },
-  title: { color: COLORS.textPrimary, fontFamily: mono, fontSize: 24, fontWeight: "700", marginBottom: 16 },
+  title: { color: COLORS.textPrimary, fontFamily: FONTS.sansBold, fontSize: 24, marginBottom: 16 },
   text: { color: COLORS.textSecondary, fontSize: 16, lineHeight: 24 },
   dots: { flexDirection: "row", justifyContent: "center", gap: 8, marginBottom: 20 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: COLORS.borderSubtle },
@@ -84,8 +83,8 @@ const s = StyleSheet.create({
   buttons: { flexDirection: "row", gap: 12 },
   btn: { flex: 1, minHeight: 48, alignItems: "center", justifyContent: "center" },
   btnPrimary: { backgroundColor: COLORS.amber },
-  btnPrimaryText: { color: COLORS.bg, fontFamily: mono, fontSize: 16, fontWeight: "700" },
+  btnPrimaryText: { color: COLORS.bg, fontFamily: FONTS.sansBold, fontSize: 16 },
   btnSecondary: { borderWidth: 1, borderColor: COLORS.border },
-  btnSecondaryText: { color: COLORS.textPrimary, fontFamily: mono, fontSize: 16 },
+  btnSecondaryText: { color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 16 },
   hidden: { opacity: 0 },
 });

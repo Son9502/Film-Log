@@ -3,7 +3,7 @@ import {
 } from "react-native";
 import { useState, useMemo, useEffect } from "react";
 import { useLocalSearchParams, useRouter, Stack } from "expo-router";
-import { COLORS, MAX_STARS } from "@/constants";
+import { COLORS, MAX_STARS, FONTS } from "@/constants";
 import { useFilmLogStore } from "@/store";
 import { uid } from "@/utils";
 import { UserProfile } from "@/types";
@@ -301,11 +301,11 @@ const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg },
   content: { padding: 16 },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: COLORS.bg },
-  notFound: { fontSize: 12, color: COLORS.textDim, fontFamily: "Courier New" },
+  notFound: { fontSize: 12, color: COLORS.textDim, fontFamily: FONTS.sans },
 
   sectionLabel: {
     fontSize: 9, color: COLORS.amber, letterSpacing: 3,
-    textTransform: "uppercase", fontFamily: "Courier New",
+    textTransform: "uppercase", fontFamily: FONTS.mono,
     marginBottom: 10, paddingBottom: 6,
     borderBottomWidth: 1, borderBottomColor: COLORS.border,
   },
@@ -315,26 +315,26 @@ const s = StyleSheet.create({
     padding: 16, marginBottom: 20,
   },
   headerTop: { flexDirection: "row", gap: 8, marginBottom: 6 },
-  featuredBadge: { fontSize: 9, color: COLORS.amber, fontFamily: "Courier New", letterSpacing: 1 },
-  publicBadge: { fontSize: 9, color: COLORS.info, fontFamily: "Courier New", letterSpacing: 1 },
-  privateBadge: { fontSize: 9, color: COLORS.textDim, fontFamily: "Courier New", letterSpacing: 1 },
-  city: { fontSize: 11, color: COLORS.amber, fontFamily: "Courier New", letterSpacing: 0.5, marginBottom: 6 },
-  description: { fontSize: 12, color: COLORS.textSecondary, fontFamily: "Courier New", lineHeight: 18, marginBottom: 8 },
-  creatorHandle: { fontSize: 10, color: COLORS.amberLight, fontFamily: "Courier New", marginBottom: 10, letterSpacing: 0.5 },
+  featuredBadge: { fontSize: 9, color: COLORS.amber, fontFamily: FONTS.mono, letterSpacing: 1 },
+  publicBadge: { fontSize: 9, color: COLORS.info, fontFamily: FONTS.mono, letterSpacing: 1 },
+  privateBadge: { fontSize: 9, color: COLORS.textDim, fontFamily: FONTS.mono, letterSpacing: 1 },
+  city: { fontSize: 11, color: COLORS.amber, fontFamily: FONTS.sans, letterSpacing: 0.5, marginBottom: 6 },
+  description: { fontSize: 12, color: COLORS.textSecondary, fontFamily: FONTS.sans, lineHeight: 18, marginBottom: 8 },
+  creatorHandle: { fontSize: 10, color: COLORS.amberLight, fontFamily: FONTS.sans, marginBottom: 10, letterSpacing: 0.5 },
   metaRow: { flexDirection: "row", flexWrap: "wrap", gap: 12, marginBottom: 10 },
-  meta: { fontSize: 9, color: COLORS.textDim, fontFamily: "Courier New" },
-  difficulty: { fontSize: 9, fontFamily: "Courier New", fontWeight: "bold" },
+  meta: { fontSize: 9, color: COLORS.textDim, fontFamily: FONTS.sans },
+  difficulty: { fontSize: 9, fontFamily: FONTS.sansBold },
   tagRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   tag: { backgroundColor: COLORS.bgElevated, borderWidth: 1, borderColor: COLORS.border, paddingHorizontal: 8, paddingVertical: 3 },
-  tagText: { fontSize: 9, color: COLORS.textMuted, fontFamily: "Courier New" },
+  tagText: { fontSize: 9, color: COLORS.textMuted, fontFamily: FONTS.mono },
 
   completionRow: {
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
     paddingTop: 10, marginTop: 4,
     borderTopWidth: 1, borderTopColor: COLORS.borderSubtle,
   },
-  completionCount: { fontSize: 11, color: COLORS.textSecondary, fontFamily: "Courier New" },
-  avgRating: { fontSize: 11, color: COLORS.amber, fontFamily: "Courier New", letterSpacing: 1 },
+  completionCount: { fontSize: 11, color: COLORS.textSecondary, fontFamily: FONTS.mono },
+  avgRating: { fontSize: 11, color: COLORS.amber, fontFamily: FONTS.sans, letterSpacing: 1 },
 
   stopCard: {
     flexDirection: "row", backgroundColor: COLORS.bgCard,
@@ -345,54 +345,54 @@ const s = StyleSheet.create({
     width: 36, backgroundColor: COLORS.bgElevated,
     alignItems: "center", justifyContent: "center", paddingVertical: 12,
   },
-  stopNumText: { fontSize: 13, color: COLORS.amber, fontFamily: "Courier New", fontWeight: "bold" },
+  stopNumText: { fontSize: 13, color: COLORS.amber, fontFamily: FONTS.sansBold },
   stopBody: { flex: 1, padding: 12 },
-  stopTitle: { fontSize: 12, color: COLORS.textPrimary, fontFamily: "Courier New", fontWeight: "bold", marginBottom: 3 },
-  stopLocation: { fontSize: 9, color: COLORS.textDim, fontFamily: "Courier New", marginBottom: 4, letterSpacing: 0.3 },
-  stopDesc: { fontSize: 11, color: COLORS.textMuted, fontFamily: "Courier New", lineHeight: 16 },
-  noStops: { fontSize: 11, color: COLORS.textDim, fontFamily: "Courier New", fontStyle: "italic", paddingBottom: 8 },
+  stopTitle: { fontSize: 12, color: COLORS.textPrimary, fontFamily: FONTS.sansBold, marginBottom: 3 },
+  stopLocation: { fontSize: 9, color: COLORS.textDim, fontFamily: FONTS.sans, marginBottom: 4, letterSpacing: 0.3 },
+  stopDesc: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.sans, lineHeight: 16 },
+  noStops: { fontSize: 11, color: COLORS.textDim, fontFamily: FONTS.sansItalic, paddingBottom: 8 },
 
   completedCard: {
     backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.success,
     padding: 14, flexDirection: "row", justifyContent: "space-between", alignItems: "center",
   },
-  completedText: { fontSize: 11, color: COLORS.success, fontFamily: "Courier New" },
-  uncompleteText: { fontSize: 9, color: COLORS.textDim, fontFamily: "Courier New", letterSpacing: 1 },
+  completedText: { fontSize: 11, color: COLORS.success, fontFamily: FONTS.sans },
+  uncompleteText: { fontSize: 9, color: COLORS.textDim, fontFamily: FONTS.sans, letterSpacing: 1 },
   completeBtn: {
     backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.amber,
     paddingVertical: 14, alignItems: "center",
   },
-  completeBtnText: { fontSize: 11, color: COLORS.amber, fontFamily: "Courier New", letterSpacing: 2, textTransform: "uppercase" },
+  completeBtnText: { fontSize: 11, color: COLORS.amber, fontFamily: FONTS.mono, letterSpacing: 2, textTransform: "uppercase" },
 
   reviewCard: {
     backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border, padding: 14,
   },
   reviewStars: { fontSize: 16, color: COLORS.amber, letterSpacing: 2, marginBottom: 6 },
-  reviewBody: { fontSize: 11, color: COLORS.textMuted, fontFamily: "Courier New", lineHeight: 16, marginBottom: 10 },
+  reviewBody: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.sans, lineHeight: 16, marginBottom: 10 },
   reviewActions: { flexDirection: "row", gap: 16 },
-  reviewEdit: { fontSize: 9, color: COLORS.amber, fontFamily: "Courier New", letterSpacing: 1 },
-  reviewDelete: { fontSize: 9, color: COLORS.danger, fontFamily: "Courier New", letterSpacing: 1 },
+  reviewEdit: { fontSize: 9, color: COLORS.amber, fontFamily: FONTS.sans, letterSpacing: 1 },
+  reviewDelete: { fontSize: 9, color: COLORS.danger, fontFamily: FONTS.sans, letterSpacing: 1 },
 
   reviewForm: { backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border, padding: 14 },
-  label: { fontSize: 9, color: COLORS.textMuted, fontFamily: "Courier New", letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 6 },
+  label: { fontSize: 9, color: COLORS.textMuted, fontFamily: FONTS.mono, letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 6 },
   starRow: { flexDirection: "row", gap: 8, marginBottom: 14 },
   star: { fontSize: 22, color: COLORS.textDim },
   starFilled: { color: COLORS.amber },
   textArea: {
     backgroundColor: COLORS.bgElevated, borderWidth: 1, borderColor: COLORS.border,
-    color: COLORS.textPrimary, fontFamily: "Courier New", fontSize: 12,
+    color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 12,
     padding: 10, minHeight: 70, textAlignVertical: "top", marginBottom: 12,
   },
   reviewFormActions: { flexDirection: "row", gap: 10, justifyContent: "flex-end" },
   cancelBtn: { borderWidth: 1, borderColor: COLORS.border, paddingVertical: 10, paddingHorizontal: 16 },
-  cancelText: { fontSize: 10, color: COLORS.textMuted, fontFamily: "Courier New", letterSpacing: 1 },
+  cancelText: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans, letterSpacing: 1 },
   submitBtn: { backgroundColor: COLORS.amber, paddingVertical: 10, paddingHorizontal: 16 },
   submitBtnDisabled: { opacity: 0.4 },
-  submitText: { fontSize: 10, color: COLORS.bg, fontFamily: "Courier New", letterSpacing: 1, fontWeight: "bold" },
+  submitText: { fontSize: 10, color: COLORS.bg, fontFamily: FONTS.sansBold, letterSpacing: 1 },
 
   noReviews: {
-    fontSize: 11, color: COLORS.textDim, fontFamily: "Courier New",
-    fontStyle: "italic", paddingBottom: 8,
+    fontSize: 11, color: COLORS.textDim, fontFamily: FONTS.sansItalic,
+    paddingBottom: 8,
   },
   communityReviewCard: {
     backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.borderSubtle,
@@ -401,26 +401,26 @@ const s = StyleSheet.create({
   communityReviewHeader: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 4 },
   communityReviewStars: { fontSize: 14, color: COLORS.amber, letterSpacing: 2 },
   communityReviewYou: {
-    fontSize: 8, color: COLORS.amber, fontFamily: "Courier New",
+    fontSize: 8, color: COLORS.amber, fontFamily: FONTS.mono,
     letterSpacing: 1, textTransform: "uppercase",
     borderWidth: 1, borderColor: COLORS.amber,
     paddingHorizontal: 5, paddingVertical: 1,
   },
   communityReviewBody: {
-    fontSize: 11, color: COLORS.textMuted, fontFamily: "Courier New",
-    lineHeight: 16, fontStyle: "italic",
+    fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.sansItalic,
+    lineHeight: 16
   },
 
   editBtn: {
     borderWidth: 1, borderColor: COLORS.border,
     paddingVertical: 12, alignItems: "center", marginBottom: 8,
   },
-  editBtnText: { fontSize: 11, color: COLORS.textPrimary, fontFamily: "Courier New", letterSpacing: 2 },
+  editBtnText: { fontSize: 11, color: COLORS.textPrimary, fontFamily: FONTS.mono, letterSpacing: 2 },
   deleteBtn: {
     borderWidth: 1, borderColor: COLORS.danger,
     paddingVertical: 12, alignItems: "center",
   },
-  deleteBtnText: { fontSize: 11, color: COLORS.danger, fontFamily: "Courier New", letterSpacing: 2 },
+  deleteBtnText: { fontSize: 11, color: COLORS.danger, fontFamily: FONTS.mono, letterSpacing: 2 },
   confirmRow: { flexDirection: "row", alignItems: "center", paddingVertical: 12 },
-  confirmText: { fontSize: 11, color: COLORS.textMuted, fontFamily: "Courier New" },
+  confirmText: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.sans },
 });

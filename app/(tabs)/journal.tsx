@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { View, Text, FlatList, TouchableOpacity, StyleSheet, Platform } from "react-native";
 import { useRouter } from "expo-router";
-import { COLORS } from "@/constants";
+import { COLORS, FONTS } from "@/constants";
 import { useFilmLogStore } from "@/store";
 import { formatDate } from "@/utils";
 import { ShotMap } from "@/components/ShotMap";
@@ -178,7 +178,7 @@ const s = StyleSheet.create({
   },
   toggleBtnActive: { borderColor: COLORS.amber, backgroundColor: COLORS.bgCard },
   toggleText: {
-    fontSize: 10, color: COLORS.textMuted, fontFamily: "Courier New",
+    fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.mono,
     letterSpacing: 2, textTransform: "uppercase",
   },
   toggleTextActive: { color: COLORS.amber },
@@ -186,7 +186,7 @@ const s = StyleSheet.create({
 
   header: {
     fontSize: 9, color: COLORS.amber, letterSpacing: 3, textTransform: "uppercase",
-    fontFamily: "Courier New", marginBottom: 16, paddingBottom: 8,
+    fontFamily: FONTS.mono, marginBottom: 16, paddingBottom: 8,
     borderBottomWidth: 1, borderBottomColor: COLORS.border,
   },
 
@@ -199,15 +199,15 @@ const s = StyleSheet.create({
     alignItems: "flex-start", marginBottom: 6,
   },
   locationName: {
-    fontSize: 14, color: COLORS.textPrimary, fontFamily: "Courier New", flex: 1,
+    fontSize: 14, color: COLORS.textPrimary, fontFamily: FONTS.sans, flex: 1,
   },
   dot: { fontSize: 8, color: COLORS.amber, marginTop: 4, marginLeft: 10 },
   bodyPreview: {
-    fontSize: 11, color: COLORS.textMuted, fontFamily: "Courier New",
-    lineHeight: 17, marginBottom: 8, fontStyle: "italic",
+    fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.sansItalic,
+    lineHeight: 17, marginBottom: 8
   },
   meta: {
-    fontSize: 9, color: COLORS.textDim, fontFamily: "Courier New", letterSpacing: 0.3,
+    fontSize: 9, color: COLORS.textDim, fontFamily: FONTS.sans, letterSpacing: 0.3,
   },
 
   empty: {
@@ -215,10 +215,10 @@ const s = StyleSheet.create({
     justifyContent: "center", alignItems: "center", padding: 32,
   },
   emptyTitle: {
-    fontSize: 13, color: COLORS.textMuted, fontFamily: "Courier New", marginBottom: 10,
+    fontSize: 13, color: COLORS.textMuted, fontFamily: FONTS.sans, marginBottom: 10,
   },
   emptySub: {
-    fontSize: 11, color: COLORS.textDim, fontFamily: "Courier New",
+    fontSize: 11, color: COLORS.textDim, fontFamily: FONTS.sans,
     textAlign: "center", lineHeight: 18,
   },
 });
