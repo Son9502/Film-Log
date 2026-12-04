@@ -2,18 +2,22 @@ import type React from "react";
 import { Tabs } from "expo-router";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { ColorValue } from "react-native";
+import { useWindowDimensions, type ColorValue } from "react-native";
 import { COLORS, SOCIAL_ENABLED, FONTS } from "@/constants";
 import { useLayout } from "@/hooks/useLayout";
-import { CONTENT_MAX_WIDTH } from "@/utils/layout";
+import { CONTENT_MAX_WIDTH, centeringPadding } from "@/utils/layout";
+import { Sidebar } from "@/components/Sidebar";
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
   // Wide windows: a sidebar on the left, and single-column screens kept to a readable width.
   const wide = useLayout() === "wide";
+  const { width: windowWidth } = useWindowDimensions();
 
   return (
     <Tabs
+      // Wide windows draw their own sidebar (with sign-out); phones use the standard tab bar.
+      tabBar={wide ? (props) => <Sidebar {...props} /> : undefined}
       screenOptions={{
         tabBarPosition: wide ? "left" : "bottom",
         tabBarLabelPosition: wide ? "beside-icon" : "below-icon",
@@ -47,8 +51,10 @@ export default function TabLayout() {
               lineHeight: 15, // without it, Plex's taller line box gets clipped
             },
         // Single-column screens keep a readable width on wide windows; Rolls uses the full width.
+        // The scene itself stays full width and opaque (inactive tabs sit underneath it);
+        // side padding centres the content instead.
         sceneStyle: wide
-          ? { backgroundColor: COLORS.bg, maxWidth: CONTENT_MAX_WIDTH + 2 * 24, width: "100%", alignSelf: "center" }
+          ? { backgroundColor: COLORS.bg, paddingHorizontal: centeringPadding(windowWidth, CONTENT_MAX_WIDTH + 2 * 24) }
           : undefined,
         headerStyle: { backgroundColor: COLORS.bg },
         headerTintColor: COLORS.textPrimary,

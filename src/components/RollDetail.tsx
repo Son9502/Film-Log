@@ -18,7 +18,7 @@ import { Shot, RollStatus } from "@/types";
 import LabDropoffModal, { DropoffInput } from "@/components/LabDropoffModal";
 import DevelopedModal, { DevelopedDetails } from "@/components/DevelopedModal";
 import { batchForRoll } from "@/utils/chemistry";
-import { uploadScan, getScanUrl, deleteScan, verifyScans } from "@/services/supabase";
+import { uploadScan, deleteScan, verifyScans } from "@/services/supabase";
 import { displayStoredTemperature, storedTemperature } from "@/utils/units";
 import { backOrReplace } from "@/utils/navigation";
 import ShotIsoField from "@/components/ShotIsoField";
@@ -28,44 +28,11 @@ import { stockProcess } from "@/utils/filmMatch";
 import { filmStripScanLayout, fitScanPreview } from "@/utils/scanLayout";
 import { readScanImageSize } from "@/utils/scanImageSize";
 import { deleteConfirmText, pruneSelection, toggleSelected } from "@/utils/frameSelection";
+import { ScanThumb } from "@/components/ScanThumb";
+import { ScanViewer } from "@/components/ScanViewer";
+import { useLayout } from "@/hooks/useLayout";
+import { moreDetailsCount } from "@/utils/frameEditor";
 import { contactSheetColumns } from "@/utils/layout";
-
-// ── Scan thumbnail (fetches signed URL on mount) ───────────────────────────────
-
-function ScanThumb({ path, style, resizeMode = "contain", onSize }: {
-  path: string;
-  style?: import("react-native").StyleProp<import("react-native").ImageStyle>;
-  resizeMode?: "cover" | "contain";
-  onSize?: (size: { width: number; height: number }) => void;
-}) {
-  const [url, setUrl] = useState<string | null>(null);
-  const retries = useRef(0);
-
-  useEffect(() => {
-    let cancelled = false;
-    retries.current = 0;
-    setUrl(null);
-    getScanUrl(path)
-      .then((u) => { if (!cancelled) setUrl(u); })
-      .catch((error) => { if (!cancelled) console.error("Could not load scan URL:", error); });
-    return () => { cancelled = true; };
-  }, [path]);
-
-  useEffect(() => {
-    if (!url || !onSize) return;
-    return readScanImageSize(url, onSize);
-  }, [url, onSize]);
-
-  function handleError() {
-    if (retries.current >= 2) return;
-    retries.current++;
-    setUrl(null);
-    getScanUrl(path).then((u) => setUrl(u)).catch((error) => console.error("Could not refresh scan URL:", error));
-  }
-
-  if (!url) return <View style={[style, { backgroundColor: COLORS.bgCard }]} />;
-  return <Image source={{ uri: url }} style={style} resizeMode={resizeMode} onError={handleError} />;
-}
 
 // ── Geocoding helper ─────────────────────────────────────────────────────────
 // Converts a text location (e.g. "Seattle, WA") to lat/lng.
@@ -419,6 +386,9 @@ function EditShotModal({
 }) {
   const { updateShot, deleteShot, user } = useFilmLogStore();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  // Phones and narrow windows stack the scan above the fields; wide windows keep them side by side.
+  const stacked = useLayout() !== "wide";
+  const [showMore, setShowMore] = useState(false);
 
   const [shutter, setShutter] = useState(shot?.shutter ?? "");
   const [aperture, setAperture] = useState(shot?.aperture ?? "");
@@ -589,17 +559,41 @@ function EditShotModal({
     ? fitScanPreview(scanSize.width, scanSize.height, scanRotation, zoomSize.width, zoomSize.height)
     : null;
 
+  const moreCount = moreDetailsCount({
+    notes, locationLabel, hasCoordinates: !!resolvedLocation, timestamp, flash, filter, weather, tags,
+  });
+  const CardScroll = stacked ? View : ScrollView;
+  const cardScrollProps = stacked ? { style: m.cardScroll } : { horizontal: true, showsHorizontalScrollIndicator: false, style: m.cardScroll };
+  // Cancel / Save: pinned below the form on phones, at the end of the form on wide windows.
+  const actionButtons = (
+    <View style={[m.actions, stacked && m.actionsSticky]}>
+      <TouchableOpacity style={m.btnSecondary} onPress={onClose} disabled={scanUploading}>
+        <Text style={m.btnSecondaryText}>Cancel</Text>
+      </TouchableOpacity>
+      <TouchableOpacity style={[m.btnPrimary, scanUploading && m.btnDisabled]}
+        onPress={handleSave} disabled={scanUploading}>
+        {scanUploading
+          ? <ActivityIndicator color={COLORS.bg} size="small" />
+          : <Text style={m.btnPrimaryText}>Save</Text>
+        }
+      </TouchableOpacity>
+    </View>
+  );
+
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={() => { if (!scanUploading) onClose(); }}>
       <View style={m.overlay}>
-        <ScrollView style={m.sheet} keyboardShouldPersistTaps="handled">
+        <View style={m.sheetFrame}>
+        <ScrollView style={m.sheetScroll} contentContainerStyle={m.sheetContent} keyboardShouldPersistTaps="handled">
           <Text style={m.title}>Frame {shot.frame}</Text>
 
-          {/* Scan + fields side by side — horizontally scrollable for large scans */}
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={m.cardScroll}>
-            <View style={m.cardRow}>
+          {/* Phones: scan on top, fields below. Wide windows: side by side (sideways scroll for large scans). */}
+          <CardScroll {...cardScrollProps}>
+            <View style={[m.cardRow, stacked && m.cardStacked]}>
               {scanAllowed && (() => {
-                const fit = fitScanPreview(scanSize.width, scanSize.height, scanRotation, Math.max(100, Math.min(500, windowWidth - 72)), Math.max(120, Math.min(400, windowHeight * 0.5)));
+                const fit = stacked
+                  ? fitScanPreview(scanSize.width, scanSize.height, scanRotation, Math.max(100, windowWidth - 48), 220)
+                  : fitScanPreview(scanSize.width, scanSize.height, scanRotation, Math.max(100, Math.min(500, windowWidth - 72)), Math.max(120, Math.min(400, windowHeight * 0.5)));
                 const containerStyle = { width: fit.frameWidth, height: fit.frameHeight, overflow: "hidden" as const, backgroundColor: COLORS.bg };
                 const imgStyle = {
                   position: "absolute" as const,
@@ -658,21 +652,21 @@ function EditShotModal({
               })()}
 
               {/* Fields: 2 rows beside the scan */}
-              <View style={m.fieldsCol}>
+              <View style={[m.fieldsCol, stacked && m.cellFull]}>
                 <View style={m.fieldsRow}>
-                  <View style={m.fieldCell}>
+                  <View style={[m.fieldCell, stacked && m.cellFlex]}>
                     <Text style={m.label}>Shutter</Text>
                     <TextInput style={m.input} value={shutter} onChangeText={setShutter}
                       placeholder="1/250" placeholderTextColor={COLORS.textDim} />
                   </View>
-                  <View style={m.fieldCell}>
+                  <View style={[m.fieldCell, stacked && m.cellFlex]}>
                     <Text style={m.label}>Aperture</Text>
                     <TextInput style={m.input} value={aperture} onChangeText={setAperture}
                       placeholder="f/2.8" placeholderTextColor={COLORS.textDim} />
                   </View>
                 </View>
                 <View style={m.fieldsRow}>
-                  <View style={m.fieldCell}>
+                  <View style={[m.fieldCell, stacked && m.cellFlex]}>
                     <Text style={m.label}>Lighting</Text>
                     <TouchableOpacity style={m.picker} onPress={() => setLightingOpen(true)}>
                       <Text style={lighting ? m.pickerText : m.pickerPlaceholder} numberOfLines={1}>
@@ -681,169 +675,185 @@ function EditShotModal({
                       <Text style={m.pickerArrow}>›</Text>
                     </TouchableOpacity>
                   </View>
-                  <View style={m.fieldCell}>
+                  <View style={[m.fieldCell, stacked && m.cellFlex]}>
                     <Text style={m.label}>Subject</Text>
                     <TextInput style={m.input} value={subject} onChangeText={setSubject}
                       placeholder="Subject…" placeholderTextColor={COLORS.textDim} />
                   </View>
                 </View>
-                <View style={m.fieldsRow}>
-                  <View style={m.notesCell}>
-                    <Text style={m.label}>Notes</Text>
-                    <TextInput style={[m.input, m.inputMulti]} value={notes} onChangeText={setNotes}
-                      placeholder="Any extra notes..." placeholderTextColor={COLORS.textDim}
-                      multiline numberOfLines={3} />
-                  </View>
-                </View>
-                <View style={m.fieldsRow}>
-                  <View style={m.notesCell}>
-                    <Text style={m.label}>Location</Text>
-                    <View style={{ flexDirection: "row", gap: 8 }}>
-                      <TextInput
-                        style={[m.input, { flex: 1 }]}
-                        value={locationLabel}
-                        onChangeText={(t) => { setLocationLabel(t); setResolvedLocation(null); }}
-                        placeholder="e.g. Tokyo, Japan"
-                        placeholderTextColor={COLORS.textDim}
-                      />
-                      <TouchableOpacity
-                        style={[m.resolveBtn, (!locationLabel.trim() || resolving) && m.btnDisabled]}
-                        onPress={handleResolveLocation}
-                        disabled={!locationLabel.trim() || resolving}
-                      >
-                        {resolving
-                          ? <ActivityIndicator color={COLORS.amber} size="small" />
-                          : <Text style={m.resolveBtnText}>📍</Text>}
-                      </TouchableOpacity>
-                      <TouchableOpacity
-                        style={[m.resolveBtn, locating && m.btnDisabled]}
-                        onPress={handleLocate}
-                        disabled={locating}
-                      >
-                        {locating
-                          ? <ActivityIndicator color={COLORS.amber} size="small" />
-                          : <Text style={m.resolveBtnText}>◎</Text>}
-                      </TouchableOpacity>
-                    </View>
-                    {resolvedLocation && (
-                      <Text style={m.resolvedCoords}>
-                        ✓ {resolvedLocation.latitude.toFixed(4)}°, {resolvedLocation.longitude.toFixed(4)}°
-                      </Text>
-                    )}
-                  </View>
-                </View>
-                <View style={m.fieldsRow}>
-                  <View style={m.notesCell}>
-                    <Text style={m.label}>Shot At</Text>
-                    <TextInput style={m.input} value={timestamp} onChangeText={setTimestamp}
-                      placeholder="YYYY-MM-DD HH:mm" placeholderTextColor={COLORS.textDim} />
-                  </View>
-                </View>
-                <View style={m.fieldsRow}>
-                  <View style={m.notesCell}>
-                    <Text style={m.label}>Flash</Text>
-                    <View style={m.segmented}>
-                      <TouchableOpacity style={[m.segment, flash === false && m.segmentActive]}
-                        onPress={() => setFlash(flash === false ? undefined : false)}>
-                        <Text style={[m.segmentText, flash === false && m.segmentTextActive]}>Off</Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity style={[m.segment, flash === true && m.segmentActive]}
-                        onPress={() => setFlash(flash === true ? undefined : true)}>
-                        <Text style={[m.segmentText, flash === true && m.segmentTextActive]}>On</Text>
-                      </TouchableOpacity>
-                    </View>
-                  </View>
-                </View>
-                <View style={m.fieldsRow}>
-                  <View style={m.fieldCell}>
-                    <Text style={m.label}>Filter</Text>
-                    <TouchableOpacity style={m.picker} onPress={() => setFilterOpen(true)}>
-                      <Text style={filter ? m.pickerText : m.pickerPlaceholder} numberOfLines={1}>
-                        {filter || "—"}
-                      </Text>
-                      <Text style={m.pickerArrow}>›</Text>
-                    </TouchableOpacity>
-                  </View>
-                  <View style={m.fieldCell}>
-                    <Text style={m.label}>Weather</Text>
-                    <TouchableOpacity style={m.picker} onPress={() => setWeatherOpen(true)}>
-                      <Text style={weather ? m.pickerText : m.pickerPlaceholder} numberOfLines={1}>
-                        {weather || "—"}
-                      </Text>
-                      <Text style={m.pickerArrow}>›</Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-                <View style={m.fieldsRow}>
-                  <View style={m.notesCell}>
-                    <Text style={m.label}>Rating</Text>
-                    <View style={m.starRow}>
-                      {Array.from({ length: MAX_STARS }, (_, i) => i + 1).map((star) => (
-                        <TouchableOpacity key={star} onPress={() => setRating(rating === star ? undefined : star)}>
-                          <Text style={[m.star, star <= (rating ?? 0) && m.starFilled]}>★</Text>
-                        </TouchableOpacity>
-                      ))}
-                    </View>
-                  </View>
-                </View>
-                <View style={m.fieldsRow}>
-                  <View style={m.notesCell}>
-                    <Text style={m.label}>Tags</Text>
-                    <View style={m.tagInputRow}>
-                      <TextInput
-                        style={[m.input, { flex: 1 }]}
-                        value={tagInput}
-                        onChangeText={setTagInput}
-                        placeholder="Add tag, press +"
-                        placeholderTextColor={COLORS.textDim}
-                        onSubmitEditing={() => {
-                          const t = tagInput.trim().toLowerCase().replace(/\s+/g, "-");
-                          if (t && !tags.includes(t)) setTags([...tags, t]);
-                          setTagInput("");
-                        }}
-                        returnKeyType="done"
-                      />
-                      <TouchableOpacity
-                        style={m.tagAddBtn}
-                        onPress={() => {
-                          const t = tagInput.trim().toLowerCase().replace(/\s+/g, "-");
-                          if (t && !tags.includes(t)) setTags([...tags, t]);
-                          setTagInput("");
-                        }}
-                        disabled={!tagInput.trim()}
-                      >
-                        <Text style={m.tagAddText}>+</Text>
-                      </TouchableOpacity>
-                    </View>
-                    {tags.length > 0 && (
-                      <View style={m.tagChips}>
-                        {tags.map((t) => (
-                          <TouchableOpacity key={t} style={m.tagChip} onPress={() => setTags(tags.filter((x) => x !== t))}>
-                            <Text style={m.tagChipText}>{t}  ×</Text>
+                {/* Rating sits with the everyday fields on phones */}
+                {stacked && (
+                  <View style={m.fieldsRow}>
+                    <View style={[m.notesCell, stacked && m.cellFull]}>
+                      <Text style={m.label}>Rating</Text>
+                      <View style={m.starRow}>
+                        {Array.from({ length: MAX_STARS }, (_, i) => i + 1).map((star) => (
+                          <TouchableOpacity key={star} onPress={() => setRating(rating === star ? undefined : star)}>
+                            <Text style={[m.star, star <= (rating ?? 0) && m.starFilled]}>★</Text>
                           </TouchableOpacity>
                         ))}
                       </View>
-                    )}
+                    </View>
                   </View>
-                </View>
+                )}
+                {stacked && (
+                  <TouchableOpacity style={m.moreRow} onPress={() => setShowMore((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: showMore }}>
+                    <Text style={m.moreText}>Notes, location, flash, filter, weather, tags</Text>
+                    <Text style={m.moreCount}>{moreCount > 0 ? `${moreCount} set ` : ""}{showMore ? "▴" : "▾"}</Text>
+                  </TouchableOpacity>
+                )}
+                {(!stacked || showMore) && (
+                  <>
+                    <View style={m.fieldsRow}>
+                      <View style={[m.notesCell, stacked && m.cellFull]}>
+                        <Text style={m.label}>Notes</Text>
+                        <TextInput style={[m.input, m.inputMulti]} value={notes} onChangeText={setNotes}
+                          placeholder="Any extra notes..." placeholderTextColor={COLORS.textDim}
+                          multiline numberOfLines={3} />
+                      </View>
+                    </View>
+                    <View style={m.fieldsRow}>
+                      <View style={[m.notesCell, stacked && m.cellFull]}>
+                        <Text style={m.label}>Location</Text>
+                        <View style={{ flexDirection: "row", gap: 8 }}>
+                          <TextInput
+                            style={[m.input, { flex: 1 }]}
+                            value={locationLabel}
+                            onChangeText={(t) => { setLocationLabel(t); setResolvedLocation(null); }}
+                            placeholder="e.g. Tokyo, Japan"
+                            placeholderTextColor={COLORS.textDim}
+                          />
+                          <TouchableOpacity
+                            style={[m.resolveBtn, (!locationLabel.trim() || resolving) && m.btnDisabled]}
+                            onPress={handleResolveLocation}
+                            disabled={!locationLabel.trim() || resolving}
+                          >
+                            {resolving
+                              ? <ActivityIndicator color={COLORS.amber} size="small" />
+                              : <Text style={m.resolveBtnText}>📍</Text>}
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            style={[m.resolveBtn, locating && m.btnDisabled]}
+                            onPress={handleLocate}
+                            disabled={locating}
+                          >
+                            {locating
+                              ? <ActivityIndicator color={COLORS.amber} size="small" />
+                              : <Text style={m.resolveBtnText}>◎</Text>}
+                          </TouchableOpacity>
+                        </View>
+                        {resolvedLocation && (
+                          <Text style={m.resolvedCoords}>
+                            ✓ {resolvedLocation.latitude.toFixed(4)}°, {resolvedLocation.longitude.toFixed(4)}°
+                          </Text>
+                        )}
+                      </View>
+                    </View>
+                    <View style={m.fieldsRow}>
+                      <View style={[m.notesCell, stacked && m.cellFull]}>
+                        <Text style={m.label}>Shot At</Text>
+                        <TextInput style={m.input} value={timestamp} onChangeText={setTimestamp}
+                          placeholder="YYYY-MM-DD HH:mm" placeholderTextColor={COLORS.textDim} />
+                      </View>
+                    </View>
+                    <View style={m.fieldsRow}>
+                      <View style={[m.notesCell, stacked && m.cellFull]}>
+                        <Text style={m.label}>Flash</Text>
+                        <View style={m.segmented}>
+                          <TouchableOpacity style={[m.segment, flash === false && m.segmentActive]}
+                            onPress={() => setFlash(flash === false ? undefined : false)}>
+                            <Text style={[m.segmentText, flash === false && m.segmentTextActive]}>Off</Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity style={[m.segment, flash === true && m.segmentActive]}
+                            onPress={() => setFlash(flash === true ? undefined : true)}>
+                            <Text style={[m.segmentText, flash === true && m.segmentTextActive]}>On</Text>
+                          </TouchableOpacity>
+                        </View>
+                      </View>
+                    </View>
+                    <View style={m.fieldsRow}>
+                      <View style={[m.fieldCell, stacked && m.cellFlex]}>
+                        <Text style={m.label}>Filter</Text>
+                        <TouchableOpacity style={m.picker} onPress={() => setFilterOpen(true)}>
+                          <Text style={filter ? m.pickerText : m.pickerPlaceholder} numberOfLines={1}>
+                            {filter || "—"}
+                          </Text>
+                          <Text style={m.pickerArrow}>›</Text>
+                        </TouchableOpacity>
+                      </View>
+                      <View style={[m.fieldCell, stacked && m.cellFlex]}>
+                        <Text style={m.label}>Weather</Text>
+                        <TouchableOpacity style={m.picker} onPress={() => setWeatherOpen(true)}>
+                          <Text style={weather ? m.pickerText : m.pickerPlaceholder} numberOfLines={1}>
+                            {weather || "—"}
+                          </Text>
+                          <Text style={m.pickerArrow}>›</Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                    {!stacked && (
+                      <View style={m.fieldsRow}>
+                        <View style={[m.notesCell, stacked && m.cellFull]}>
+                          <Text style={m.label}>Rating</Text>
+                          <View style={m.starRow}>
+                            {Array.from({ length: MAX_STARS }, (_, i) => i + 1).map((star) => (
+                              <TouchableOpacity key={star} onPress={() => setRating(rating === star ? undefined : star)}>
+                                <Text style={[m.star, star <= (rating ?? 0) && m.starFilled]}>★</Text>
+                              </TouchableOpacity>
+                            ))}
+                          </View>
+                        </View>
+                      </View>
+                    )}
+                    <View style={m.fieldsRow}>
+                      <View style={[m.notesCell, stacked && m.cellFull]}>
+                        <Text style={m.label}>Tags</Text>
+                        <View style={m.tagInputRow}>
+                          <TextInput
+                            style={[m.input, { flex: 1 }]}
+                            value={tagInput}
+                            onChangeText={setTagInput}
+                            placeholder="Add tag, press +"
+                            placeholderTextColor={COLORS.textDim}
+                            onSubmitEditing={() => {
+                              const t = tagInput.trim().toLowerCase().replace(/\s+/g, "-");
+                              if (t && !tags.includes(t)) setTags([...tags, t]);
+                              setTagInput("");
+                            }}
+                            returnKeyType="done"
+                          />
+                          <TouchableOpacity
+                            style={m.tagAddBtn}
+                            onPress={() => {
+                              const t = tagInput.trim().toLowerCase().replace(/\s+/g, "-");
+                              if (t && !tags.includes(t)) setTags([...tags, t]);
+                              setTagInput("");
+                            }}
+                            disabled={!tagInput.trim()}
+                          >
+                            <Text style={m.tagAddText}>+</Text>
+                          </TouchableOpacity>
+                        </View>
+                        {tags.length > 0 && (
+                          <View style={m.tagChips}>
+                            {tags.map((t) => (
+                              <TouchableOpacity key={t} style={m.tagChip} onPress={() => setTags(tags.filter((x) => x !== t))}>
+                                <Text style={m.tagChipText}>{t}  ×</Text>
+                              </TouchableOpacity>
+                            ))}
+                          </View>
+                        )}
+                      </View>
+                    </View>
+                  </>
+                )}
               </View>
             </View>
-          </ScrollView>
+          </CardScroll>
 
           {scanError && <Text style={{ color: "#ff9588", fontSize: 14, marginBottom: 8 }}>{scanError}</Text>}
           {scanUploading && <Text style={{ color: COLORS.textSecondary, fontSize: 14, marginBottom: 8 }}>Uploading scan…</Text>}
-          <View style={m.actions}>
-            <TouchableOpacity style={m.btnSecondary} onPress={onClose} disabled={scanUploading}>
-              <Text style={m.btnSecondaryText}>Cancel</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[m.btnPrimary, scanUploading && m.btnDisabled]}
-              onPress={handleSave} disabled={scanUploading}>
-              {scanUploading
-                ? <ActivityIndicator color={COLORS.bg} size="small" />
-                : <Text style={m.btnPrimaryText}>Save</Text>
-              }
-            </TouchableOpacity>
-          </View>
+          {!stacked && actionButtons}
 
           {/* Delete — any frame; the others keep their numbers */}
           {(
@@ -929,6 +939,8 @@ function EditShotModal({
             </View>
           </Modal>
         </ScrollView>
+        {stacked && actionButtons}
+        </View>
 
         {/* Internal scan lightbox — absolute overlay inside the modal */}
         {scanZoomOpen && (
@@ -1371,7 +1383,6 @@ function FilmStripModal({
   });
 
   const scannedFrames = allFrames.filter((f) => f.scanUri && f.id) as { frame: number; id: string; scanUri: string }[];
-  const zoomedFrame = zoomedShotId ? scannedFrames.find((f) => f.id === zoomedShotId) ?? null : null;
   const zoomedLbIdx = zoomedShotId ? scannedFrames.findIndex((f) => f.id === zoomedShotId) : -1;
 
   // Reset state when modal closes
@@ -1499,33 +1510,20 @@ function FilmStripModal({
           )}
         </View>
 
-        {/* Internal scan lightbox — covers full overlay */}
-        {zoomedShotId && (
-          <TouchableOpacity
-            style={fs.lbOverlay}
-            activeOpacity={1}
-            onPress={() => setZoomedShotId(null)}
-          >
-            <TouchableOpacity
-              style={fs.lbClose}
-              onPress={() => setZoomedShotId(null)}
-              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-            >
-              <Text style={fs.lbCloseText}>✕</Text>
-            </TouchableOpacity>
-            {scannedFrames.length > 1 && (
-              <Text style={fs.lbCounter}>{zoomedLbIdx + 1} / {scannedFrames.length}</Text>
-            )}
-            <View style={fs.lbImageWrap} pointerEvents="none">
-              {zoomedFrame && (
-                <ScanThumb path={zoomedFrame.scanUri} style={fs.lbImage} resizeMode="contain" />
-              )}
-            </View>
-            <Text style={fs.lbFrameLabel}>Frame {String(zoomedFrame?.frame ?? 0).padStart(2, "0")}</Text>
-            {Platform.OS === "web" && scannedFrames.length > 1 && (
-              <Text style={fs.lbHint}>← →  navigate  ·  tap or esc  close</Text>
-            )}
-          </TouchableOpacity>
+        {/* Photo viewer over the strip: swipe between scans, tap outside to close */}
+        {zoomedShotId && zoomedLbIdx >= 0 && (
+          <ScanViewer
+            frames={scannedFrames.map((f) => {
+              const sh = roll.shots.find((x) => x.id === f.id);
+              return {
+                ...f,
+                caption: [sh?.subject, [sh?.shutter, sh?.aperture].filter(Boolean).join(" · ")].filter(Boolean).join("  ·  "),
+              };
+            })}
+            index={zoomedLbIdx}
+            onIndexChange={(i) => setZoomedShotId(scannedFrames[i]?.id ?? null)}
+            onClose={() => setZoomedShotId(null)}
+          />
         )}
       </View>
     </Modal>
@@ -1703,7 +1701,6 @@ export function RollDetail({ rollId: id, embedded = false, onDeleted }: RollDeta
   const { bg, fg } = statusColors(roll.status);
   const progress = rollProgress(roll.shots.length, roll.frameCount);
 
-  const lbShot = lightboxShotId ? roll.shots.find((s) => s.id === lightboxShotId) ?? null : null;
   const lbIdx = lightboxShotId ? scannedShots.findIndex((s) => s.id === lightboxShotId) : -1;
 
   const dropoff = roll.labDropoffId ? dropoffs.find((d) => d.id === roll.labDropoffId) : undefined;
@@ -2262,69 +2259,27 @@ export function RollDetail({ rollId: id, embedded = false, onDeleted }: RollDeta
         onClose={() => setEditingShotId(null)}
       />
 
-      {/* ── Lightbox ───────────────────────────────────────────────────────── */}
+      {/* ── Photo viewer: swipe between scans, tap outside to close ─────────── */}
       <Modal
         visible={!!lightboxShotId}
         transparent
         animationType="fade"
         onRequestClose={() => setLightboxShotId(null)}
       >
-        <View style={s.lbOverlay}>
-          {/* Close */}
-          <TouchableOpacity style={s.lbClose} onPress={() => setLightboxShotId(null)} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
-            <Text style={s.lbCloseText}>✕</Text>
-          </TouchableOpacity>
-
-          {/* Counter */}
-          {scannedShots.length > 1 && (
-            <Text style={s.lbCounter}>
-              {lbIdx + 1} / {scannedShots.length}
-            </Text>
-          )}
-
-          {/* Left arrow */}
-          {scannedShots.length > 1 && (
-            <TouchableOpacity
-              style={[s.lbArrow, s.lbArrowLeft, lbIdx <= 0 && s.lbArrowHidden]}
-              onPress={() => lbIdx > 0 && setLightboxShotId(scannedShots[lbIdx - 1].id)}
-              disabled={lbIdx <= 0}
-              hitSlop={{ top: 20, bottom: 20, left: 8, right: 8 }}
-            >
-              <Text style={s.lbArrowText}>‹</Text>
-            </TouchableOpacity>
-          )}
-
-          {/* Image */}
-          {lbShot?.scanUri && (
-            <ScanThumb path={lbShot.scanUri} style={s.lbImage} resizeMode="contain" />
-          )}
-
-          {/* Right arrow */}
-          {scannedShots.length > 1 && (
-            <TouchableOpacity
-              style={[s.lbArrow, s.lbArrowRight, lbIdx >= scannedShots.length - 1 && s.lbArrowHidden]}
-              onPress={() => lbIdx < scannedShots.length - 1 && setLightboxShotId(scannedShots[lbIdx + 1].id)}
-              disabled={lbIdx >= scannedShots.length - 1}
-              hitSlop={{ top: 20, bottom: 20, left: 8, right: 8 }}
-            >
-              <Text style={s.lbArrowText}>›</Text>
-            </TouchableOpacity>
-          )}
-
-          {/* Bottom info */}
-          <View style={s.lbInfo}>
-            <Text style={s.lbFrame}>Frame {String(lbShot?.frame ?? 0).padStart(2, "0")}</Text>
-            {lbShot?.subject ? <Text style={s.lbSubject}>{lbShot.subject}</Text> : null}
-            {lbShot?.rating ? (
-              <Text style={s.lbRating}>
-                {"★".repeat(lbShot.rating)}{"☆".repeat(MAX_STARS - lbShot.rating)}
-              </Text>
-            ) : null}
-            {Platform.OS === "web" && scannedShots.length > 1 && (
-              <Text style={s.lbKeyHint}>← →  navigate  ·  esc  close</Text>
-            )}
-          </View>
-        </View>
+        {lbIdx >= 0 && (
+          <ScanViewer
+            frames={scannedShots.map((sh) => ({
+              id: sh.id,
+              frame: sh.frame,
+              scanUri: sh.scanUri!,
+              caption: [sh.subject, [sh.shutter, sh.aperture].filter(Boolean).join(" · "), sh.rating ? "★".repeat(sh.rating) : ""]
+                .filter(Boolean).join("  ·  "),
+            }))}
+            index={lbIdx}
+            onIndexChange={(i) => setLightboxShotId(scannedShots[i]?.id ?? null)}
+            onClose={() => setLightboxShotId(null)}
+          />
+        )}
       </Modal>
     </View>
   );
@@ -2486,50 +2441,6 @@ const s = StyleSheet.create({
   shotThumbZoomIcon: { fontSize: 9, color: "rgba(255,255,255,0.8)" },
 
   // Lightbox
-  lbOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.97)",
-    alignItems: "center", justifyContent: "center",
-  },
-  lbImage: { width: "100%", flex: 1 },
-  lbClose: {
-    position: "absolute", top: 48, right: 20, zIndex: 10,
-    width: 44, height: 44, alignItems: "center", justifyContent: "center",
-  },
-  lbCloseText: { fontSize: 20, color: "rgba(255,255,255,0.65)", fontFamily: FONTS.sans },
-  lbCounter: {
-    position: "absolute", top: 54,
-    left: 0, right: 0, textAlign: "center",
-    fontFamily: FONTS.mono, fontSize: 10,
-    color: "rgba(255,255,255,0.35)", letterSpacing: 2,
-  },
-  lbArrow: {
-    position: "absolute", top: 0, bottom: 0,
-    width: 64, alignItems: "center", justifyContent: "center",
-    zIndex: 5,
-  },
-  lbArrowLeft: { left: 0 },
-  lbArrowRight: { right: 0 },
-  lbArrowHidden: { opacity: 0 },
-  lbArrowText: { fontSize: 52, color: "rgba(255,255,255,0.55)", lineHeight: 56 },
-  lbInfo: {
-    position: "absolute", bottom: 44,
-    left: 0, right: 0,
-    alignItems: "center", gap: 5,
-  },
-  lbFrame: {
-    fontFamily: FONTS.mono, fontSize: 11,
-    color: COLORS.amber, letterSpacing: 2,
-  },
-  lbSubject: {
-    fontFamily: FONTS.sans, fontSize: 12,
-    color: "rgba(255,255,255,0.65)",
-  },
-  lbRating: { fontSize: 14, color: COLORS.amber, letterSpacing: 2 },
-  lbKeyHint: {
-    fontFamily: FONTS.sans, fontSize: 9,
-    color: "rgba(255,255,255,0.2)", letterSpacing: 1.5, marginTop: 4,
-  },
 
   fabRow: {
     position: "absolute", bottom: 24, right: 24,
@@ -2621,6 +2532,22 @@ const m = StyleSheet.create({
   scanSection: { marginBottom: 12 },
   cardScroll: { marginBottom: 12 },
   cardRow: { flexDirection: "row" as const, gap: 16, alignItems: "flex-start" as const },
+  cardStacked: { flexDirection: "column" as const, alignItems: "stretch" as const },
+  cellFlex: { width: "auto" as const, flex: 1, minWidth: 0 },
+  cellFull: { width: "100%" as const },
+  moreRow: {
+    flexDirection: "row" as const, justifyContent: "space-between" as const, alignItems: "center" as const, gap: 8,
+    backgroundColor: COLORS.bgCard, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 11, marginTop: 8, marginBottom: 4,
+  },
+  moreText: { flex: 1, fontSize: 13, color: COLORS.textSecondary, fontFamily: FONTS.sans },
+  moreCount: { fontSize: 12, color: COLORS.textMuted, fontFamily: FONTS.mono },
+  sheetFrame: { backgroundColor: COLORS.bgElevated, borderTopWidth: 1, borderTopColor: COLORS.border, maxHeight: "90%" as const },
+  sheetScroll: { flexGrow: 0 },
+  sheetContent: { padding: 24 },
+  actionsSticky: {
+    marginTop: 0, marginBottom: 0, paddingHorizontal: 24, paddingTop: 12, paddingBottom: 20,
+    borderTopWidth: 1, borderTopColor: COLORS.border, backgroundColor: COLORS.bgElevated,
+  },
   fieldsCol: { justifyContent: "flex-start" as const },
   fieldsRow: { flexDirection: "row" as const, gap: 8, marginBottom: 2 },
   fieldCell: { width: 250 },
@@ -2777,27 +2704,6 @@ const fs = StyleSheet.create({
     letterSpacing: 0.8, textAlign: "center", marginTop: 10,
   },
   // Internal lightbox
-  lbOverlay: {
-    position: "absolute", top: 0, left: 0, right: 0, bottom: 0,
-    backgroundColor: "rgba(0,0,0,0.93)",
-    alignItems: "center", justifyContent: "center",
-  },
-  lbClose: { position: "absolute", top: 16, right: 16, padding: 8, zIndex: 2 },
-  lbCloseText: { fontSize: 20, color: "rgba(255,255,255,0.85)" },
-  lbCounter: {
-    position: "absolute", top: 20, alignSelf: "center",
-    fontSize: 10, color: "rgba(255,255,255,0.5)", fontFamily: FONTS.mono, letterSpacing: 1,
-  },
-  lbImageWrap: { width: "100%", flex: 1, paddingHorizontal: 16, paddingVertical: 56 },
-  lbImage: { width: "100%", height: "100%" },
-  lbFrameLabel: {
-    fontSize: 10, color: "rgba(255,255,255,0.5)", fontFamily: FONTS.sans,
-    letterSpacing: 1, marginBottom: 8,
-  },
-  lbHint: {
-    fontSize: 9, color: "rgba(255,255,255,0.3)", fontFamily: FONTS.sans,
-    letterSpacing: 0.8, marginBottom: 20,
-  },
 });
 
 // ── Roll map stylesheet ───────────────────────────────────────────────────────
