@@ -4,6 +4,20 @@ A mobile-first app for film photographers to track rolls, log individual exposur
 
 **Live:** [filmlog-theta.vercel.app](https://filmlog-theta.vercel.app)
 
+<p>
+  <img src="docs/screenshots/rolls.png" width="250" alt="Rolls tab: rolls in different statuses with frame counts">
+  <img src="docs/screenshots/calculator.png" width="250" alt="Development calculator warning that 27°C is too warm for HP5 Plus">
+  <img src="docs/screenshots/film-stash.png" width="250" alt="Film stash with prices and an expired roll">
+</p>
+<p>
+  <img src="docs/screenshots/batch.png" width="250" alt="Developing two rolls of Tri-X in one batch">
+  <img src="docs/screenshots/appearance.png" width="250" alt="Settings: text size, font and accent colour">
+</p>
+
+On a wide browser window, the tabs become a sidebar and the Rolls tab shows the open roll beside the list, with its frames as a contact sheet:
+
+<img src="docs/screenshots/desktop.png" width="760" alt="Desktop layout: sidebar, roll list and the open roll with a frame contact sheet">
+
 > **Upgrading from the paused build?** Run `supabase/13`–`18` (see [Supabase Setup](#supabase-setup)), then reload the web app and restart Expo Go on every device. Rolls and frames then sync with conflict protection; Settings → Sync shows status and anything that needs your choice.
 
 ---
@@ -24,7 +38,7 @@ A mobile-first app for film photographers to track rolls, log individual exposur
 - **Scan import filenames** — selected files with matching names are assigned independently. On native, ZIP images in different folders can have the same basename without overwriting each other.
 - **Film strip view** — visualise a roll as a film negative strip with sprocket holes; portrait scans rotate 90° clockwise to fit the landscape strip, while landscape and square scans stay upright. Images fit without cropping. The rotation is only a strip preview; saved scans and the opened image are unchanged. Tap any frame to open it.
 - **Scan preview orientation** — the frame editor sizes the preview using the loaded image's dimensions; portrait, square and landscape scans fit without cropping. Rotation controls are temporary preview adjustments and do not modify saved scans or exports.
-- **GPS & location** — auto-captures GPS coordinates when logging a frame (if permitted); manual text location with geocoding (address → lat/lng); Shot Map (a Map view on the Journal tab) pins all frames on a map
+- **GPS & location** — auto-captures GPS coordinates when logging a frame (if permitted); manual text location with geocoding (address → lat/lng); Shot Map (a Map view on the Journal tab, in the phone app) pins all frames on a map
 - **Location journals** — every unique location label becomes a journal entry: write notes about the place, browse all frames shot there in a chronological timeline; serves as a living trip report
 - **Gear management** — manage cameras and film stocks; 17 stocks included. New accounts start with no cameras: add your own in Gear or while creating a roll
 - **Film inventory** — log film purchases (stock, quantity, price, expiry as YYYY-MM-DD or YYYY-MM), see what is expired, and load a roll straight from the inventory. Loading expired film suggests extra exposure (about +1 stop per decade, adjusted for storage, speed and slide film), and development treats that as box speed rather than a pull
