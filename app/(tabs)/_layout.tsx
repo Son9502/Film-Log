@@ -4,29 +4,52 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { ColorValue } from "react-native";
 import { COLORS, SOCIAL_ENABLED, FONTS } from "@/constants";
+import { useLayout } from "@/hooks/useLayout";
+import { CONTENT_MAX_WIDTH } from "@/utils/layout";
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
+  // Wide windows: a sidebar on the left, and single-column screens kept to a readable width.
+  const wide = useLayout() === "wide";
 
   return (
     <Tabs
       screenOptions={{
-        tabBarStyle: {
-          backgroundColor: COLORS.bg,
-          borderTopColor: COLORS.border,
-          borderTopWidth: 1,
-          // Room for a 22px icon and a Plex label, plus the home-indicator area on phones.
-          height: 64 + insets.bottom,
-          paddingTop: 4,
-          paddingBottom: 4 + insets.bottom,
-        },
+        tabBarPosition: wide ? "left" : "bottom",
+        tabBarLabelPosition: wide ? "beside-icon" : "below-icon",
+        tabBarStyle: wide
+          ? {
+              backgroundColor: COLORS.bgSidebar,
+              borderRightColor: COLORS.borderSubtle,
+              borderRightWidth: 1,
+              width: 210,
+              minWidth: 0, // the navigator's default sidebar is 360px wide
+              paddingTop: 12,
+            }
+          : {
+              backgroundColor: COLORS.bg,
+              borderTopColor: COLORS.border,
+              borderTopWidth: 1,
+              // Room for a 22px icon and a Plex label, plus the home-indicator area on phones.
+              height: 64 + insets.bottom,
+              paddingTop: 4,
+              paddingBottom: 4 + insets.bottom,
+            },
         tabBarActiveTintColor: COLORS.amberLight,
         tabBarInactiveTintColor: COLORS.textMuted,
-        tabBarLabelStyle: {
-          fontFamily: FONTS.sans,
-          fontSize: 11,
-          lineHeight: 15, // without it, Plex's taller line box gets clipped
-        },
+        tabBarActiveBackgroundColor: wide ? COLORS.bgCard : undefined,
+        tabBarItemStyle: wide ? { borderRadius: 6, marginHorizontal: 8, marginVertical: 2 } : undefined,
+        tabBarLabelStyle: wide
+          ? { fontFamily: FONTS.sans, fontSize: 14, lineHeight: 20 }
+          : {
+              fontFamily: FONTS.sans,
+              fontSize: 11,
+              lineHeight: 15, // without it, Plex's taller line box gets clipped
+            },
+        // Single-column screens keep a readable width on wide windows; Rolls uses the full width.
+        sceneStyle: wide
+          ? { backgroundColor: COLORS.bg, maxWidth: CONTENT_MAX_WIDTH + 2 * 24, width: "100%", alignSelf: "center" }
+          : undefined,
         headerStyle: { backgroundColor: COLORS.bg },
         headerTintColor: COLORS.textPrimary,
         headerTitleStyle: {
@@ -39,6 +62,7 @@ export default function TabLayout() {
         name="index"
         options={{
           title: "Rolls",
+          sceneStyle: { backgroundColor: COLORS.bg },
           tabBarIcon: ({ color }) => (
             <TabIcon name="filmstrip" color={color} />
           ),

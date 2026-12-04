@@ -164,7 +164,7 @@ Apart from rolls and frames, there's no conflict resolution: remote rows overwri
 
 ### Location
 - GPS is captured with `expo-location` when a frame is logged, if permission has been granted.
-- Turning typed text into coordinates (geocoding) uses `Location.geocodeAsync` on native and the public **Nominatim** API on web (`app/roll/[id].tsx`).
+- Turning typed text into coordinates (geocoding) uses `Location.geocodeAsync` on native and the public **Nominatim** API on web (`src/components/RollDetail.tsx`).
 - Every distinct `locationLabel` becomes a **Location Journal**, keyed by label (case-insensitive).
 
 ### Inventory, lab drop-offs and backup
@@ -244,7 +244,8 @@ These are hand-run scripts, not a migration tool. Most are written to be re-runn
 - **Security hardening lives in `supabase/06_security_hardening.sql`.** It keeps private profiles unreadable by others, drops the README's overlapping walk policies, replaces the counter RPCs with triggers, and ignores client writes to `completion_count`, `avg_rating` and `is_featured`. Run it on every project; a database built only from the README's SQL still has the old gaps.
 - **Conflict resolution covers rolls and frames only.** Other entities still use last-write-wins upserts and can overwrite each other's changes.
 - **Whole-store persistence.** Every action rewrites every AsyncStorage key, which is fine at current data sizes.
-- **Large screen files.** `app/roll/[id].tsx` is about 2,300 lines and a candidate for splitting into components.
+- **Large screen files.** The roll page lives in `src/components/RollDetail.tsx` (about 2,800 lines) so the Rolls tab can show it beside the list; `app/roll/[id].tsx` is a thin route wrapper. The component itself is still a candidate for splitting (frame list, film strip, development panel, modals).
+- **Layout by window width.** `useLayout()` (`src/hooks/useLayout.ts`, breakpoints in `src/utils/layout.ts`) returns `phone` below 1024 px and `wide` from 1024 px. Wide windows get a left sidebar instead of the bottom tabs, single-column screens capped at a readable width (`sceneStyle` on the tabs, `contentStyle` on the root stack), and on the Rolls tab the list beside the open roll, whose frames show as a contact sheet.
 - **Tests:** Jest unit tests cover `src/utils/` (`npm test`), and `supabase/tests/` holds SQL tests for the guarded write and delete functions. Status moves are tested in `src/utils/rollStatus.test.ts`. Screens aren't tested.
 - **The import screen keeps the screen on while uploading** (`useKeepAwakeWhile`), but switching to another app can still pause uploads. Large TIFFs upload in one request with no byte-level progress; resumable uploads are a follow-up.
 

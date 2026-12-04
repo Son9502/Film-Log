@@ -5,6 +5,7 @@ export const COLORS = {
   bg: "#101820",
   bgCard: "#19242d",
   bgElevated: "#24333e",
+  bgSidebar: "#0d141a", // the wide-window sidebar, a step darker than the page
   border: "#52616b",
   borderSubtle: "#364651",
 

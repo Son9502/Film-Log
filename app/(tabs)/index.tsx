@@ -11,12 +11,18 @@ import { Roll } from "@/types";
 import { ROLL_STATUS_LIST } from "@/constants";
 import { filterRolls, RollFilters } from "@/utils/rollFilter";
 import Dropdown from "@/components/Dropdown";
+import { RollDetail } from "@/components/RollDetail";
+import { useLayout } from "@/hooks/useLayout";
+import { ROLL_LIST_WIDTH, pickOpenRoll } from "@/utils/layout";
 
 export default function RollsScreen() {
   const router = useRouter();
   const { rolls, cameras, filmStocks, hydrated, user, rollSync, syncConflicts, syncNotices, dismissSyncNotices } = useFilmLogStore();
   const [filters, setFilters] = useState<RollFilters>({});
   const [showFilters, setShowFilters] = useState(false);
+  // Wide windows show the list and the open roll side by side.
+  const wide = useLayout() === "wide";
+  const [chosenRollId, setChosenRollId] = useState<string | null>(null);
 
   const visible = useMemo(
     () =>
@@ -28,6 +34,7 @@ export default function RollsScreen() {
   );
   const setFilter = (patch: Partial<RollFilters>) => setFilters((f) => ({ ...f, ...patch }));
   const activeCount = Object.entries(filters).filter(([k, v]) => k !== "query" && !!v).length;
+  const openRollId = wide ? pickOpenRoll(visible.map((r) => r.id), chosenRollId) : null;
   const sections = [
     { title: "In process", data: visible.filter((r) => r.status !== "Archived") },
     { title: "Archived", data: visible.filter((r) => r.status === "Archived") },
@@ -60,8 +67,9 @@ export default function RollsScreen() {
 
     return (
       <TouchableOpacity
-        style={s.card}
-        onPress={() => router.push(`/roll/${item.id}`)}
+        style={[s.card, item.id === openRollId && s.cardOpen]}
+        onPress={() => (wide ? setChosenRollId(item.id) : router.push(`/roll/${item.id}`))}
+        accessibilityState={wide ? { selected: item.id === openRollId } : undefined}
         activeOpacity={0.75}
       >
         <View style={s.cardHeader}>
@@ -97,8 +105,8 @@ export default function RollsScreen() {
     );
   };
 
-  return (
-    <View style={s.container}>
+  const listPane = (
+    <View style={[s.container, wide && s.listPane]}>
       {user && (syncConflicts.length > 0 || rollSync.state === "setup-needed" || rollSync.state === "error") && (
         <TouchableOpacity style={s.realtimeWarning} accessibilityRole="alert" onPress={() => router.push("/(tabs)/settings")}>
           <Text style={s.realtimeWarningText}>
@@ -225,10 +233,32 @@ export default function RollsScreen() {
       </TouchableOpacity>
     </View>
   );
+
+  if (!wide) return listPane;
+  return (
+    <View style={s.split}>
+      {listPane}
+      <View style={s.detailPane}>
+        {openRollId ? (
+          // key: a fresh roll page (scroll, selection, open editors) for each roll
+          <RollDetail key={openRollId} rollId={openRollId} embedded onDeleted={() => setChosenRollId(null)} />
+        ) : (
+          <View style={s.center}>
+            <Text style={s.emptyText}>{rolls.length > 0 ? "No rolls match your search." : "Load your first roll with +."}</Text>
+          </View>
+        )}
+      </View>
+    </View>
+  );
 }
 
 const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg },
+  split: { flex: 1, flexDirection: "row", backgroundColor: COLORS.bg },
+  // Overrides container's flex: 1, which on the web also sets a 0 basis that would win over the width.
+  listPane: { flexGrow: 0, flexShrink: 0, flexBasis: ROLL_LIST_WIDTH, width: ROLL_LIST_WIDTH, borderRightWidth: 1, borderRightColor: COLORS.borderSubtle },
+  detailPane: { flex: 1, minWidth: 0 },
+  cardOpen: { borderWidth: 1, borderColor: COLORS.amber },
   realtimeWarning: { paddingHorizontal: 16, paddingVertical: 10, backgroundColor: COLORS.bgElevated, borderBottomWidth: 1, borderColor: COLORS.amber },
   realtimeWarningText: { color: COLORS.amberLight, fontSize: 12, fontFamily: FONTS.sans, lineHeight: 18 },
   center: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: COLORS.bg },

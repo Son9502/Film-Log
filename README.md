@@ -40,7 +40,7 @@ A mobile-first app for film photographers to track rolls, log individual exposur
 - **Stats & badges** — overview dashboard (rolls, frames, stocks, cameras, locations); badge system for milestones and achievements
 - **Cloud sync** — rolls and frames use revision-checked sync (above); other data (inventory, drop-offs, chemical sets, batches, gear, journals) uses simple last-write-wins sync.
 - **Password security** — signup enforces min 8 chars, uppercase, number, and symbol with a live strength indicator; forgot/reset password flow via email link
-- **Web + mobile** — runs in browser (Expo web) and on iOS/Android
+- **Web + mobile** — runs in browser (Expo web) and on iOS/Android. On a wide browser window (1024 px and up) the tabs become a sidebar, and the Rolls tab shows your rolls beside the open roll with its frames as a contact sheet
 
 ---
 

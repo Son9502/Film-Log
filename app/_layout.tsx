@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Stack, useRouter, useSegments } from "expo-router";
+import { DarkTheme, Stack, ThemeProvider, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { supabase } from "@/services/supabase";
@@ -18,6 +18,22 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 import { BadgeToast } from "@/components/BadgeToast";
 import { ACCOUNT_SWITCH_BLOCKED_MESSAGE, isAccountSwitchBlocked } from "@/utils/accountSyncSafety";
 import { introAction, introSeenKey } from "@/utils/intro";
+import { useLayout } from "@/hooks/useLayout";
+import { CONTENT_MAX_WIDTH } from "@/utils/layout";
+
+// Navigation chrome in the app's colours. Without it, areas the screens don't cover
+// (beside a width-capped screen on a wide window) show the default light grey.
+const FILM_LOG_THEME = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    background: COLORS.bg,
+    card: COLORS.bg,
+    border: COLORS.borderSubtle,
+    primary: COLORS.amberLight,
+    text: COLORS.textPrimary,
+  },
+};
 
 export default function RootLayout() {
   // The keys must match the family names in FONTS (src/constants).
@@ -28,6 +44,8 @@ export default function RootLayout() {
   useEffect(() => {
     if (fontsLoaded || fontError) SplashScreen.hideAsync().catch(() => {});
   }, [fontsLoaded, fontError]);
+  // Screens opened over the tabs keep a readable width on wide windows.
+  const wide = useLayout() === "wide";
   const router = useRouter();
   const segments = useSegments();
   const { hydrate, user, setUser, syncFromSupabase, uploadLocalToSupabase, clearUserData, clearAllData, subscribeToCreatorNotifications, subscribeToNewRolls, loadMyProfile } = useFilmLogStore();
@@ -166,7 +184,7 @@ export default function RootLayout() {
   }, [user, ready, segments]);
 
   return (
-    <>
+    <ThemeProvider value={FILM_LOG_THEME}>
       <StatusBar style="light" />
       <Stack
         screenOptions={{
@@ -176,10 +194,13 @@ export default function RootLayout() {
             fontFamily: FONTS.sansMedium,
             fontSize: 16,
           },
-          contentStyle: { backgroundColor: COLORS.bg },
+          contentStyle: wide
+            ? { backgroundColor: COLORS.bg, maxWidth: CONTENT_MAX_WIDTH + 2 * 24, width: "100%", alignSelf: "center" }
+            : { backgroundColor: COLORS.bg },
         }}
       >
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        {/* The tabs lay out their own sidebar and panes, so they get the full width. */}
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, contentStyle: { backgroundColor: COLORS.bg } }} />
         <Stack.Screen name="roll/[id]" options={{ title: "Roll Detail" }} />
         <Stack.Screen name="roll/new" options={{ title: "New Roll", presentation: "modal" }} />
         <Stack.Screen name="settings/gear" options={{ title: "My Gear" }} />
@@ -199,6 +220,6 @@ export default function RootLayout() {
         <Stack.Screen name="auth/reset-password" options={{ title: "Reset Password", headerShown: false }} />
       </Stack>
       <BadgeToast />
-    </>
+    </ThemeProvider>
   );
 }
