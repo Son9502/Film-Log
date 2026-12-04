@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
-import { COLORS, SOCIAL_ENABLED, FONTS } from "@/constants";
+import { COLORS, SOCIAL_ENABLED, FONTS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
 import { signOut } from "@/services/supabase";
 import { buildXlsx } from "@/utils/exportXlsx";
@@ -159,7 +159,7 @@ export default function SettingsScreen() {
           clearUserData();
         }}
       >
-        <Text style={s.signOutText}>Sign Out</Text>
+        <Text style={s.signOutText}>Sign out</Text>
       </TouchableOpacity>
     </ScrollView>
   );
@@ -193,9 +193,8 @@ const s = StyleSheet.create({
   unitText: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans },
   unitTextOn: { color: COLORS.amber },
 
-  accountCard: {
-    backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
-    padding: 14, marginBottom: 14,
+  accountCard: { borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.bgCard, padding: 14, marginBottom: 14,
   },
   accountFieldLabel: {
     fontSize: 14, color: COLORS.textSecondary, fontFamily: FONTS.mono,
@@ -203,12 +202,9 @@ const s = StyleSheet.create({
   },
   accountEmail: { fontSize: 16, color: COLORS.textPrimary, fontFamily: FONTS.sans },
 
-  signOutBtn: {
+  signOutBtn: { borderRadius: RADIUS.md,
     borderWidth: 1, borderColor: COLORS.danger,
     minHeight: 48, paddingVertical: 12, alignItems: "center", justifyContent: "center",
   },
-  signOutText: {
-    fontSize: 16, color: "#ff9588", fontFamily: FONTS.mono,
-    letterSpacing: 2, textTransform: "uppercase",
-  },
+  signOutText: { fontSize: 15, color: COLORS.dangerLight, fontFamily: FONTS.sansBold },
 });

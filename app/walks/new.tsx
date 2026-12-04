@@ -3,7 +3,7 @@ import {
 } from "react-native";
 import { useState, useMemo } from "react";
 import { useLocalSearchParams, useRouter, Stack } from "expo-router";
-import { COLORS, WALK_DIFFICULTIES, WALK_TAG_OPTIONS, FONTS } from "@/constants";
+import { COLORS, WALK_DIFFICULTIES, WALK_TAG_OPTIONS, FONTS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
 import { Walk, WalkStop } from "@/types";
 import { uid } from "@/utils";
@@ -339,7 +339,7 @@ const s = StyleSheet.create({
     letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 5,
   },
 
-  input: {
+  input: { borderRadius: RADIUS.md,
     backgroundColor: COLORS.bgElevated, borderWidth: 1, borderColor: COLORS.border,
     color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 12,
     paddingHorizontal: 12, paddingVertical: 10, marginBottom: 14,
@@ -373,7 +373,7 @@ const s = StyleSheet.create({
   toggleSub: { fontSize: 9, color: COLORS.textDim, fontFamily: FONTS.sans, marginTop: 2 },
 
   tagInputRow: { flexDirection: "row", gap: 8, marginBottom: 10 },
-  addBtn: {
+  addBtn: { borderRadius: RADIUS.md,
     width: 42, backgroundColor: COLORS.bgElevated,
     borderWidth: 1, borderColor: COLORS.border,
     alignItems: "center", justifyContent: "center",
@@ -390,15 +390,15 @@ const s = StyleSheet.create({
   },
   suggestionText: { fontSize: 9, color: COLORS.textDim, fontFamily: FONTS.sans },
   tagChips: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 6 },
-  tagChip: {
+  tagChip: { borderRadius: RADIUS.sm,
     backgroundColor: COLORS.bgElevated, borderWidth: 1, borderColor: COLORS.amber,
     paddingHorizontal: 8, paddingVertical: 3,
   },
   tagChipText: { fontSize: 9, color: COLORS.amber, fontFamily: FONTS.mono },
 
-  stopCard: {
+  stopCard: { borderRadius: RADIUS.lg,
     flexDirection: "row", backgroundColor: COLORS.bgCard,
-    borderWidth: 1, borderColor: COLORS.borderSubtle, marginBottom: 6,
+    marginBottom: 6,
   },
   stopNum: {
     width: 32, backgroundColor: COLORS.bgElevated,
@@ -414,27 +414,25 @@ const s = StyleSheet.create({
   moveBtnDisabled: { opacity: 0.3 },
   removeStop: { fontSize: 12, color: COLORS.danger, fontFamily: FONTS.mono, padding: 2 },
 
-  addStopBtn: {
+  addStopBtn: { borderRadius: RADIUS.md,
     borderWidth: 1, borderColor: COLORS.border, borderStyle: "dashed",
     paddingVertical: 12, alignItems: "center", marginBottom: 20,
   },
   addStopBtnText: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.sans, letterSpacing: 1 },
-  addStopForm: {
-    backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
-    padding: 14, marginBottom: 20,
+  addStopForm: { borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.bgCard, padding: 14, marginBottom: 20,
   },
   addStopActions: { flexDirection: "row", gap: 10, justifyContent: "flex-end" },
-  cancelBtn: { borderWidth: 1, borderColor: COLORS.border, paddingVertical: 10, paddingHorizontal: 16 },
+  cancelBtn: { borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.border, paddingVertical: 10, paddingHorizontal: 16 },
   cancelText: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans, letterSpacing: 1 },
-  saveStopBtn: { backgroundColor: COLORS.amber, paddingVertical: 10, paddingHorizontal: 16 },
+  saveStopBtn: { borderRadius: RADIUS.md, backgroundColor: COLORS.amber, paddingVertical: 10, paddingHorizontal: 16 },
   saveStopText: { fontSize: 10, color: COLORS.bg, fontFamily: FONTS.sansBold, letterSpacing: 1 },
 
-  saveBtn: {
+  saveBtn: { borderRadius: RADIUS.md,
     backgroundColor: COLORS.amber, paddingVertical: 14, alignItems: "center", marginTop: 20,
   },
   saveBtnDisabled: { opacity: 0.4 },
   saveBtnText: {
-    fontSize: 12, color: COLORS.bg, fontFamily: FONTS.monoBold,
-    letterSpacing: 2, textTransform: "uppercase"
+    fontSize: 14, color: COLORS.bg, fontFamily: FONTS.sansBold
   },
 });

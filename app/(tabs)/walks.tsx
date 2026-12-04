@@ -3,7 +3,7 @@ import {
 } from "react-native";
 import { useState, useCallback } from "react";
 import { useRouter } from "expo-router";
-import { COLORS, FONTS } from "@/constants";
+import { COLORS, FONTS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
 import { Walk } from "@/types";
 import { formatDistance } from "@/utils/units";
@@ -150,7 +150,7 @@ const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg },
   list: { padding: 16, paddingBottom: 90 },
 
-  segmentRow: {
+  segmentRow: { borderRadius: RADIUS.sm,
     flexDirection: "row", borderBottomWidth: 1, borderBottomColor: COLORS.border,
     backgroundColor: COLORS.bgCard,
   },
@@ -180,9 +180,8 @@ const s = StyleSheet.create({
 });
 
 const wc = StyleSheet.create({
-  card: {
-    backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
-    padding: 14, marginBottom: 10,
+  card: { borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.bgCard, padding: 14, marginBottom: 10,
   },
   cardTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 4 },
   title: { flex: 1, fontSize: 14, color: COLORS.textPrimary, fontFamily: FONTS.sansBold },

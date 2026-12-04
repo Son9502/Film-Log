@@ -9,7 +9,7 @@ import { friendlyUploadError, logUploadError } from "@/utils/scanUploadSafety";
 import * as Location from "expo-location";
 import MapView, { Marker } from "react-native-maps";
 import { useFilmLogStore } from "@/store";
-import { COLORS, LIGHTING_CONDITIONS, FRAME_COUNT_OPTIONS, FILTER_OPTIONS, WEATHER_CONDITIONS, MAX_STARS, SOCIAL_ENABLED, statusActionLabel, FONTS } from "@/constants";
+import { COLORS, LIGHTING_CONDITIONS, FRAME_COUNT_OPTIONS, FILTER_OPTIONS, WEATHER_CONDITIONS, MAX_STARS, SOCIAL_ENABLED, statusActionLabel, FONTS, RADIUS } from "@/constants";
 import { nextStatusOptions } from "@/utils/rollStatus";
 import { HelpButton, HelpText } from "@/components/HelpHint";
 import { HELP } from "@/utils/help";
@@ -2289,9 +2289,8 @@ const s = StyleSheet.create({
   list: { padding: 16, paddingBottom: 100 },
   listSelecting: { paddingBottom: 190 }, // room for the delete bar
 
-  card: {
-    backgroundColor: COLORS.bgCard, borderWidth: 1,
-    borderColor: COLORS.border, padding: 16, marginBottom: 12,
+  card: { borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.bgCard, padding: 16, marginBottom: 12,
   },
   cardTop: { flexDirection: "row", justifyContent: "space-between", marginBottom: 12 },
   cardLeft: { flex: 1, paddingRight: 8 },
@@ -2308,9 +2307,9 @@ const s = StyleSheet.create({
 
   statusRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, marginBottom: 12 },
   statusActions: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 },
-  badge: { borderWidth: 1, paddingHorizontal: 8, paddingVertical: 3 },
+  badge: { borderRadius: RADIUS.sm, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 3 },
   badgeText: { fontSize: 12, letterSpacing: 0.5, textTransform: "uppercase", fontFamily: FONTS.mono },
-  backupCard: { marginTop: 12, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bgCard, padding: 12 },
+  backupCard: { borderRadius: RADIUS.lg, marginTop: 12, marginBottom: 12, backgroundColor: COLORS.bgCard, padding: 12 },
   backupOk: { fontSize: 14, color: "#87c987", fontFamily: FONTS.sans, marginBottom: 4 },
   backupBad: { fontSize: 14, color: "#ff9588", fontFamily: FONTS.sans, lineHeight: 21 },
   backupLine: { fontSize: 14, color: COLORS.textMuted, fontFamily: FONTS.sans, lineHeight: 21 },
@@ -2320,10 +2319,10 @@ const s = StyleSheet.create({
   devRow: { flexDirection: "row", justifyContent: "space-between", gap: 12, paddingVertical: 3 },
   devLabel: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.sans },
   devValue: { flexShrink: 1, textAlign: "right", fontSize: 12, color: COLORS.textPrimary, fontFamily: FONTS.mono },
-  dropoffCard: { marginTop: 10, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bgCard, padding: 10 },
+  dropoffCard: { borderRadius: RADIUS.lg, marginTop: 10, backgroundColor: COLORS.bgCard, padding: 10 },
   dropoffTitle: { fontSize: 15, color: COLORS.textPrimary, fontFamily: FONTS.sans },
   dropoffLine: { fontSize: 14, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 3 },
-  advanceBtn: { minHeight: 44, maxWidth: "100%", justifyContent: "center", paddingHorizontal: 10, paddingVertical: 6, borderWidth: 1, borderColor: COLORS.amberDim },
+  advanceBtn: { borderRadius: RADIUS.md, minHeight: 44, maxWidth: "100%", justifyContent: "center", paddingHorizontal: 10, paddingVertical: 6, borderWidth: 1, borderColor: COLORS.amberDim },
   advanceText: { fontSize: 14, color: COLORS.amberLight, fontFamily: FONTS.sans, letterSpacing: 0.5, flexShrink: 1 },
 
   actionRow: { flexDirection: "row", flexWrap: "wrap", gap: 16, borderTopWidth: 1, borderTopColor: COLORS.borderSubtle, paddingTop: 12 },
@@ -2332,22 +2331,22 @@ const s = StyleSheet.create({
   actionDelete: { fontSize: 14, color: "#ff9588", fontFamily: FONTS.sans },
   confirmText: { fontSize: 14, color: COLORS.textMuted, fontFamily: FONTS.sans, marginRight: 8 },
 
-  importBtn: {
+  importBtn: { borderRadius: RADIUS.md,
     borderWidth: 1, borderColor: COLORS.amberDim,
     paddingVertical: 10, alignItems: "center", marginBottom: 16,
   },
-  importBtnText: { fontSize: 14, color: COLORS.amberLight, fontFamily: FONTS.mono, letterSpacing: 0.5, textTransform: "uppercase" },
+  importBtnText: { fontSize: 14, color: COLORS.amberLight, fontFamily: FONTS.sansBold },
   rollActions: { flexDirection: "row" as const, gap: 8, marginBottom: 16 },
-  rollActionBtn: {
+  rollActionBtn: { borderRadius: RADIUS.md,
     flex: 1, borderWidth: 1, borderColor: COLORS.border,
     paddingVertical: 10, alignItems: "center" as const,
   },
-  rollActionText: { fontSize: 13, color: COLORS.textMuted, fontFamily: FONTS.sans, letterSpacing: 0.5, textTransform: "uppercase" as const },
-  filmStripBtn: {
+  rollActionText: { fontSize: 14, color: COLORS.textSecondary, fontFamily: FONTS.sansBold },
+  filmStripBtn: { borderRadius: RADIUS.md,
     borderWidth: 1, borderColor: COLORS.border,
     paddingVertical: 10, alignItems: "center", marginBottom: 16,
   },
-  filmStripBtnText: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.mono, letterSpacing: 1.5, textTransform: "uppercase" },
+  filmStripBtnText: { fontSize: 14, color: COLORS.textMuted, fontFamily: FONTS.sansBold },
 
   sectionTitle: {
     fontSize: 15, color: COLORS.amberLight, letterSpacing: 1, textTransform: "uppercase",
@@ -2386,16 +2385,15 @@ const s = StyleSheet.create({
   selectBarRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   selectCount: { flex: 1, textAlign: "center", fontSize: 13, color: COLORS.textSecondary, fontFamily: FONTS.mono },
   selectConfirmText: { fontSize: 13, color: COLORS.dangerLight, fontFamily: FONTS.sans, lineHeight: 19 },
-  selectBtnDanger: { backgroundColor: COLORS.danger, borderWidth: 1, borderColor: COLORS.dangerLight, paddingVertical: 10, paddingHorizontal: 18 },
-  selectBtnDangerText: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.mono, letterSpacing: 1, textTransform: "uppercase" },
+  selectBtnDanger: { borderRadius: RADIUS.md, backgroundColor: COLORS.danger, borderWidth: 1, borderColor: COLORS.dangerLight, paddingVertical: 10, paddingHorizontal: 18 },
+  selectBtnDangerText: { fontSize: 14, color: COLORS.textPrimary, fontFamily: FONTS.sansBold },
   selectBtnDisabled: { opacity: 0.4 },
-  selectBtnGhost: { borderWidth: 1, borderColor: COLORS.border, paddingVertical: 10, paddingHorizontal: 18 },
-  selectBtnGhostText: { fontSize: 13, color: COLORS.textSecondary, fontFamily: FONTS.mono, letterSpacing: 1, textTransform: "uppercase" },
+  selectBtnGhost: { borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.border, paddingVertical: 10, paddingHorizontal: 18 },
+  selectBtnGhostText: { fontSize: 14, color: COLORS.textSecondary, fontFamily: FONTS.sansBold },
   shotThumb: { width: 72, height: 72 },
-  shotThumbEmpty: {
+  shotThumbEmpty: { borderRadius: RADIUS.lg,
     width: 72, height: 72,
-    backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
-    alignItems: "center", justifyContent: "center",
+    backgroundColor: COLORS.bgCard, alignItems: "center", justifyContent: "center",
   },
   shotThumbNum: { fontSize: 16, color: COLORS.amberDim, fontFamily: FONTS.monoBold },
   shotFields: { flex: 1, paddingTop: 2 },
@@ -2491,7 +2489,7 @@ const m = StyleSheet.create({
   title: { fontSize: 16, color: COLORS.amberLight, letterSpacing: 1, textTransform: "uppercase", fontFamily: FONTS.mono, marginBottom: 16 },
   label: { fontSize: 14, color: COLORS.textMuted, letterSpacing: 0.5, textTransform: "uppercase", fontFamily: FONTS.mono, marginBottom: 6, marginTop: 14 },
   sectionLabel: { fontSize: 11, color: COLORS.amber, letterSpacing: 2, textTransform: "uppercase", fontFamily: FONTS.mono, marginTop: 24, paddingTop: 14, borderTopWidth: 1, borderTopColor: COLORS.border },
-  input: {
+  input: { borderRadius: RADIUS.md,
     backgroundColor: COLORS.bg, borderWidth: 1, borderColor: COLORS.border,
     color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 16,
     paddingHorizontal: 12, paddingVertical: 10,
@@ -2507,16 +2505,16 @@ const m = StyleSheet.create({
   pickerPlaceholder: { fontSize: 13, color: COLORS.textDim, fontFamily: FONTS.sans },
   pickerArrow: { fontSize: 20, color: COLORS.textDim },
   segmented: { flexDirection: "row", gap: 8, marginBottom: 4 },
-  segment: { flex: 1, paddingVertical: 10, alignItems: "center", borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bg },
-  segmentActive: { borderColor: COLORS.amber, backgroundColor: COLORS.amberDim },
+  segment: { borderRadius: RADIUS.sm, flex: 1, paddingVertical: 10, alignItems: "center", borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bg },
+  segmentActive: { borderRadius: RADIUS.sm, borderColor: COLORS.amber, backgroundColor: COLORS.amberDim },
   segmentText: { fontSize: 13, color: COLORS.textMuted, fontFamily: FONTS.sans },
   segmentTextActive: { color: COLORS.textPrimary },
   errorText: { fontSize: 10, color: COLORS.danger, fontFamily: FONTS.sans, lineHeight: 16, marginBottom: 8 },
   actions: { flexDirection: "row", gap: 12, marginTop: 20, marginBottom: 16 },
-  btnPrimary: { flex: 1, backgroundColor: COLORS.amber, paddingVertical: 12, alignItems: "center" },
-  btnPrimaryText: { color: COLORS.bg, fontFamily: FONTS.monoBold, fontSize: 14, letterSpacing: 0.5, textTransform: "uppercase" },
-  btnSecondary: { flex: 1, borderWidth: 1, borderColor: COLORS.border, paddingVertical: 12, alignItems: "center" },
-  btnSecondaryText: { color: COLORS.textMuted, fontFamily: FONTS.mono, fontSize: 14, letterSpacing: 0.5, textTransform: "uppercase" },
+  btnPrimary: { borderRadius: RADIUS.md, flex: 1, backgroundColor: COLORS.amber, paddingVertical: 12, alignItems: "center" },
+  btnPrimaryText: { color: COLORS.bg, fontFamily: FONTS.sansBold, fontSize: 14 },
+  btnSecondary: { borderRadius: RADIUS.md, flex: 1, borderWidth: 1, borderColor: COLORS.border, paddingVertical: 12, alignItems: "center" },
+  btnSecondaryText: { color: COLORS.textMuted, fontFamily: FONTS.sansBold, fontSize: 14 },
   btnDisabled: { opacity: 0.4 },
   option: { paddingHorizontal: 20, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: COLORS.borderSubtle },
   optionActive: { backgroundColor: COLORS.bgCard },
@@ -2531,7 +2529,7 @@ const m = StyleSheet.create({
     paddingTop: 16, marginTop: 4, marginBottom: 16,
   },
   deleteBtn: { fontSize: 11, color: COLORS.danger, fontFamily: FONTS.sans, letterSpacing: 1 },
-  deleteBtnRect: {
+  deleteBtnRect: { borderRadius: RADIUS.md,
     backgroundColor: COLORS.danger, paddingVertical: 12,
     alignItems: "center" as const, width: "100%" as any,
   },
@@ -2546,7 +2544,7 @@ const m = StyleSheet.create({
   scanPreview: { width: "100%" as any, height: 180, backgroundColor: COLORS.bgCard },
   scanRemoveBtn: { marginTop: 6, alignSelf: "flex-end" as const },
   scanRemoveText: { fontSize: 10, color: COLORS.danger, fontFamily: FONTS.sans, letterSpacing: 0.5 },
-  scanAttachBtn: {
+  scanAttachBtn: { borderRadius: RADIUS.md,
     borderWidth: 1, borderColor: COLORS.border, borderStyle: "dashed" as const,
     alignItems: "center" as const, justifyContent: "center" as const, backgroundColor: COLORS.bg,
   },
@@ -2561,15 +2559,15 @@ const m = StyleSheet.create({
   scanAttachIcon: { fontSize: 24, color: COLORS.textDim, lineHeight: 28 },
   scanAttachLabel: { fontSize: 9, color: COLORS.textDim, fontFamily: FONTS.sans, letterSpacing: 1, textTransform: "uppercase" as const, marginTop: 4 },
   orientRow: { flexDirection: "row" as const, gap: 8, marginTop: 8 },
-  orientBtn: {
+  orientBtn: { borderRadius: RADIUS.md,
     paddingVertical: 6, paddingHorizontal: 14,
     borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bg,
   },
-  orientBtnActive: { borderColor: COLORS.amber, backgroundColor: COLORS.amberDim },
+  orientBtnActive: { borderRadius: RADIUS.md, borderColor: COLORS.amber, backgroundColor: COLORS.amberDim },
   rotationHint: { fontSize: 12, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 6 },
   orientBtnText: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans, letterSpacing: 1, textTransform: "uppercase" as const },
   orientBtnTextActive: { color: COLORS.textPrimary },
-  resolveBtn: {
+  resolveBtn: { borderRadius: RADIUS.md,
     width: 42, borderWidth: 1, borderColor: COLORS.amber,
     alignItems: "center", justifyContent: "center",
   },
@@ -2582,13 +2580,13 @@ const m = StyleSheet.create({
   star: { fontSize: 24, color: COLORS.border },
   starFilled: { color: COLORS.amber },
   tagInputRow: { flexDirection: "row", gap: 8 },
-  tagAddBtn: {
+  tagAddBtn: { borderRadius: RADIUS.md,
     width: 42, borderWidth: 1, borderColor: COLORS.amber,
     alignItems: "center", justifyContent: "center",
   },
   tagAddText: { fontSize: 20, color: COLORS.amber, lineHeight: 24 },
   tagChips: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 8 },
-  tagChip: {
+  tagChip: { borderRadius: RADIUS.sm,
     backgroundColor: COLORS.bgElevated, borderWidth: 1, borderColor: COLORS.amberDim,
     paddingHorizontal: 8, paddingVertical: 4,
   },
@@ -2694,14 +2692,13 @@ const fs = StyleSheet.create({
   numberCell: { width: FRAME_W, alignItems: "center" },
   numberText: { fontSize: 9, fontFamily: FONTS.mono, letterSpacing: 1 },
 
-  closeFullBtn: {
+  closeFullBtn: { borderRadius: RADIUS.md,
     marginTop: 20, marginHorizontal: 20,
     borderWidth: 1, borderColor: COLORS.border,
     paddingVertical: 12, alignItems: "center",
   },
   closeFullBtnText: {
-    fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.mono,
-    letterSpacing: 1.5, textTransform: "uppercase",
+    fontSize: 14, color: COLORS.textMuted, fontFamily: FONTS.sansBold,
   },
   frameCellFocused: {
     borderWidth: 2, borderColor: COLORS.amber,

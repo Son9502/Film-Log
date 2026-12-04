@@ -24,6 +24,9 @@ export const COLORS = {
   info: "#4a4a8a",
 };
 
+// Corner radii. Cards are soft fills (no outline); inputs and buttons a little rounded; chips less.
+export const RADIUS = { sm: 4, md: 6, lg: 8 };
+
 // IBM Plex, loaded in app/_layout.tsx. Each weight and style is its own family name,
 // because custom fonts don't respond to fontWeight/fontStyle reliably (the web fakes bold).
 // Mono: numbers, ISO, shutter/aperture, dates and uppercase labels. Sans: names and sentences.

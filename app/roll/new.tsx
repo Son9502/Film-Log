@@ -5,7 +5,7 @@ import {
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useFilmLogStore } from "@/store";
-import { COLORS, FRAME_COUNT_OPTIONS, SOCIAL_ENABLED, UNKNOWN_CAMERA_ID, FONTS } from "@/constants";
+import { COLORS, FRAME_COUNT_OPTIONS, SOCIAL_ENABLED, UNKNOWN_CAMERA_ID, FONTS, RADIUS } from "@/constants";
 import { uid, todayISO, rollsRemaining, hasDuplicateRollName, pickableCameras } from "@/utils";
 import ShotIsoField from "@/components/ShotIsoField";
 import ExpiredFilmField from "@/components/ExpiredFilmField";
@@ -349,49 +349,46 @@ const s = StyleSheet.create({
     textTransform: "uppercase", fontFamily: FONTS.mono,
     marginBottom: 6, marginTop: 20,
   },
-  input: {
+  input: { borderRadius: RADIUS.md,
     backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
     color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 13,
     paddingHorizontal: 12, paddingVertical: 10,
   },
   inputMulti: { height: 80, textAlignVertical: "top" },
   nameWarning: { color: COLORS.amber, fontFamily: FONTS.sans, fontSize: 11, marginTop: 6 },
-  picker: {
-    backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
-    paddingHorizontal: 12, paddingVertical: 10,
+  picker: { borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.bgCard, paddingHorizontal: 12, paddingVertical: 10,
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
   },
   pickerText: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.sans },
   pickerSub: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 2 },
   pickerArrow: { fontSize: 20, color: COLORS.textDim },
   segmented: { flexDirection: "row", gap: 8 },
-  segment: {
+  segment: { borderRadius: RADIUS.sm,
     flex: 1, paddingVertical: 10, alignItems: "center",
     borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bgCard,
   },
-  segmentActive: { borderColor: COLORS.amber, backgroundColor: COLORS.amberDim },
+  segmentActive: { borderRadius: RADIUS.sm, borderColor: COLORS.amber, backgroundColor: COLORS.amberDim },
   segmentText: { fontSize: 13, color: COLORS.textMuted, fontFamily: FONTS.sans },
   segmentTextActive: { color: COLORS.textPrimary },
-  toggleRow: {
+  toggleRow: { borderRadius: RADIUS.lg,
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
-    backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
-    paddingHorizontal: 12, paddingVertical: 12, marginTop: 0,
+    backgroundColor: COLORS.bgCard, paddingHorizontal: 12, paddingVertical: 12, marginTop: 0,
   },
   toggleLabel: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.sans },
   toggleSub: { fontSize: 9, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 2 },
   emptyTitle: { fontSize: 16, color: COLORS.textPrimary, fontFamily: FONTS.sans, textAlign: "center" },
   emptySub: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.sans, textAlign: "center", marginTop: 8 },
   addCameraRow: { flexDirection: "row", gap: 8, marginTop: 8 },
-  addCameraBtn: { backgroundColor: COLORS.amber, paddingHorizontal: 16, justifyContent: "center" },
-  addCameraBtnText: { fontSize: 10, color: COLORS.bg, fontFamily: FONTS.mono, letterSpacing: 1.5, textTransform: "uppercase" },
+  addCameraBtn: { borderRadius: RADIUS.md, backgroundColor: COLORS.amber, paddingHorizontal: 16, justifyContent: "center" },
+  addCameraBtnText: { fontSize: 14, color: COLORS.bg, fontFamily: FONTS.sansBold },
   skipText: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans, letterSpacing: 1, textDecorationLine: "underline" },
-  submitBtn: {
+  submitBtn: { borderRadius: RADIUS.md,
     marginTop: 32, backgroundColor: COLORS.amber,
     paddingVertical: 14, alignItems: "center",
   },
   submitText: {
-    fontSize: 11, color: COLORS.bg, fontFamily: FONTS.mono,
-    letterSpacing: 2, textTransform: "uppercase",
+    fontSize: 14, color: COLORS.bg, fontFamily: FONTS.sansBold,
   },
 });
 

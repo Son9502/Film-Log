@@ -2,33 +2,11 @@ import type React from "react";
 import { Tabs } from "expo-router";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Text, TouchableOpacity, ColorValue } from "react-native";
+import type { ColorValue } from "react-native";
 import { COLORS, SOCIAL_ENABLED, FONTS } from "@/constants";
-import { useFilmLogStore } from "@/store";
-import { signOut } from "@/services/supabase";
 
 export default function TabLayout() {
-  const { user, clearUserData } = useFilmLogStore();
   const insets = useSafeAreaInsets();
-
-  function HeaderAccount() {
-    if (!user) return null;
-    return (
-      <TouchableOpacity
-        accessibilityRole="button"
-        accessibilityLabel={`Sign out ${user.email}`}
-        style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 16 }}
-        onPress={async () => {
-          await signOut();
-          clearUserData();
-        }}
-      >
-        <Text style={{ fontSize: 14, color: COLORS.amberLight, fontFamily: FONTS.sansBold }}>
-          Sign Out
-        </Text>
-      </TouchableOpacity>
-    );
-  }
 
   return (
     <Tabs
@@ -55,7 +33,6 @@ export default function TabLayout() {
           fontFamily: FONTS.sansBold,
           fontSize: 19,
         },
-        headerRight: () => <HeaderAccount />,
       }}
     >
       <Tabs.Screen

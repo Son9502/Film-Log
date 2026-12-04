@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
-import { COLORS, FONTS } from "@/constants";
+import { COLORS, FONTS, RADIUS } from "@/constants";
 import { FAQ, FEEDBACK_URL } from "@/utils/help";
 
 
@@ -66,9 +66,9 @@ const s = StyleSheet.create({
   container: { padding: 16, paddingBottom: 48, width: "100%", maxWidth: 640, alignSelf: "center" },
   sectionLabel: { fontSize: 10, color: COLORS.amber, letterSpacing: 2, textTransform: "uppercase", fontFamily: FONTS.mono, marginBottom: 8 },
   spaced: { marginTop: 28 },
-  row: {
+  row: { borderRadius: RADIUS.lg,
     flexDirection: "row", alignItems: "center", backgroundColor: COLORS.bgCard,
-    borderWidth: 1, borderColor: COLORS.borderSubtle, padding: 14, minHeight: 56,
+    padding: 14, minHeight: 56,
   },
   rowMain: { flex: 1 },
   rowLabel: { color: COLORS.textPrimary, fontSize: 15, fontFamily: FONTS.sans },

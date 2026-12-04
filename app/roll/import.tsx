@@ -9,7 +9,7 @@ import { pickScansFromFiles, pickScansFromPhotos } from "@/utils/pickScans";
 import { ScanFileError, checkZipSize, friendlyUploadError, logUploadError } from "@/utils/scanUploadSafety";
 import { unzipSync } from "fflate";
 import { useFilmLogStore } from "@/store";
-import { COLORS, FONTS } from "@/constants";
+import { COLORS, FONTS, RADIUS } from "@/constants";
 import { uploadScan } from "@/services/supabase";
 import ScanUploadProgress from "@/components/ScanUploadProgress";
 import { backOrReplace } from "@/utils/navigation";
@@ -441,7 +441,7 @@ const s = StyleSheet.create({
   error: { fontSize: 14, color: "#ff9588", fontFamily: FONTS.sans, marginBottom: 12, lineHeight: 20 },
   muted: { fontSize: 15, color: COLORS.textMuted, fontFamily: FONTS.sans },
 
-  optionBtn: {
+  optionBtn: { borderRadius: RADIUS.md,
     borderWidth: 1, borderColor: COLORS.border,
     padding: 16, marginBottom: 12, backgroundColor: COLORS.bgCard,
   },
@@ -453,16 +453,16 @@ const s = StyleSheet.create({
     backgroundColor: COLORS.bgCard, padding: 12, marginBottom: 12,
   },
   mismatchText: { fontSize: 14, color: COLORS.textMuted, fontFamily: FONTS.sans, lineHeight: 21 },
-  createFramesBtn: { marginTop: 10, borderWidth: 1, borderColor: COLORS.amber, paddingVertical: 8, alignItems: "center" },
+  createFramesBtn: { borderRadius: RADIUS.md, marginTop: 10, borderWidth: 1, borderColor: COLORS.amber, paddingVertical: 8, alignItems: "center" },
   createFramesText: { fontSize: 14, color: COLORS.amberLight, fontFamily: FONTS.sans, letterSpacing: 0.5, textAlign: "center" },
   mismatchHighlight: { color: COLORS.amber },
 
-  btn: { flex: 1, backgroundColor: COLORS.amber, paddingVertical: 14, alignItems: "center" },
-  btnBlock: { backgroundColor: COLORS.amber, paddingVertical: 14, paddingHorizontal: 40, alignItems: "center" },
-  btnText: { color: COLORS.bg, fontFamily: FONTS.monoBold, fontSize: 14, letterSpacing: 1, textTransform: "uppercase" },
+  btn: { borderRadius: RADIUS.md, flex: 1, backgroundColor: COLORS.amber, paddingVertical: 14, alignItems: "center" },
+  btnBlock: { borderRadius: RADIUS.md, backgroundColor: COLORS.amber, paddingVertical: 14, paddingHorizontal: 40, alignItems: "center" },
+  btnText: { color: COLORS.bg, fontFamily: FONTS.sansBold, fontSize: 14 },
   btnDisabled: { opacity: 0.4 },
-  btnSecondary: { flex: 1, borderWidth: 1, borderColor: COLORS.border, paddingVertical: 14, alignItems: "center", marginRight: 12 },
-  btnSecondaryText: { color: COLORS.textMuted, fontFamily: FONTS.mono, fontSize: 14, letterSpacing: 1, textTransform: "uppercase" },
+  btnSecondary: { borderRadius: RADIUS.md, flex: 1, borderWidth: 1, borderColor: COLORS.border, paddingVertical: 14, alignItems: "center", marginRight: 12 },
+  btnSecondaryText: { color: COLORS.textMuted, fontFamily: FONTS.sansBold, fontSize: 14 },
 
   fileRow: {
     flexDirection: "row", alignItems: "center", gap: 12,

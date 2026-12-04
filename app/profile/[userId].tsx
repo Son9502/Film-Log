@@ -4,7 +4,7 @@ import {
 } from "react-native";
 import { useEffect, useState } from "react";
 import { useLocalSearchParams, useRouter, Stack } from "expo-router";
-import { COLORS, MAX_STARS, SOCIAL_ENABLED, normalizeStatus, FONTS } from "@/constants";
+import { COLORS, MAX_STARS, SOCIAL_ENABLED, normalizeStatus, FONTS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
 import { supabase } from "@/services/supabase";
 import { UserProfile, Walk, Roll } from "@/types";
@@ -71,8 +71,7 @@ function AvatarCircle({ profile }: { profile: UserProfile }) {
 const av = StyleSheet.create({
   circle: {
     width: AVATAR_SIZE, height: AVATAR_SIZE, borderRadius: AVATAR_SIZE / 2,
-    backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
-    alignItems: "center", justifyContent: "center", overflow: "hidden",
+    backgroundColor: COLORS.bgCard, alignItems: "center", justifyContent: "center", overflow: "hidden",
     marginRight: 16,
   },
   image: { width: AVATAR_SIZE, height: AVATAR_SIZE },
@@ -338,9 +337,8 @@ const s = StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: COLORS.border,
   },
 
-  identityCard: {
-    backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
-    padding: 18, marginBottom: 24,
+  identityCard: { borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.bgCard, padding: 18, marginBottom: 24,
   },
   identityRow: { flexDirection: "row", alignItems: "center", marginBottom: 12 },
   identityText: { flex: 1 },
@@ -350,7 +348,7 @@ const s = StyleSheet.create({
   },
   handleRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 4 },
   handleText: { fontSize: 14, color: COLORS.amber, fontFamily: FONTS.sans },
-  privatePill: {
+  privatePill: { borderRadius: RADIUS.sm,
     borderWidth: 1, borderColor: COLORS.textDim,
     paddingHorizontal: 7, paddingVertical: 2,
   },
@@ -358,9 +356,8 @@ const s = StyleSheet.create({
   memberSince: { fontSize: 9, color: COLORS.textDim, fontFamily: FONTS.sans },
   bio: { fontSize: 12, color: COLORS.textSecondary, fontFamily: FONTS.sans, lineHeight: 18 },
 
-  statsGrid: {
+  statsGrid: { borderRadius: RADIUS.lg,
     flexDirection: "row", backgroundColor: COLORS.bgCard,
-    borderWidth: 1, borderColor: COLORS.border,
   },
   statCell: {
     flex: 1, alignItems: "center", paddingVertical: 14,
@@ -374,19 +371,17 @@ const s = StyleSheet.create({
     marginBottom: 12, letterSpacing: 1,
   },
 
-  rollCard: {
-    backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.borderSubtle,
-    padding: 12, marginBottom: 8,
+  rollCard: { borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.bgCard, padding: 12, marginBottom: 8,
   },
   rollCardTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 4 },
   rollTitle: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.sansBold, flex: 1, marginRight: 8 },
-  rollStatusBadge: { borderWidth: 1, paddingHorizontal: 6, paddingVertical: 2 },
+  rollStatusBadge: { borderRadius: RADIUS.sm, borderWidth: 1, paddingHorizontal: 6, paddingVertical: 2 },
   rollStatusText: { fontSize: 8, color: COLORS.textDim, fontFamily: FONTS.sans, letterSpacing: 1 },
   rollMeta: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans },
 
-  walkCard: {
-    backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.borderSubtle,
-    padding: 14, marginBottom: 8,
+  walkCard: { borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.bgCard, padding: 14, marginBottom: 8,
   },
   walkCardTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 6 },
   walkTitle: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.sansBold, flex: 1, marginRight: 8 },
@@ -399,7 +394,7 @@ const s = StyleSheet.create({
 
   empty: { fontSize: 11, color: COLORS.textDim, fontFamily: FONTS.sansItalic, paddingBottom: 8 },
 
-  editBtn: {
+  editBtn: { borderRadius: RADIUS.md,
     borderWidth: 1, borderColor: COLORS.border,
     paddingVertical: 13, alignItems: "center",
   },
@@ -407,6 +402,6 @@ const s = StyleSheet.create({
 
   notFoundTitle: { fontSize: 14, color: COLORS.textMuted, fontFamily: FONTS.sans, marginBottom: 8, textAlign: "center" },
   notFoundSub: { fontSize: 11, color: COLORS.textDim, fontFamily: FONTS.sans, textAlign: "center", lineHeight: 16, marginBottom: 20 },
-  ctaBtn: { borderWidth: 1, borderColor: COLORS.amber, paddingVertical: 12, paddingHorizontal: 24 },
+  ctaBtn: { borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.amber, paddingVertical: 12, paddingHorizontal: 24 },
   ctaBtnText: { fontSize: 11, color: COLORS.amber, fontFamily: FONTS.sans, letterSpacing: 1 },
 });

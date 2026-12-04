@@ -5,7 +5,7 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-nati
 import { useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFilmLogStore } from "@/store";
-import { COLORS, FONTS } from "@/constants";
+import { COLORS, FONTS, RADIUS } from "@/constants";
 import { INTRO_CARDS, introSeenKey } from "@/utils/intro";
 
 
@@ -82,9 +82,9 @@ const s = StyleSheet.create({
   dotActive: { backgroundColor: COLORS.amber, width: 20 },
   buttons: { flexDirection: "row", gap: 12 },
   btn: { flex: 1, minHeight: 48, alignItems: "center", justifyContent: "center" },
-  btnPrimary: { backgroundColor: COLORS.amber },
+  btnPrimary: { borderRadius: RADIUS.md, backgroundColor: COLORS.amber },
   btnPrimaryText: { color: COLORS.bg, fontFamily: FONTS.sansBold, fontSize: 16 },
-  btnSecondary: { borderWidth: 1, borderColor: COLORS.border },
+  btnSecondary: { borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.border },
   btnSecondaryText: { color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 16 },
   hidden: { opacity: 0 },
 });

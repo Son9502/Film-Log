@@ -5,7 +5,7 @@ import {
 import { useState, useEffect } from "react";
 import { useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
-import { COLORS, FONTS } from "@/constants";
+import { COLORS, FONTS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
 import { uploadAvatar } from "@/services/supabase";
 
@@ -215,8 +215,7 @@ const s = StyleSheet.create({
   avatarSection: { alignItems: "center", marginBottom: 28 },
   avatarCircle: {
     width: AVATAR_SIZE, height: AVATAR_SIZE, borderRadius: AVATAR_SIZE / 2,
-    backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
-    alignItems: "center", justifyContent: "center", overflow: "hidden",
+    backgroundColor: COLORS.bgCard, alignItems: "center", justifyContent: "center", overflow: "hidden",
   },
   avatarImage: { width: AVATAR_SIZE, height: AVATAR_SIZE, borderRadius: AVATAR_SIZE / 2 },
   avatarPlaceholder: {
@@ -243,7 +242,7 @@ const s = StyleSheet.create({
     fontSize: 9, color: COLORS.textMuted, fontFamily: FONTS.mono,
     letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 8,
   },
-  input: {
+  input: { borderRadius: RADIUS.md,
     backgroundColor: COLORS.bgElevated, borderWidth: 1, borderColor: COLORS.border,
     color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 13,
     paddingHorizontal: 12, paddingVertical: 10,
@@ -262,7 +261,7 @@ const s = StyleSheet.create({
     color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 14,
   },
 
-  bioInput: {
+  bioInput: { borderRadius: RADIUS.md,
     backgroundColor: COLORS.bgElevated, borderWidth: 1, borderColor: COLORS.border,
     color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 12,
     padding: 12, minHeight: 80, textAlignVertical: "top",
@@ -270,10 +269,9 @@ const s = StyleSheet.create({
 
   hint: { fontSize: 9, color: COLORS.textDim, fontFamily: FONTS.sans, marginTop: 4 },
 
-  toggleRow: {
+  toggleRow: { borderRadius: RADIUS.lg,
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
-    backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
-    padding: 14, marginBottom: 8,
+    backgroundColor: COLORS.bgCard, padding: 14, marginBottom: 8,
   },
   toggleLabel: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.sans },
   toggleSub: { fontSize: 9, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 3 },
@@ -287,16 +285,15 @@ const s = StyleSheet.create({
     marginBottom: 12, textAlign: "center",
   },
 
-  saveBtn: {
+  saveBtn: { borderRadius: RADIUS.md,
     backgroundColor: COLORS.amber, paddingVertical: 14, alignItems: "center", marginTop: 8,
   },
   saveBtnDisabled: { opacity: 0.4 },
   saveBtnText: {
-    fontSize: 11, color: COLORS.bg, fontFamily: FONTS.monoBold,
-    letterSpacing: 2, textTransform: "uppercase"
+    fontSize: 14, color: COLORS.bg, fontFamily: FONTS.sansBold
   },
 
-  viewProfileBtn: {
+  viewProfileBtn: { borderRadius: RADIUS.md,
     borderWidth: 1, borderColor: COLORS.border,
     paddingVertical: 14, alignItems: "center",
   },

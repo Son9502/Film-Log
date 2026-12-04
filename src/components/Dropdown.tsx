@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from "react-native";
-import { COLORS, FONTS } from "@/constants";
+import { COLORS, FONTS, RADIUS } from "@/constants";
 
 export interface DropdownItem {
   id: string;
@@ -47,7 +47,7 @@ export default function Dropdown({
 }
 
 const s = StyleSheet.create({
-  field: {
+  field: { borderRadius: RADIUS.md,
     backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
     paddingHorizontal: 12, paddingVertical: 10, flexDirection: "row", alignItems: "center",
   },

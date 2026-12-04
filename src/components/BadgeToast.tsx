@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Animated, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useFilmLogStore } from "@/store";
-import { COLORS, FONTS } from "@/constants";
+import { COLORS, FONTS, RADIUS } from "@/constants";
 
 const DISPLAY_MS = 5500;
 const FADE_MS    = 280;
@@ -112,7 +112,7 @@ const s = StyleSheet.create({
     left: 0,
     width: 3,
   },
-  accentBadge:    { backgroundColor: COLORS.amber },
+  accentBadge:    { borderRadius: RADIUS.sm, backgroundColor: COLORS.amber },
   accentProgress: { backgroundColor: "#4a9bbe" },
   accentWalk:     { backgroundColor: "#4caf63" },
   emoji: {

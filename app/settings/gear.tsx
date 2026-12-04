@@ -4,7 +4,7 @@ import {
   TextInput, Modal, StyleSheet,
 } from "react-native";
 import { useFilmLogStore } from "@/store";
-import { COLORS, FONTS } from "@/constants";
+import { COLORS, FONTS, RADIUS } from "@/constants";
 import { uid, pickableCameras } from "@/utils";
 import { Camera, DevProcess, FilmStock } from "@/types";
 import { DEV_PROCESSES, matchFilm } from "@/utils/filmMatch";
@@ -265,7 +265,7 @@ const s = StyleSheet.create({
   actionDelete: { fontSize: 11, color: COLORS.danger, fontFamily: FONTS.sans },
   defaultBadge: { fontSize: 9, color: COLORS.textDim, fontFamily: FONTS.mono, letterSpacing: 1 },
   confirmText: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.sans },
-  addBtn: {
+  addBtn: { borderRadius: RADIUS.md,
     marginTop: 12, paddingVertical: 10, borderWidth: 1,
     borderColor: COLORS.amberDim, borderStyle: "dashed", alignItems: "center",
   },
@@ -280,21 +280,21 @@ const m = StyleSheet.create({
     textTransform: "uppercase", fontFamily: FONTS.mono, marginBottom: 20,
   },
   label: { fontSize: 9, color: COLORS.textMuted, letterSpacing: 1.5, textTransform: "uppercase", fontFamily: FONTS.mono, marginBottom: 6 },
-  input: {
+  input: { borderRadius: RADIUS.md,
     backgroundColor: COLORS.bg, borderWidth: 1, borderColor: COLORS.border,
     color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 13,
     paddingHorizontal: 12, paddingVertical: 10, marginBottom: 16,
   },
   actions: { flexDirection: "row", gap: 12, marginTop: 4 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 8 },
-  chip: { borderWidth: 1, borderColor: COLORS.border, paddingVertical: 8, paddingHorizontal: 12 },
-  chipOn: { borderColor: COLORS.amber, backgroundColor: COLORS.bgCard },
+  chip: { borderRadius: RADIUS.sm, borderWidth: 1, borderColor: COLORS.border, paddingVertical: 8, paddingHorizontal: 12 },
+  chipOn: { borderRadius: RADIUS.sm, borderColor: COLORS.amber, backgroundColor: COLORS.bgCard },
   chipText: { color: COLORS.textMuted, fontFamily: FONTS.mono, fontSize: 12 },
   chipTextOn: { color: COLORS.amberLight },
   hint: { color: COLORS.textDim, fontFamily: FONTS.sans, fontSize: 10, marginBottom: 8 },
   error: { color: COLORS.danger, fontFamily: FONTS.sans, fontSize: 11, marginBottom: 8 },
-  btnPrimary: { flex: 1, backgroundColor: COLORS.amber, paddingVertical: 12, alignItems: "center" },
-  btnPrimaryText: { color: COLORS.bg, fontFamily: FONTS.mono, fontSize: 11, letterSpacing: 1, textTransform: "uppercase" },
-  btnSecondary: { flex: 1, borderWidth: 1, borderColor: COLORS.border, paddingVertical: 12, alignItems: "center" },
-  btnSecondaryText: { color: COLORS.textMuted, fontFamily: FONTS.mono, fontSize: 11, letterSpacing: 1, textTransform: "uppercase" },
+  btnPrimary: { borderRadius: RADIUS.md, flex: 1, backgroundColor: COLORS.amber, paddingVertical: 12, alignItems: "center" },
+  btnPrimaryText: { color: COLORS.bg, fontFamily: FONTS.sansBold, fontSize: 14 },
+  btnSecondary: { borderRadius: RADIUS.md, flex: 1, borderWidth: 1, borderColor: COLORS.border, paddingVertical: 12, alignItems: "center" },
+  btnSecondaryText: { color: COLORS.textMuted, fontFamily: FONTS.sansBold, fontSize: 14 },
 });

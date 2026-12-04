@@ -3,7 +3,7 @@ import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet } from 
 import { useRouter } from "expo-router";
 import { useFilmLogStore } from "@/store";
 import Dropdown from "@/components/Dropdown";
-import { COLORS, FONTS } from "@/constants";
+import { COLORS, FONTS, RADIUS } from "@/constants";
 import { HelpLabel } from "@/components/HelpHint";
 import { HELP } from "@/utils/help";
 import {
@@ -223,7 +223,7 @@ export default function CalculatorScreen() {
 
 const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg },
-  tabs: { flexDirection: "row", borderWidth: 1, borderColor: COLORS.border },
+  tabs: { borderRadius: RADIUS.md, overflow: "hidden", flexDirection: "row", borderWidth: 1, borderColor: COLORS.border },
   tab: { flex: 1, paddingVertical: 10, alignItems: "center" },
   tabActive: { backgroundColor: COLORS.amberDim },
   tabText: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.sans, letterSpacing: 1 },
@@ -231,8 +231,8 @@ const s = StyleSheet.create({
   label: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.mono, letterSpacing: 1, marginTop: 14, marginBottom: 6, textTransform: "uppercase" },
   row: { flexDirection: "row", gap: 10 },
   col: { flex: 1, minWidth: 0 },
-  input: { borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bgCard, color: COLORS.textPrimary, fontFamily: FONTS.sans, padding: 10 },
-  card: { marginTop: 22, borderWidth: 1, borderColor: COLORS.amberDim, backgroundColor: COLORS.bgCard, padding: 16 },
+  input: { borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bgCard, color: COLORS.textPrimary, fontFamily: FONTS.sans, padding: 10 },
+  card: { borderRadius: RADIUS.lg, marginTop: 22, borderWidth: 1, borderColor: COLORS.amberDim, backgroundColor: COLORS.bgCard, padding: 16 },
   cardLabel: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.mono, letterSpacing: 1, textTransform: "uppercase" },
   time: { fontSize: 40, color: COLORS.amberLight, fontFamily: FONTS.mono },
   meta: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 4 },
@@ -245,6 +245,6 @@ const s = StyleSheet.create({
   stepTime: { fontSize: 12, color: COLORS.textSecondary, fontFamily: FONTS.mono },
   disclaimer: { fontSize: 10, color: COLORS.textDim, fontFamily: FONTS.sans, marginTop: 16, textAlign: "center" },
   saveBox: { marginTop: 16, borderTopWidth: 1, borderTopColor: COLORS.border, paddingTop: 14 },
-  saveBtn: { marginTop: 10, backgroundColor: COLORS.amberDim, paddingVertical: 11, alignItems: "center" },
+  saveBtn: { borderRadius: RADIUS.md, marginTop: 10, backgroundColor: COLORS.amberDim, paddingVertical: 11, alignItems: "center" },
   saveBtnText: { color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 12, letterSpacing: 1 },
 });

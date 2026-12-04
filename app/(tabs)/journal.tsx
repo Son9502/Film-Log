@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { View, Text, FlatList, TouchableOpacity, StyleSheet, Platform } from "react-native";
 import { useRouter } from "expo-router";
-import { COLORS, FONTS } from "@/constants";
+import { COLORS, FONTS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
 import { formatDate } from "@/utils";
 import { ShotMap } from "@/components/ShotMap";
@@ -172,14 +172,13 @@ const s = StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: COLORS.border,
     backgroundColor: COLORS.bg,
   },
-  toggleBtn: {
+  toggleBtn: { borderRadius: RADIUS.md,
     flex: 1, alignItems: "center", paddingVertical: 8,
     borderWidth: 1, borderColor: COLORS.border,
   },
-  toggleBtnActive: { borderColor: COLORS.amber, backgroundColor: COLORS.bgCard },
+  toggleBtnActive: { borderRadius: RADIUS.md, borderColor: COLORS.amber, backgroundColor: COLORS.bgCard },
   toggleText: {
-    fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.mono,
-    letterSpacing: 2, textTransform: "uppercase",
+    fontSize: 14, color: COLORS.textMuted, fontFamily: FONTS.sansBold,
   },
   toggleTextActive: { color: COLORS.amber },
   content: { padding: 16, paddingBottom: 80 },
@@ -190,9 +189,8 @@ const s = StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: COLORS.border,
   },
 
-  card: {
-    backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
-    padding: 14, marginBottom: 10,
+  card: { borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.bgCard, padding: 14, marginBottom: 10,
   },
   cardTop: {
     flexDirection: "row", justifyContent: "space-between",

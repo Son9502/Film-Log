@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { COLORS, FONTS } from "@/constants";
+import { COLORS, FONTS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
 import { formatSyncValue } from "@/utils/rollSyncComparison";
 import { countPending, SyncConflict } from "@/utils/rollMerge";
@@ -132,7 +132,7 @@ const s = StyleSheet.create({
   label: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.sans },
   sub: { fontSize: 12, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 3, lineHeight: 17 },
   warn: { color: COLORS.amberLight },
-  syncBtn: { borderWidth: 1, borderColor: COLORS.amberDim, paddingVertical: 8, paddingHorizontal: 12 },
+  syncBtn: { borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.amberDim, paddingVertical: 8, paddingHorizontal: 12 },
   syncText: { color: COLORS.amberLight, fontFamily: FONTS.sans, fontSize: 11 },
   card: { marginTop: 12, borderWidth: 1, borderColor: COLORS.amberDim, backgroundColor: COLORS.bgCard, padding: 12 },
   field: { marginTop: 12 },

@@ -2,7 +2,7 @@ import { View, Text, StyleSheet } from "react-native";
 import MapView, { Marker } from "react-native-maps";
 import { useRouter } from "expo-router";
 import { useFilmLogStore } from "@/store";
-import { COLORS, FONTS } from "@/constants";
+import { COLORS, FONTS, RADIUS } from "@/constants";
 
 // Native only: react-native-maps is stubbed on web, where Journal hides the map toggle.
 export function ShotMap() {
@@ -102,7 +102,7 @@ const s = StyleSheet.create({
     fontSize: 13, color: COLORS.amber, fontFamily: FONTS.monoBold
   },
 
-  pill: {
+  pill: { borderRadius: RADIUS.sm,
     position: "absolute", bottom: 24, alignSelf: "center",
     backgroundColor: COLORS.bgElevated, borderWidth: 1, borderColor: COLORS.border,
     paddingHorizontal: 16, paddingVertical: 8,

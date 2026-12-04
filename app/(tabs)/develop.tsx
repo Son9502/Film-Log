@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import { useFilmLogStore } from "@/store";
-import { COLORS, FONTS } from "@/constants";
+import { COLORS, FONTS, RADIUS } from "@/constants";
 import { BW_DEVELOPERS, BW_RECIPES, COLOR_KITS } from "@/constants/devData";
 import { uid, todayISO, formatDate } from "@/utils";
 import { chemSetStatus, chemSetWarning, rollIdsForSet } from "@/utils/chemistry";
@@ -250,28 +250,28 @@ export default function DevelopScreen() {
 const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  primary: { flex: 1, minWidth: 140, minHeight: 48, backgroundColor: COLORS.amberDim, paddingVertical: 12, paddingHorizontal: 8, justifyContent: "center", alignItems: "center" },
+  primary: { borderRadius: RADIUS.md, flex: 1, minWidth: 140, minHeight: 48, backgroundColor: COLORS.amberDim, paddingVertical: 12, paddingHorizontal: 8, justifyContent: "center", alignItems: "center" },
   primaryText: { color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 12, letterSpacing: 1, textAlign: "center" },
-  secondary: { flex: 1, minWidth: 140, minHeight: 48, borderWidth: 1, borderColor: COLORS.amberDim, paddingVertical: 12, paddingHorizontal: 8, justifyContent: "center", alignItems: "center" },
+  secondary: { borderRadius: RADIUS.md, flex: 1, minWidth: 140, minHeight: 48, borderWidth: 1, borderColor: COLORS.amberDim, paddingVertical: 12, paddingHorizontal: 8, justifyContent: "center", alignItems: "center" },
   secondaryText: { color: COLORS.amberLight, fontFamily: FONTS.sans, fontSize: 12, letterSpacing: 1, textAlign: "center" },
-  form: { marginTop: 16, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bgCard, padding: 14 },
+  form: { borderRadius: RADIUS.lg, marginTop: 16, backgroundColor: COLORS.bgCard, padding: 14 },
   tabs: { flexDirection: "row", borderWidth: 1, borderColor: COLORS.border },
   tab: { flex: 1, paddingVertical: 9, alignItems: "center" },
-  tabActive: { backgroundColor: COLORS.amberDim },
+  tabActive: { borderRadius: RADIUS.md, backgroundColor: COLORS.amberDim },
   tabText: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.sans },
   tabTextActive: { color: COLORS.textPrimary },
   label: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.mono, letterSpacing: 1, marginTop: 12, marginBottom: 6, textTransform: "uppercase" },
   row: { flexDirection: "row", gap: 10 },
   col: { flex: 1, minWidth: 0 },
-  input: { borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bg, color: COLORS.textPrimary, fontFamily: FONTS.sans, padding: 10 },
+  input: { borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bg, color: COLORS.textPrimary, fontFamily: FONTS.sans, padding: 10 },
   hint: { fontSize: 10, color: COLORS.textDim, fontFamily: FONTS.sans, marginTop: 10, lineHeight: 15 },
   error: { fontSize: 11, color: COLORS.danger, fontFamily: FONTS.sans, marginTop: 10 },
   empty: { fontSize: 12, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 24, lineHeight: 18 },
-  card: { marginTop: 14, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bgCard, padding: 14 },
+  card: { borderRadius: RADIUS.lg, marginTop: 14, backgroundColor: COLORS.bgCard, padding: 14 },
   cardWarn: { borderColor: COLORS.danger },
   cardTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   cardTitle: { fontSize: 14, color: COLORS.textPrimary, fontFamily: FONTS.sans, flex: 1 },
-  badge: { fontSize: 10, color: COLORS.amberLight, fontFamily: FONTS.mono, borderWidth: 1, borderColor: COLORS.amberDim, paddingHorizontal: 6, paddingVertical: 2 },
+  badge: { borderRadius: RADIUS.sm, fontSize: 10, color: COLORS.amberLight, fontFamily: FONTS.mono, borderWidth: 1, borderColor: COLORS.amberDim, paddingHorizontal: 6, paddingVertical: 2 },
   meta: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 4 },
   warn: { fontSize: 11, color: COLORS.amberLight, fontFamily: FONTS.sans, marginTop: 8 },
   cardActions: { flexDirection: "row", flexWrap: "wrap", gap: 18, marginTop: 12 },

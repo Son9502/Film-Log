@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import {
   View, Text, TextInput, TouchableOpacity, ScrollView, Modal, Switch, StyleSheet,
 } from "react-native";
-import { COLORS, FONTS } from "@/constants";
+import { COLORS, FONTS, RADIUS } from "@/constants";
 import { todayISO } from "@/utils";
 import { LabDropoff } from "@/types";
 
@@ -139,19 +139,19 @@ const s = StyleSheet.create({
   sheet: { backgroundColor: COLORS.bgElevated, maxHeight: "90%", padding: 20 },
   title: { fontSize: 12, color: COLORS.textPrimary, fontFamily: FONTS.mono, letterSpacing: 3, textTransform: "uppercase" },
   label: { fontSize: 9, color: COLORS.amber, letterSpacing: 2, textTransform: "uppercase", fontFamily: FONTS.mono, marginBottom: 6, marginTop: 16 },
-  input: { backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border, color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 13, paddingHorizontal: 12, paddingVertical: 10 },
+  input: { borderRadius: RADIUS.md, backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border, color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 13, paddingHorizontal: 12, paddingVertical: 10 },
   existing: { borderWidth: 1, borderColor: COLORS.amberDim, backgroundColor: COLORS.bgCard, padding: 12, marginBottom: 8 },
   existingName: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.sans },
   existingSub: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 3 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
-  chip: { borderWidth: 1, borderColor: COLORS.border, paddingHorizontal: 10, paddingVertical: 6 },
-  chipActive: { borderColor: COLORS.amber, backgroundColor: COLORS.amberDim },
+  chip: { borderRadius: RADIUS.sm, borderWidth: 1, borderColor: COLORS.border, paddingHorizontal: 10, paddingVertical: 6 },
+  chipActive: { borderRadius: RADIUS.sm, borderColor: COLORS.amber, backgroundColor: COLORS.amberDim },
   chipText: { color: COLORS.textMuted, fontFamily: FONTS.mono, fontSize: 11 },
-  toggleRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border, paddingHorizontal: 12, paddingVertical: 10, marginTop: 12 },
+  toggleRow: { borderRadius: RADIUS.lg, flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: COLORS.bgCard, paddingHorizontal: 12, paddingVertical: 10, marginTop: 12 },
   toggleLabel: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.sans },
   error: { color: "#c0392b", fontFamily: FONTS.sans, fontSize: 11, marginTop: 12 },
-  saveBtn: { marginTop: 24, backgroundColor: COLORS.amber, paddingVertical: 14, alignItems: "center" },
-  saveText: { color: COLORS.bg, fontFamily: FONTS.mono, fontSize: 11, letterSpacing: 2, textTransform: "uppercase" },
+  saveBtn: { borderRadius: RADIUS.md, marginTop: 24, backgroundColor: COLORS.amber, paddingVertical: 14, alignItems: "center" },
+  saveText: { color: COLORS.bg, fontFamily: FONTS.sansBold, fontSize: 14 },
   cancelBtn: { paddingVertical: 14, alignItems: "center", marginBottom: 20 },
   cancelText: { color: COLORS.textMuted, fontFamily: FONTS.sans, fontSize: 11 },
 });

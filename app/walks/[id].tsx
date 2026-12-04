@@ -3,7 +3,7 @@ import {
 } from "react-native";
 import { useState, useMemo, useEffect } from "react";
 import { useLocalSearchParams, useRouter, Stack } from "expo-router";
-import { COLORS, MAX_STARS, FONTS } from "@/constants";
+import { COLORS, MAX_STARS, FONTS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
 import { uid } from "@/utils";
 import { UserProfile } from "@/types";
@@ -310,9 +310,8 @@ const s = StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: COLORS.border,
   },
 
-  headerCard: {
-    backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
-    padding: 16, marginBottom: 20,
+  headerCard: { borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.bgCard, padding: 16, marginBottom: 20,
   },
   headerTop: { flexDirection: "row", gap: 8, marginBottom: 6 },
   featuredBadge: { fontSize: 9, color: COLORS.amber, fontFamily: FONTS.mono, letterSpacing: 1 },
@@ -336,9 +335,8 @@ const s = StyleSheet.create({
   completionCount: { fontSize: 11, color: COLORS.textSecondary, fontFamily: FONTS.mono },
   avgRating: { fontSize: 11, color: COLORS.amber, fontFamily: FONTS.sans, letterSpacing: 1 },
 
-  stopCard: {
+  stopCard: { borderRadius: RADIUS.lg,
     flexDirection: "row", backgroundColor: COLORS.bgCard,
-    borderWidth: 1, borderColor: COLORS.borderSubtle,
     marginBottom: 8, overflow: "hidden",
   },
   stopNum: {
@@ -358,14 +356,14 @@ const s = StyleSheet.create({
   },
   completedText: { fontSize: 11, color: COLORS.success, fontFamily: FONTS.sans },
   uncompleteText: { fontSize: 9, color: COLORS.textDim, fontFamily: FONTS.sans, letterSpacing: 1 },
-  completeBtn: {
+  completeBtn: { borderRadius: RADIUS.md,
     backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.amber,
     paddingVertical: 14, alignItems: "center",
   },
-  completeBtnText: { fontSize: 11, color: COLORS.amber, fontFamily: FONTS.mono, letterSpacing: 2, textTransform: "uppercase" },
+  completeBtnText: { fontSize: 14, color: COLORS.amber, fontFamily: FONTS.sansBold },
 
-  reviewCard: {
-    backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border, padding: 14,
+  reviewCard: { borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.bgCard, padding: 14,
   },
   reviewStars: { fontSize: 16, color: COLORS.amber, letterSpacing: 2, marginBottom: 6 },
   reviewBody: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.sans, lineHeight: 16, marginBottom: 10 },
@@ -373,7 +371,7 @@ const s = StyleSheet.create({
   reviewEdit: { fontSize: 9, color: COLORS.amber, fontFamily: FONTS.sans, letterSpacing: 1 },
   reviewDelete: { fontSize: 9, color: COLORS.danger, fontFamily: FONTS.sans, letterSpacing: 1 },
 
-  reviewForm: { backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border, padding: 14 },
+  reviewForm: { borderRadius: RADIUS.lg, backgroundColor: COLORS.bgCard, padding: 14 },
   label: { fontSize: 9, color: COLORS.textMuted, fontFamily: FONTS.mono, letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 6 },
   starRow: { flexDirection: "row", gap: 8, marginBottom: 14 },
   star: { fontSize: 22, color: COLORS.textDim },
@@ -384,9 +382,9 @@ const s = StyleSheet.create({
     padding: 10, minHeight: 70, textAlignVertical: "top", marginBottom: 12,
   },
   reviewFormActions: { flexDirection: "row", gap: 10, justifyContent: "flex-end" },
-  cancelBtn: { borderWidth: 1, borderColor: COLORS.border, paddingVertical: 10, paddingHorizontal: 16 },
+  cancelBtn: { borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.border, paddingVertical: 10, paddingHorizontal: 16 },
   cancelText: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans, letterSpacing: 1 },
-  submitBtn: { backgroundColor: COLORS.amber, paddingVertical: 10, paddingHorizontal: 16 },
+  submitBtn: { borderRadius: RADIUS.md, backgroundColor: COLORS.amber, paddingVertical: 10, paddingHorizontal: 16 },
   submitBtnDisabled: { opacity: 0.4 },
   submitText: { fontSize: 10, color: COLORS.bg, fontFamily: FONTS.sansBold, letterSpacing: 1 },
 
@@ -394,9 +392,8 @@ const s = StyleSheet.create({
     fontSize: 11, color: COLORS.textDim, fontFamily: FONTS.sansItalic,
     paddingBottom: 8,
   },
-  communityReviewCard: {
-    backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.borderSubtle,
-    padding: 12, marginBottom: 8,
+  communityReviewCard: { borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.bgCard, padding: 12, marginBottom: 8,
   },
   communityReviewHeader: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 4 },
   communityReviewStars: { fontSize: 14, color: COLORS.amber, letterSpacing: 2 },
@@ -411,12 +408,12 @@ const s = StyleSheet.create({
     lineHeight: 16
   },
 
-  editBtn: {
+  editBtn: { borderRadius: RADIUS.md,
     borderWidth: 1, borderColor: COLORS.border,
     paddingVertical: 12, alignItems: "center", marginBottom: 8,
   },
   editBtnText: { fontSize: 11, color: COLORS.textPrimary, fontFamily: FONTS.mono, letterSpacing: 2 },
-  deleteBtn: {
+  deleteBtn: { borderRadius: RADIUS.md,
     borderWidth: 1, borderColor: COLORS.danger,
     paddingVertical: 12, alignItems: "center",
   },

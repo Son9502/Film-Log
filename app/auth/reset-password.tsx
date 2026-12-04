@@ -6,7 +6,7 @@ import {
 import { useRouter } from "expo-router";
 import { supabase } from "@/services/supabase";
 import { updatePassword } from "@/services/supabase";
-import { COLORS, FONTS } from "@/constants";
+import { COLORS, FONTS, RADIUS } from "@/constants";
 import AuthScreen from "@/components/AuthScreen";
 import PasswordInput from "@/components/PasswordInput";
 
@@ -168,19 +168,19 @@ const s = StyleSheet.create({
     textTransform: "uppercase", fontFamily: FONTS.mono,
     marginBottom: 6, marginTop: 16,
   },
-  input: {
+  input: { borderRadius: RADIUS.md,
     backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
     color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 16, minHeight: 48,
     paddingHorizontal: 12, paddingVertical: 10,
   },
-  primaryBtn: {
+  primaryBtn: { borderRadius: RADIUS.md,
     marginTop: 24, minHeight: 48, backgroundColor: COLORS.amber,
     paddingVertical: 12, alignItems: "center", justifyContent: "center",
   },
   btnDisabled: { opacity: 0.5 },
   primaryBtnText: {
-    color: COLORS.bg, fontFamily: FONTS.monoBold,
-    fontSize: 15, letterSpacing: 1, textTransform: "uppercase",
+    color: COLORS.bg, fontFamily: FONTS.sansBold,
+    fontSize: 15,
   },
   error: {
     fontSize: 14, color: "#ff9588", fontFamily: FONTS.sans,

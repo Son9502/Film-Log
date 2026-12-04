@@ -3,7 +3,7 @@ import {
   View, Text, FlatList, TextInput, TouchableOpacity, StyleSheet,
 } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { COLORS, FONTS } from "@/constants";
+import { COLORS, FONTS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
 import { uid } from "@/utils";
 import { Shot } from "@/types";
@@ -252,9 +252,8 @@ const s = StyleSheet.create({
   },
   statDivider: { width: 1, height: 20, backgroundColor: COLORS.border, marginHorizontal: 4 },
 
-  journalCard: {
-    backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
-    padding: 14, marginBottom: 20,
+  journalCard: { borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.bgCard, padding: 14, marginBottom: 20,
   },
   journalHeader: {
     flexDirection: "row", justifyContent: "space-between",
@@ -269,7 +268,7 @@ const s = StyleSheet.create({
   cancelLink: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans, letterSpacing: 1 },
   saveLink: { fontSize: 10, color: COLORS.success, fontFamily: FONTS.sans, letterSpacing: 1 },
 
-  bodyInput: {
+  bodyInput: { borderRadius: RADIUS.md,
     color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 13,
     lineHeight: 22, minHeight: 100, textAlignVertical: "top",
     borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bg,
@@ -306,9 +305,8 @@ const s = StyleSheet.create({
     flexDirection: "row", alignItems: "flex-start", paddingVertical: 10, gap: 12,
     borderBottomWidth: 1, borderBottomColor: COLORS.borderSubtle,
   },
-  shotNum: {
+  shotNum: { borderRadius: RADIUS.lg,
     width: 38, height: 38, backgroundColor: COLORS.bgCard,
-    borderWidth: 1, borderColor: COLORS.border,
     alignItems: "center", justifyContent: "center",
   },
   shotNumText: { fontSize: 12, color: COLORS.amberDim, fontFamily: FONTS.sansBold },

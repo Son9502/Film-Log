@@ -2,7 +2,7 @@ import { View, Text, ScrollView, StyleSheet } from "react-native";
 import { useMemo, useState } from "react";
 import { TouchableOpacity } from "react-native";
 import { monthSummary } from "@/utils/summary";
-import { COLORS, BADGES, SOCIAL_ENABLED, FONTS } from "@/constants";
+import { COLORS, BADGES, SOCIAL_ENABLED, FONTS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
 import { computeBadgeStats } from "@/utils/badges";
 
@@ -119,9 +119,9 @@ const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg },
   content: { padding: 20, paddingBottom: 40 },
 
-  scopeBtn: { flex: 1, alignItems: "center", paddingVertical: 8, borderWidth: 1, borderColor: COLORS.border },
-  scopeBtnOn: { borderColor: COLORS.amber, backgroundColor: COLORS.bgCard },
-  scopeText: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.mono, letterSpacing: 2, textTransform: "uppercase" },
+  scopeBtn: { borderRadius: RADIUS.md, flex: 1, alignItems: "center", paddingVertical: 8, borderWidth: 1, borderColor: COLORS.border },
+  scopeBtnOn: { borderRadius: RADIUS.md, borderColor: COLORS.amber, backgroundColor: COLORS.bgCard },
+  scopeText: { fontSize: 14, color: COLORS.textMuted, fontFamily: FONTS.sansBold },
   sectionLabel: {
     fontSize: 9, color: COLORS.amber, letterSpacing: 3,
     textTransform: "uppercase", fontFamily: FONTS.mono,
@@ -129,8 +129,8 @@ const s = StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: COLORS.border,
   },
 
-  statsCard: {
-    backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
+  statsCard: { borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.bgCard,
   },
   statRow: {
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
@@ -147,7 +147,7 @@ const s = StyleSheet.create({
 
   badgeGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
 
-  badgeCard: {
+  badgeCard: { borderRadius: RADIUS.sm,
     width: "47%", backgroundColor: COLORS.bgCard,
     borderWidth: 1, borderColor: COLORS.border,
     padding: 14, alignItems: "center",
