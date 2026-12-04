@@ -1,4 +1,4 @@
-import { calculateDevTime, calculateKitTime, tempFactor, curveValue, buildSteps, formatDuration, stopsFromBox, pushLabel, DevRecipe } from "./devCalc";
+import { calculateDevTime, calculateKitTime, tempWarnings, pushRangeNote, BW_TEMP_LIMITS, SHORT_DEV_SECONDS, tempFactor, curveValue, buildSteps, formatDuration, stopsFromBox, pushLabel, DevRecipe } from "./devCalc";
 import { PUSH_CURVES, bwPushCurve, BW_TEMP_CHART, BW_RECIPES, COLOR_KITS } from "@/constants/devData";
 
 const recipes: DevRecipe[] = [
@@ -97,5 +97,47 @@ describe("pushLabel", () => {
     expect(pushLabel(400, 200)).toBe("−1 stop: pull this roll in development.");
     expect(pushLabel(400, 500)).toBe("+⅓ stop: push this roll in development.");
     expect(pushLabel(100, 250)).toBe("+1⅓ stops: push this roll in development.");
+  });
+});
+
+describe("warnings", () => {
+  const warm = (tempC: number, seconds: number | null = 600) => tempWarnings(tempC, seconds).join(" ");
+  it("says nothing for normal temperatures and times", () => {
+    for (const t of [BW_TEMP_LIMITS.min, 20, BW_TEMP_LIMITS.warmAbove]) expect(tempWarnings(t, 600)).toEqual([]);
+  });
+  it("warns below the chart, warm, and above the chart", () => {
+    expect(warm(17.5)).toMatch(/^Below 18°C/);
+    expect(warm(24.5)).toMatch(/^Warm/);
+    expect(warm(26)).toMatch(/^Warm/);
+    expect(warm(26.5)).toMatch(/^Too warm.*reticulation/);
+    expect(tempWarnings(30, 600)).toHaveLength(1);
+  });
+  it("warns about short developer times", () => {
+    expect(tempWarnings(20, SHORT_DEV_SECONDS - 1)).toHaveLength(1);
+    expect(tempWarnings(20, SHORT_DEV_SECONDS)).toEqual([]);
+    expect(tempWarnings(20, null)).toEqual([]);
+  });
+  it("uses the given unit", () => {
+    expect(tempWarnings(10, 600, (c) => `${Math.round(c * 9 / 5 + 32)}°F`)[0]).toMatch(/^Below 64°F.*68°F/);
+  });
+  it("adds temperature warnings to the B&W time", () => {
+    const r = calculateDevTime({ ...base, shotIso: 400, tempC: 30, tempChart: BW_TEMP_CHART })!;
+    expect(r.warnings.join(" ")).toMatch(/Too warm/);
+    expect(r.notes).toEqual([]);
+    const short = calculateDevTime({ ...base, filmStockId: "fp", developerId: "perc", shotIso: 64, tempC: 26, tempChart: BW_TEMP_CHART })!;
+    expect(short.timeSeconds).toBeLessThan(SHORT_DEV_SECONDS);
+    expect(short.warnings.join(" ")).toMatch(/^Warm.*Under 5 minutes/);
+    expect(calculateDevTime({ ...base, shotIso: 400, tempC: 20, tempChart: BW_TEMP_CHART })!.warnings).toEqual([]);
+  });
+  it("flags pushes and pulls past the reference data", () => {
+    expect(pushRangeNote(3, PUSH_CURVES.bwStandard)).toBeNull();
+    expect(pushRangeNote(4, PUSH_CURVES.bwStandard)).toMatch(/past \+3 stops/);
+    expect(pushRangeNote(-2, PUSH_CURVES.bwStandard)).toMatch(/past -1 stop/);
+    expect(pushRangeNote(2, PUSH_CURVES.c41)).toBeNull();
+    expect(pushRangeNote(3, PUSH_CURVES.c41)).toMatch(/past \+2 stops/);
+    expect(calculateDevTime({ ...base, shotIso: 6400 })!.warnings.join(" ")).toMatch(/estimate/);
+    const kit = COLOR_KITS.find((k) => k.process === "C-41")!;
+    const r = calculateKitTime({ kit, shotIso: 1600, boxIso: 200, pushCurve: PUSH_CURVES.c41, rollsDeveloped: 0 })!;
+    expect(r.warnings.join(" ")).toMatch(/past \+2 stops/);
   });
 });

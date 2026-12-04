@@ -18,6 +18,8 @@ export const COLORS = {
   textDim: "#adbac1",
 
   danger: "#8b3030",
+  dangerLight: "#ff9588", // red text that stays readable on the dark backgrounds
+  dangerBg: "#2a1a1c",
   success: "#4a8a4a",
   info: "#4a4a8a",
 };

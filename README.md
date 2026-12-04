@@ -10,7 +10,7 @@ A mobile-first app for film photographers to track rolls, log individual exposur
 
 ## Features
 
-- **Help** — Settings → Help & Feedback has the intro, answers to common questions and a feedback link; "?" buttons explain statuses, push/pull and expired film where they appear
+- **Help** — Settings → Help & Feedback has the intro, answers to common questions and a feedback link; "?" buttons explain statuses, push/pull, developer temperature and expired film where they appear
 - **First-run intro** — new accounts see seven short cards on how the app works (gear, loading a roll, logging frames, developing, importing scans, exporting); Settings → Help & Feedback opens them again
 - **Roll tracking** — log every roll from purchase through development across the statuses Shooting → To Develop → In Development / In Lab → In Scanning → Archived
 - **Roll names** — optional names are labels, not identifiers. The app warns about an existing name (ignoring case and surrounding spaces) when creating or editing a roll, but allows separate rolls to share it. The warning reflects rolls currently on the device; it is not a cloud-wide uniqueness guarantee.
@@ -29,7 +29,7 @@ A mobile-first app for film photographers to track rolls, log individual exposur
 - **Gear management** — manage cameras and film stocks; 17 stocks included. New accounts start with no cameras: add your own in Gear or while creating a roll
 - **Film inventory** — log film purchases (stock, quantity, price, expiry as YYYY-MM-DD or YYYY-MM), see what is expired, and load a roll straight from the inventory. Loading expired film suggests extra exposure (about +1 stop per decade, adjusted for storage, speed and slide film), and development treats that as box speed rather than a pull
 - **Lab drop-offs** — drop several rolls at a lab at once, choosing per roll whether the lab develops, scans or both; record cost and pick-up
-- **Development calculator** — times for B&W (38 developer/film recipes), C-41, E-6 and ECN-2, with push/pull, temperature compensation and a step-by-step process list; save the result to a roll
+- **Development calculator** — times for B&W (38 developer/film recipes), C-41, E-6 and ECN-2, with push/pull, temperature compensation and a step-by-step process list; warns in red when a B&W temperature can damage the film or the time is a guess (too cold, too warm, under 5 minutes, or a push/pull past the reference data); save the result to a roll
 - **Chemical sets & batches** — on the Develop tab, track shelf life and capacity of mixed chemistry and develop a batch of rolls at once; the app suggests the time per roll and blocks mixes that can't share a tank (remjet with non-remjet, different processes, different push/pull)
 - **Scan backup check** — checks whether attached cloud scans respond to a HEAD request. Before deleting originals, export the scans and open the downloaded files to verify their contents; the check alone does not download them.
 - **Search & filters** — search rolls by name, film, camera and notes; filter by status, film stock, camera, location and date range

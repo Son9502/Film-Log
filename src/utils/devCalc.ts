@@ -53,6 +53,8 @@ export interface CalcResult {
   stops: number;
   agitation: string;
   notes: string[];
+  /** Risks to the film (temperature, very short times, guessed push/pull times); shown in red. */
+  warnings: string[];
 }
 
 export const stopsFromBox = (boxIso: number, shotIso: number) =>
@@ -105,6 +107,50 @@ export interface CalcInput {
   tempC: number;
   pushCurve: PushCurve;
   tempChart?: TempPoint[];
+  /** Shows a Celsius temperature in the user's unit inside warnings. */
+  formatTemp?: (celsius: number) => string;
+}
+
+// ── Warnings ─────────────────────────────────────────────────────────────────
+
+/** B&W temperature bands: the chart covers 18–26 °C; above 24 °C times get short and the emulsion softens. */
+export const BW_TEMP_LIMITS = { min: 18, warmAbove: 24, max: 26 } as const;
+/** Developer times under 5 minutes are hard to make even. */
+export const SHORT_DEV_SECONDS = 300;
+
+const celsius = (c: number) => `${Math.round(c * 10) / 10}°C`;
+
+/** Warnings for a B&W developer temperature and the time it produces. */
+export function tempWarnings(tempC: number, seconds: number | null, formatTemp: (c: number) => string = celsius): string[] {
+  const { min, warmAbove, max } = BW_TEMP_LIMITS;
+  const out: string[] = [];
+  if (tempC < min) {
+    out.push(
+      `Below ${formatTemp(min)} the developer works slowly and unevenly, and the time shown is for ${formatTemp(min)}, so the roll may come out thin and flat. Warm the chemicals to ${formatTemp(20)}.`
+    );
+  } else if (tempC > max) {
+    out.push(
+      `Too warm: above ${formatTemp(max)} the emulsion softens and can scratch, lift or crack (reticulation), and the time shown is for ${formatTemp(max)}, so the roll will be overdeveloped. Cool the chemicals to ${formatTemp(20)}–${formatTemp(warmAbove)}.`
+    );
+  } else if (tempC > warmAbove) {
+    out.push(
+      `Warm: the emulsion is softer above ${formatTemp(warmAbove)}. Handle the film gently, and keep the stop, fixer and wash within a few degrees of the developer so the emulsion doesn't crack.`
+    );
+  }
+  if (seconds != null && seconds < SHORT_DEV_SECONDS) {
+    out.push("Under 5 minutes of developer is hard to make even. Use a cooler temperature or a more dilute developer if you can.");
+  }
+  return out;
+}
+
+/** A note when the stops go past the curve's reference points, so the time is an estimate. */
+export function pushRangeNote(stops: number, curve: PushCurve): string | null {
+  const known = curve.points.map((p) => p.stops);
+  const lo = Math.min(...known), hi = Math.max(...known);
+  const sign = (n: number) => `${n > 0 ? "+" : ""}${n}`;
+  if (stops > hi) return `There's no reference data past ${sign(hi)} stops, so this time is an estimate. Expect more grain and contrast, and test with a roll that matters less.`;
+  if (stops < lo) return `There's no reference data past ${sign(lo)} stop, so this time is an estimate. Test with a roll that matters less.`;
+  return null;
 }
 
 export function calculateDevTime(input: CalcInput): CalcResult | null {
@@ -118,6 +164,7 @@ export function calculateDevTime(input: CalcInput): CalcResult | null {
   const recipe = matching.find((r) => r.filmStockId === input.filmStockId) ?? matching[0];
 
   const notes: string[] = [];
+  const warnings: string[] = [];
   let stops = 0;
   let seconds = recipe.timeSeconds;
 
@@ -129,6 +176,8 @@ export function calculateDevTime(input: CalcInput): CalcResult | null {
       notes.push("Pulling isn't covered for this developer; time not shortened.");
     } else if (stops !== 0) {
       seconds = applyPush(seconds, stops, input.pushCurve);
+      const range = pushRangeNote(stops, input.pushCurve);
+      if (range) warnings.push(range);
     }
   } else if (!recipe.push && !recipe.pull) {
     notes.push("Time isn't ISO-specific for this developer.");
@@ -136,6 +185,7 @@ export function calculateDevTime(input: CalcInput): CalcResult | null {
 
   if (input.tempChart && input.tempChart.length > 0 && recipe.tempC != null) {
     seconds *= tempFactor(input.tempChart, input.tempC) / tempFactor(input.tempChart, recipe.tempC);
+    warnings.push(...tempWarnings(input.tempC, Math.round(seconds), input.formatTemp));
   }
 
   return {
@@ -145,6 +195,7 @@ export function calculateDevTime(input: CalcInput): CalcResult | null {
     stops,
     agitation: recipe.agitation,
     notes,
+    warnings,
   };
 }
 
@@ -161,6 +212,8 @@ export interface KitResult {
   baseSeconds: number;
   stops: number;
   notes: string[];
+  /** Risks to the film (guessed push/pull times); shown in red. */
+  warnings: string[];
 }
 
 /** Color kits run at a fixed temperature, so only push/pull and reuse change the developer time. */
@@ -168,13 +221,16 @@ export function calculateKitTime(input: KitInput): KitResult | null {
   const dev = input.kit.steps.find((s) => s.isDevelop);
   if (!dev) return null;
   const notes: string[] = [];
+  const warnings: string[] = [];
   const stops = input.boxIso > 0 && input.shotIso > 0 ? stopsFromBox(input.boxIso, input.shotIso) : 0;
   let seconds = stops !== 0 ? applyPush(dev.timeSeconds, stops, input.pushCurve) : dev.timeSeconds;
+  const range = stops !== 0 ? pushRangeNote(stops, input.pushCurve) : null;
+  if (range) warnings.push(range);
   if (input.rollsDeveloped > 0 && input.kit.exhaustionPctPerRoll > 0) {
     seconds *= 1 + input.rollsDeveloped * input.kit.exhaustionPctPerRoll;
     notes.push(`+${Math.round(input.kit.exhaustionPctPerRoll * 100)}% per roll already processed (${input.rollsDeveloped}). Follow your kit's reuse chart.`);
   }
-  return { developSeconds: Math.round(seconds), baseSeconds: dev.timeSeconds, stops, notes };
+  return { developSeconds: Math.round(seconds), baseSeconds: dev.timeSeconds, stops, notes, warnings };
 }
 
 /** Steps with the develop time replaced and remjet-only steps filtered. */

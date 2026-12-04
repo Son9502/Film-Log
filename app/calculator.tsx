@@ -68,7 +68,7 @@ export default function CalculatorScreen() {
     }
   };
 
-  let develop: { seconds: number; baseSeconds: number; stops: number; notes: string[]; agitation?: string; baseTemp?: number | null } | null = null;
+  let develop: { seconds: number; baseSeconds: number; stops: number; notes: string[]; warnings: string[]; agitation?: string; baseTemp?: number | null } | null = null;
   let steps: ProcessStep[] = [];
 
   if (isBW) {
@@ -76,10 +76,11 @@ export default function CalculatorScreen() {
     const r = calculateDevTime({
       recipes: BW_RECIPES, filmStockId: filmId, developerId: devId, dilution: dil,
       shotIso, tempC, pushCurve: bwCurve.curve, tempChart: BW_TEMP_CHART,
+      formatTemp: (c) => formatTemperature(c, temperatureUnit),
     });
     if (r) {
       const notes = r.stops !== 0 ? [...r.notes, `Using ${bwCurve.label}.`] : r.notes;
-      develop = { seconds: r.timeSeconds, baseSeconds: r.baseSeconds, stops: r.stops, notes, agitation: r.agitation, baseTemp: r.baseTempC };
+      develop = { seconds: r.timeSeconds, baseSeconds: r.baseSeconds, stops: r.stops, notes, warnings: r.warnings, agitation: r.agitation, baseTemp: r.baseTempC };
       steps = buildSteps(BW_STEPS, false, r.timeSeconds, tempC);
     }
   } else if (kit && colorFilm) {
@@ -88,7 +89,7 @@ export default function CalculatorScreen() {
     });
     if (r) {
       const devStep = kit.steps.find((x) => x.isDevelop);
-      develop = { seconds: r.developSeconds, baseSeconds: r.baseSeconds, stops: r.stops, notes: r.notes, agitation: devStep?.instructions, baseTemp: devStep?.tempC };
+      develop = { seconds: r.developSeconds, baseSeconds: r.baseSeconds, stops: r.stops, notes: r.notes, warnings: r.warnings, agitation: devStep?.instructions, baseTemp: devStep?.tempC };
       steps = buildSteps(kit.steps, colorFilm.hasRemjet, r.developSeconds, devStep?.tempC);
     }
   }
@@ -150,7 +151,7 @@ export default function CalculatorScreen() {
         </View>
         {isBW ? (
           <View style={s.col}>
-            <Text style={s.label}>Temp °{temperatureUnit}</Text>
+            <HelpLabel style={s.label} text={HELP.temperature}>{`Temp °${temperatureUnit}`}</HelpLabel>
             <TextInput style={s.input} value={temp ?? String(defaultTemp)} onChangeText={setTemp} keyboardType="decimal-pad" />
           </View>
         ) : (
@@ -170,6 +171,9 @@ export default function CalculatorScreen() {
             {develop.stops !== 0 ? ` · ${develop.stops > 0 ? "+" : ""}${develop.stops} stops` : ""}
           </Text>
           {develop.agitation ? <Text style={s.meta}>{develop.agitation}</Text> : null}
+          {develop.warnings.map((w) => (
+            <Text key={w} style={s.danger} accessibilityRole="alert">⚠ {w}</Text>
+          ))}
           {develop.notes.map((n) => <Text key={n} style={s.note}>{n}</Text>)}
           <View style={s.steps}>
             {steps.map((st) => (
@@ -234,6 +238,7 @@ const s = StyleSheet.create({
   time: { fontSize: 40, color: COLORS.amberLight, fontFamily: mono },
   meta: { fontSize: 11, color: COLORS.textMuted, fontFamily: mono, marginTop: 4 },
   note: { fontSize: 11, color: COLORS.amber, fontFamily: mono, marginTop: 8, lineHeight: 16 },
+  danger: { fontSize: 12, color: COLORS.dangerLight, fontFamily: mono, marginTop: 10, lineHeight: 17, borderWidth: 1, borderColor: COLORS.danger, borderLeftWidth: 3, borderLeftColor: COLORS.dangerLight, backgroundColor: COLORS.dangerBg, padding: 10 },
   steps: { marginTop: 16, borderTopWidth: 1, borderTopColor: COLORS.border, paddingTop: 8 },
   step: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", paddingVertical: 6 },
   stepName: { fontSize: 12, color: COLORS.textPrimary, fontFamily: mono, flexShrink: 1 },

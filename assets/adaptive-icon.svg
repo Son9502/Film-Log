@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1024" height="1024">
+<g transform="translate(50 50) scale(0.82) translate(-57 -48)"><path d="M66 38 H80 Q86 38 86 44 V60 H66 Z" fill="#24333e"/>
+<rect x="70" y="41" width="4" height="3" fill="#101820"/><rect x="77" y="41" width="4" height="3" fill="#101820"/>
+<rect x="70" y="54" width="4" height="3" fill="#101820"/><rect x="77" y="54" width="4" height="3" fill="#101820"/>
+<rect x="44" y="14" width="10" height="9" rx="1.5" fill="#7a5a08"/>
+<rect x="31" y="21" width="36" height="8" rx="2.5" fill="#b8860b"/>
+<rect x="28" y="27" width="42" height="50" rx="4" fill="#d4a017"/>
+<rect x="31" y="75" width="36" height="7" rx="2.5" fill="#b8860b"/>
+<rect x="28" y="42" width="42" height="17" fill="#101820"/>
+<text x="49" y="55" text-anchor="middle" font-family="Courier New" font-weight="700" font-size="12" fill="#f0e6d0">FL</text></g>
+</svg>
