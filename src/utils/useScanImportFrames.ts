@@ -12,9 +12,11 @@ export function useScanImportFrames() {
     fileIds: string[],
     frames: number[],
     assignments: ScanAssignments,
+    /** Frame numbers read from file names: create exactly those frames. */
+    wanted?: Record<string, number>,
   ): Promise<ScanAssignments | null> {
     if (creatingRef.current) return null;
-    const plan = planMissingScanFrames(fileIds, frames, assignments);
+    const plan = planMissingScanFrames(fileIds, frames, assignments, wanted);
     if (plan.frames.length === 0) return null;
     creatingRef.current = true;
     setCreating(true);

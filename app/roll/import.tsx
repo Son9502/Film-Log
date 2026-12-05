@@ -15,7 +15,7 @@ import ScanUploadProgress from "@/components/ScanUploadProgress";
 import { backOrReplace } from "@/utils/navigation";
 import { useScanImportFrames } from "@/utils/useScanImportFrames";
 import { useKeepAwakeWhile } from "@/utils/useKeepAwakeWhile";
-import { assignScanFrames, identifyScanFiles } from "@/utils/scanImport";
+import { assignScanFrames, framesFromFileNames, identifyScanFiles, planMissingScanFrames } from "@/utils/scanImport";
 import { themedStyles } from "@/theme/themedStyles";
 
 const IMAGE_EXTS = /\.(jpg|jpeg|png|heic|heif|tiff|tif)$/i;
@@ -77,7 +77,7 @@ export default function ImportScansScreen() {
   async function createFramesForPhotos() {
     setError(null);
     try {
-      const result = await create(roll!.id, files.map((file) => file.id), frameNumbers, assignments);
+      const result = await create(roll!.id, files.map((file) => file.id), frameNumbers, assignments, framesFromFileNames(files) ?? undefined);
       if (result) setAssignments(result);
     } catch (e: unknown) {
       console.error("Could not create scan frames:", e);
@@ -262,8 +262,9 @@ export default function ImportScansScreen() {
       <View style={s.container}>
         <Text style={s.sectionTitle}>Import Scans</Text>
         <Text style={s.instructions}>
-          Choose where your scans are. They're matched to frames in order, and you can
-          reassign them before uploading.
+          Choose where your scans are. Lab and scanner frame numbers in the file names
+          (R1-07, frame-007, 000123450007) put each scan on its frame; otherwise files are
+          matched in file-name order. You can reassign them before uploading.
         </Text>
         {error && <Text style={s.error}>{error}</Text>}
         <TouchableOpacity
@@ -286,6 +287,8 @@ export default function ImportScansScreen() {
 
   // ── Preview / assignment ──────────────────────────────────────────────────────
   const assignedCount = Object.values(assignments).filter((v) => v !== null).length;
+  // The frames "Create missing frames" would add: named ones (R1-14) or the next numbers.
+  const framesToCreate = planMissingScanFrames(files.map((f) => f.id), frameNumbers, assignments, framesFromFileNames(files) ?? undefined).frames;
   const unassignedFiles = files.length - assignedCount;
   const framesWithoutScan = frameNumbers.length - assignedCount;
 
@@ -301,7 +304,7 @@ export default function ImportScansScreen() {
             {notice && <Text style={s.mismatchText}>{notice}</Text>}
 
             {/* Mismatch warning */}
-            {files.length !== frameNumbers.length && (
+            {(files.length !== frameNumbers.length || framesToCreate.length > 0) && (
               <View style={s.mismatchBanner}>
                 {files.length > frameNumbers.length ? (
                   <Text style={s.mismatchText}>
@@ -320,10 +323,10 @@ export default function ImportScansScreen() {
                     . If the lab skipped a frame, tap the first photo after the gap and choose "Skip a frame".
                   </Text>
                 )}
-                {files.length > frameNumbers.length && (
+                {framesToCreate.length > 0 && (
                   <TouchableOpacity style={s.createFramesBtn} onPress={createFramesForPhotos} disabled={creating}>
                     <Text style={s.createFramesText}>
-                      {creating ? "Creating frames…" : `Create ${files.length - frameNumbers.length} missing frame${files.length - frameNumbers.length === 1 ? "" : "s"}`}
+                      {creating ? "Creating frames…" : framesToCreate.length === 1 ? `Create frame ${framesToCreate[0]}` : `Create ${framesToCreate.length} missing frames`}
                     </Text>
                   </TouchableOpacity>
                 )}
@@ -331,6 +334,9 @@ export default function ImportScansScreen() {
             )}
 
             <Text style={s.instructions}>
+              {framesFromFileNames(files)
+                ? "Matched by the frame numbers in the file names. "
+                : "Matched to frames in file-name order. "}
               Tap a row to change its frame assignment. Unassigned photos won't be uploaded.
             </Text>
           </>
