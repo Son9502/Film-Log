@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   View, Text, TextInput, TouchableOpacity,
   ScrollView, Modal, FlatList, StyleSheet, Switch,
@@ -14,6 +14,7 @@ import { formatExpiry, isValidExpiry } from "@/utils/expiredFilm";
 import Dropdown from "@/components/Dropdown";
 import { backOrReplace } from "@/utils/navigation";
 import { themedStyles } from "@/theme/themedStyles";
+import { defaultLensFor, lensChoices } from "@/utils/lens";
 
 // ── Generic picker modal ──────────────────────────────────────────────────────
 
@@ -72,7 +73,6 @@ export default function NewRollScreen() {
   const router = useRouter();
   const { purchaseId } = useLocalSearchParams<{ purchaseId?: string }>();
   const { rolls, cameras, lenses, filmStocks, purchases, addRoll, loadRollFromPurchase, addCamera } = useFilmLogStore();
-  const [lensId, setLensId] = useState<string | undefined>(undefined);
   const cameraChoices = pickableCameras(cameras, rolls);
   const available = purchases.filter((p) => rollsRemaining(p) > 0);
   const [selectedPurchaseId, setSelectedPurchaseId] = useState(
@@ -84,6 +84,12 @@ export default function NewRollScreen() {
   const [name, setName] = useState("");
   const [notes, setNotes] = useState("");
   const [cameraId, setCameraId] = useState(cameraChoices[0]?.id ?? UNKNOWN_CAMERA_ID);
+  // Starts with the camera's usual lens and follows camera changes, until you pick one yourself.
+  const [lensId, setLensId] = useState<string | undefined>(() => defaultLensFor(cameras.find((c) => c.id === cameraId), lenses));
+  const lensPicked = useRef(false);
+  useEffect(() => {
+    if (!lensPicked.current) setLensId(defaultLensFor(cameras.find((c) => c.id === cameraId), lenses));
+  }, [cameraId]);
   const [newCameraOpen, setNewCameraOpen] = useState(cameraChoices.length === 0);
   const [newCameraName, setNewCameraName] = useState("");
 
@@ -236,9 +242,9 @@ export default function NewRollScreen() {
       <Text style={s.label}>Lens (optional)</Text>
       {lenses.length > 0 ? (
         <Dropdown
-          items={[{ id: "none", label: "No lens" }, ...lenses.map((l) => ({ id: l.id, label: l.name }))]}
+          items={[{ id: "none", label: "No lens" }, ...lensChoices(lenses, cameraId, { cameraName: (id) => cameras.find((c) => c.id === id)?.name })]}
           selectedId={lensId ?? "none"}
-          onSelect={(i) => setLensId(i.id === "none" ? undefined : i.id)}
+          onSelect={(i) => { lensPicked.current = true; setLensId(i.id === "none" ? undefined : i.id); }}
           placeholder="No lens"
         />
       ) : (

@@ -33,7 +33,7 @@ import Dropdown from "@/components/Dropdown";
 import { ScanViewer } from "@/components/ScanViewer";
 import { useLayout } from "@/hooks/useLayout";
 import { moreDetailsCount } from "@/utils/frameEditor";
-import { frameLensId, frameLensOverride, lensName } from "@/utils/lens";
+import { frameLensId, frameLensOverride, lensChoices, lensName } from "@/utils/lens";
 import { orderFrames } from "@/utils/frameSearch";
 import { contactSheetColumns } from "@/utils/layout";
 import { themedStyles } from "@/theme/themedStyles";
@@ -69,6 +69,7 @@ function LogFrameModal({
   frameNumber,
   rollLensId,
   lastLensId,
+  cameraId,
   onSave,
   onClose,
 }: {
@@ -78,10 +79,12 @@ function LogFrameModal({
   rollLensId?: string;
   /** The lens of the last frame logged, so a mid-roll swap carries on to the next frame. */
   lastLensId?: string;
+  /** The roll's camera, so its lenses are offered first. */
+  cameraId?: string;
   onSave: (shot: Shot) => void;
   onClose: () => void;
 }) {
-  const { lenses } = useFilmLogStore();
+  const { lenses, cameras } = useFilmLogStore();
   const [lensPick, setLensPick] = useState<string | undefined>(lastLensId ?? rollLensId);
   const [shutter, setShutter] = useState("");
   const [aperture, setAperture] = useState("");
@@ -189,7 +192,7 @@ function LogFrameModal({
               <Dropdown
                 items={[
                   { id: "none", label: "No lens" },
-                  ...lenses.map((l) => ({ id: l.id, label: l.name, sub: l.id === rollLensId ? "This roll's lens" : undefined })),
+                  ...lensChoices(lenses, cameraId, { rollLensId, cameraName: (id) => cameras.find((c) => c.id === id)?.name }),
                 ]}
                 selectedId={lensPick ?? "none"}
                 onSelect={(i) => setLensPick(i.id === "none" ? undefined : i.id)}
@@ -412,7 +415,7 @@ function EditShotModal({
   rollStatus: RollStatus;
   onClose: () => void;
 }) {
-  const { updateShot, deleteShot, user, rolls, lenses } = useFilmLogStore();
+  const { updateShot, deleteShot, user, rolls, lenses, cameras } = useFilmLogStore();
   const roll = rolls.find((r) => r.id === rollId);
   // Shows the lens actually used (the frame's own, else the roll's); saves only a swap.
   const [lensPick, setLensPick] = useState<string | undefined>(shot ? frameLensId(shot, roll ?? {}) : undefined);
@@ -744,9 +747,9 @@ function EditShotModal({
                           <Dropdown
                             items={[
                               { id: "none", label: "No lens" },
-                              ...lenses.map((l) => ({
-                                id: l.id, label: l.name, sub: l.id === roll?.lensId ? "This roll's lens" : undefined,
-                              })),
+                              ...lensChoices(lenses, roll?.cameraId, {
+                                rollLensId: roll?.lensId, cameraName: (id) => cameras.find((c) => c.id === id)?.name,
+                              }),
                               ...(lensPick && !lenses.some((l) => l.id === lensPick) ? [{ id: lensPick, label: "Deleted lens" }] : []),
                             ]}
                             selectedId={lensPick ?? "none"}
@@ -1187,7 +1190,7 @@ function EditRollModal({
               <Dropdown
                 items={[
                   { id: "none", label: "No lens" },
-                  ...lenses.map((l) => ({ id: l.id, label: l.name })),
+                  ...lensChoices(lenses, cameraId, { cameraName: (id) => cameras.find((c) => c.id === id)?.name }),
                   ...(lensId && !lenses.some((l) => l.id === lensId) ? [{ id: lensId, label: "Deleted lens" }] : []),
                 ]}
                 selectedId={lensId ?? "none"}
@@ -2333,6 +2336,7 @@ export function RollDetail({ rollId: id, embedded = false, onDeleted, initialFra
         visible={logOpen}
         frameNumber={roll.shots.length + 1}
         rollLensId={roll.lensId}
+        cameraId={roll.cameraId}
         lastLensId={shotsForNav.length > 0 ? frameLensId(shotsForNav[shotsForNav.length - 1], roll) : undefined}
         onSave={(shot) => addShot(roll.id, shot)}
         onClose={() => setLogOpen(false)}
