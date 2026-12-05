@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Platform, TextInput } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Platform, TextInput, Switch } from "react-native";
 import { useRouter } from "expo-router";
 import { COLORS, SOCIAL_ENABLED, FONTS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
@@ -22,7 +22,7 @@ export default function SettingsScreen() {
   const {
     user, clearUserData, rolls, cameras, lenses, filmStocks,
     temperatureUnit, distanceUnit, setTemperatureUnit, setDistanceUnit,
-    appearance, setAppearance,
+    appearance, setAppearance, advisor, setAdvisor,
   } = useFilmLogStore();
   const [exportMsg, setExportMsg] = useState("");
   const [scanExportMsg, setScanExportMsg] = useState("");
@@ -149,6 +149,19 @@ export default function SettingsScreen() {
         </View>
         <Text style={s.arrow}>›</Text>
       </TouchableOpacity>
+      <View style={s.row}>
+        <TouchableOpacity style={{ flex: 1 }} onPress={() => router.push("/advisor")} accessibilityRole="button">
+          <Text style={s.rowLabel}>Film Advisor</Text>
+          <Text style={s.rowSub}>{advisor.enabled ? "On: ask from the Rolls tab. Notes " + (advisor.shareNotes ? "shared" : "not shared") : "Off. Advice on film and exposure from your log"}</Text>
+        </TouchableOpacity>
+        <Switch
+          value={advisor.enabled}
+          onValueChange={(v) => (v ? router.push("/advisor") : setAdvisor({ enabled: false }))}
+          accessibilityLabel="Film advisor"
+          trackColor={{ false: COLORS.borderSubtle, true: COLORS.amberDim }}
+          thumbColor={advisor.enabled ? COLORS.amberLight : COLORS.textMuted}
+        />
+      </View>
       <TouchableOpacity style={s.row} onPress={() => router.push("/privacy")}>
         <View>
           <Text style={s.rowLabel}>Privacy Policy</Text>

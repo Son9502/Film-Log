@@ -19,6 +19,8 @@ import { formatExpiry, ratingSummary } from "@/utils/expiredFilm";
 import { deleteConfirmText, pruneSelection, toggleSelected } from "@/utils/frameSelection";
 import { ScanThumb } from "@/components/ScanThumb";
 import { ScanViewer } from "@/components/ScanViewer";
+import { ShareSheet } from "@/components/ShareSheet";
+import type { FrameHit } from "@/utils/frameSearch";
 import { frameLensId, frameLensOverride, lensName } from "@/utils/lens";
 import { orderFrames } from "@/utils/frameSearch";
 import { contactSheetColumns } from "@/utils/layout";
@@ -58,6 +60,8 @@ export function RollDetail({ rollId: id, embedded = false, onDeleted, initialFra
   const [quickLogging, setQuickLogging] = useState(false);
   const [statusHelpOpen, setStatusHelpOpen] = useState(false);
   const [lightboxShotId, setLightboxShotId] = useState<string | null>(null);
+  // Frames being shared (Share scans, or the share button in the photo viewer).
+  const [sharing, setSharing] = useState<FrameHit[] | null>(null);
   // Selecting frames to delete several at once
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
@@ -499,6 +503,16 @@ export function RollDetail({ rollId: id, embedded = false, onDeleted, initialFra
               </TouchableOpacity>
             )}
 
+            {scannedShots.length > 0 && (
+              <TouchableOpacity
+                style={s.importBtn}
+                onPress={() => setSharing(scannedShots.map((shot) => ({ roll, shot })))}
+                accessibilityRole="button"
+              >
+                <Text style={s.importBtnText}>Share Scans</Text>
+              </TouchableOpacity>
+            )}
+
             {/* Scan backup check */}
             {scannedShots.length > 0 && (
               <View style={s.backupCard}>
@@ -724,9 +738,20 @@ export function RollDetail({ rollId: id, embedded = false, onDeleted, initialFra
             index={lbIdx}
             onIndexChange={(i) => setLightboxShotId(scannedShots[i]?.id ?? null)}
             onClose={() => setLightboxShotId(null)}
+            onShare={(i) => {
+              const shot = scannedShots[i];
+              setLightboxShotId(null);
+              if (shot) setSharing([{ roll, shot }]);
+            }}
           />
         )}
       </Modal>
+
+      <ShareSheet
+        frames={sharing}
+        title={roll.name?.trim() || film?.name || "Roll"}
+        onClose={() => setSharing(null)}
+      />
     </View>
   );
 }
