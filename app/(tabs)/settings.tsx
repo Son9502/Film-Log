@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Platform } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Platform, TextInput } from "react-native";
 import { useRouter } from "expo-router";
 import { COLORS, SOCIAL_ENABLED, FONTS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
@@ -12,6 +12,7 @@ import { exportCurrentLocalSnapshot } from "@/utils/snapshotExport";
 import SyncPanel from "@/components/SyncPanel";
 import { themedStyles } from "@/theme/themedStyles";
 import { ACCENTS, FONT_CHOICES, TEXT_SIZES, fontStacks } from "@/theme/appearance";
+import { RESET_WORD, resetConfirmed, resetSummary, resetSummaryLines } from "@/utils/factoryReset";
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -23,6 +24,27 @@ export default function SettingsScreen() {
   const [exportMsg, setExportMsg] = useState("");
   const [scanExportMsg, setScanExportMsg] = useState("");
   const [snapshotMsg, setSnapshotMsg] = useState("");
+  // Factory reset
+  const { purchases, dropoffs, chemSets, batches, journals, lenses: allLenses, resetAllData } = useFilmLogStore();
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetTyped, setResetTyped] = useState("");
+  const [resetting, setResetting] = useState(false);
+  const [resetMsg, setResetMsg] = useState("");
+  const resetLines = resetSummaryLines(resetSummary({ rolls, purchases, dropoffs, chemSets, batches, journals, lenses: allLenses, cameras, filmStocks }));
+  const runReset = async () => {
+    setResetting(true);
+    setResetMsg("Deleting…");
+    try {
+      const problems = await resetAllData();
+      setResetMsg(problems.length
+        ? `Deleted on this device. Some things couldn't be deleted in the cloud yet: ${problems.join("; ")}. Try again later.`
+        : "All your data was deleted. Film Log starts fresh on this account.");
+      setResetTyped("");
+      setResetOpen(false);
+    } finally {
+      setResetting(false);
+    }
+  };
 
   const exportData = async () => {
     const names = {
@@ -233,6 +255,51 @@ export default function SettingsScreen() {
       >
         <Text style={s.signOutText}>Sign out</Text>
       </TouchableOpacity>
+
+      <Text style={[s.sectionLabel, { marginTop: 32 }]}>Reset</Text>
+      {!resetOpen ? (
+        <>
+          <TouchableOpacity style={s.resetBtn} onPress={() => { setResetOpen(true); setResetMsg(""); }} accessibilityRole="button">
+            <Text style={s.resetBtnText}>Delete all my data…</Text>
+          </TouchableOpacity>
+          <Text style={s.resetNote}>Starts Film Log over on this account. Your account, profile and settings stay.</Text>
+          {!!resetMsg && <Text style={s.resetDone}>{resetMsg}</Text>}
+        </>
+      ) : (
+        <View style={s.resetPanel}>
+          <Text style={s.resetTitle}>This deletes, here and in the cloud:</Text>
+          {resetLines.length > 0
+            ? resetLines.map((l) => <Text key={l} style={s.resetLine}>• {l}</Text>)
+            : <Text style={s.resetLine}>Nothing: there's no data to delete.</Text>}
+          <Text style={s.resetNote}>
+            It can't be undone. Export first with Export Data and Export Scans above if you want a copy.
+            Sign out on your other phones and browsers first, or they may upload their copies of your stash and gear again.
+          </Text>
+          <Text style={s.resetNote}>Type {RESET_WORD} to confirm.</Text>
+          <TextInput
+            style={s.resetInput}
+            value={resetTyped}
+            onChangeText={setResetTyped}
+            placeholder={RESET_WORD}
+            placeholderTextColor={COLORS.textDim}
+            autoCapitalize="characters"
+            autoCorrect={false}
+            accessibilityLabel={`Type ${RESET_WORD} to confirm`}
+          />
+          <View style={s.resetActions}>
+            <TouchableOpacity style={s.resetKeep} onPress={() => { setResetOpen(false); setResetTyped(""); }} disabled={resetting}>
+              <Text style={s.resetKeepText}>Keep my data</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[s.resetGo, (!resetConfirmed(resetTyped) || resetting) && s.resetGoDisabled]}
+              onPress={runReset}
+              disabled={!resetConfirmed(resetTyped) || resetting}
+            >
+              <Text style={s.resetGoText}>{resetting ? "Deleting…" : "Delete everything"}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
     </ScrollView>
   );
 }
@@ -293,4 +360,22 @@ const s = themedStyles(() => ({
     minHeight: 48, paddingVertical: 12, alignItems: "center", justifyContent: "center",
   },
   signOutText: { fontSize: 15, color: COLORS.dangerLight, fontFamily: FONTS.sansBold },
+
+  resetBtn: { borderRadius: RADIUS.md, backgroundColor: COLORS.dangerBg, borderWidth: 1, borderColor: COLORS.danger, minHeight: 48, alignItems: "center", justifyContent: "center", marginTop: 4 },
+  resetBtnText: { fontSize: 15, color: COLORS.dangerLight, fontFamily: FONTS.sansBold },
+  resetNote: { fontSize: 13, color: COLORS.textMuted, fontFamily: FONTS.sans, lineHeight: 19, marginTop: 8 },
+  resetDone: { fontSize: 13, color: COLORS.textSecondary, fontFamily: FONTS.sans, lineHeight: 19, marginTop: 8 },
+  resetPanel: { borderRadius: RADIUS.lg, backgroundColor: COLORS.dangerBg, borderWidth: 1, borderColor: COLORS.danger, padding: 14, marginTop: 4 },
+  resetTitle: { fontSize: 15, color: COLORS.dangerLight, fontFamily: FONTS.sansBold, marginBottom: 6 },
+  resetLine: { fontSize: 14, color: COLORS.textPrimary, fontFamily: FONTS.sans, lineHeight: 21 },
+  resetInput: {
+    borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bg, color: COLORS.textPrimary,
+    fontFamily: FONTS.mono, fontSize: 15, paddingHorizontal: 12, minHeight: 44, marginTop: 8,
+  },
+  resetActions: { flexDirection: "row", justifyContent: "space-between", gap: 10, marginTop: 12 },
+  resetKeep: { flex: 1, borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.border, minHeight: 44, alignItems: "center", justifyContent: "center" },
+  resetKeepText: { fontSize: 14, color: COLORS.textSecondary, fontFamily: FONTS.sansBold },
+  resetGo: { flex: 1, borderRadius: RADIUS.md, backgroundColor: COLORS.danger, borderWidth: 1, borderColor: COLORS.dangerLight, minHeight: 44, alignItems: "center", justifyContent: "center" },
+  resetGoDisabled: { opacity: 0.4 },
+  resetGoText: { fontSize: 14, color: COLORS.textPrimary, fontFamily: FONTS.sansBold },
 }));
