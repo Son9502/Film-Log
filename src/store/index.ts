@@ -7,6 +7,7 @@ import { fetchRollSnapshot, runSyncOp, SyncSetupError } from "@/services/rollSyn
 import { Roll, Camera, Lens, Project, FilmStock, User, Shot, LocationJournal, Walk, WalkStop, WalkCompletion, WalkReview, UserProfile, FilmPurchase, LabDropoff, ChemicalSet, DevBatch } from "@/types";
 import { applyBatchToRolls, fillMissingFromBatches } from "@/utils/chemistry";
 import { mergeProjects } from "@/utils/projects";
+import { DEFAULT_ADVISOR, parseAdvisorPrefs, type AdvisorPrefs } from "@/utils/advisor";
 import { DEFAULT_CAMERAS, DEFAULT_FILM_STOCKS, normalizeStatus } from "@/constants";
 import { computeBadgeStats, computeBadgeNotifications, AppNotification } from "@/utils/badges";
 import { uid } from "@/utils";
@@ -445,6 +446,9 @@ interface FilmLogState {
   /** Settings → Appearance: text size, font and accent colour (this device only). */
   appearance: Appearance;
   distanceUnit: DistanceUnit;
+  /** Film advisor: opted in, whether frame and roll notes go into its summary, quick or thorough. */
+  advisor: AdvisorPrefs;
+  setAdvisor: (patch: Partial<AdvisorPrefs>) => void;
 
   /** What this device last agreed with the cloud for each roll and frame (see utils/rollMerge). */
   rollSyncMeta: SyncMeta;
@@ -572,6 +576,7 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
   temperatureUnit: "C",
   appearance: DEFAULT_APPEARANCE,
   distanceUnit: "km",
+  advisor: DEFAULT_ADVISOR,
   rollSyncMeta: emptyMeta(),
   rollSyncOwner: null,
   rollSync: { state: "idle" },
@@ -1330,6 +1335,10 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
     set((st) => ({ appearance: { ...st.appearance, ...patch } }));
     get().persist();
   },
+  setAdvisor: (patch) => {
+    set((st) => ({ advisor: { ...st.advisor, ...patch } }));
+    get().persist();
+  },
   setDistanceUnit: (distanceUnit) => {
     set({ distanceUnit });
     get().persist();
@@ -1712,7 +1721,7 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
       const lensesRaw = await AsyncStorage.getItem(KEYS.lenses);
       const projectsRaw = await AsyncStorage.getItem(KEYS.projects);
       const syncSaved = syncRaw ? JSON.parse(syncRaw) as { owner: string | null; meta: SyncMeta } : null;
-      const preferences = preferencesRaw ? JSON.parse(preferencesRaw) as Partial<{ temperatureUnit: TemperatureUnit; distanceUnit: DistanceUnit; appearance: unknown }> : {};
+      const preferences = preferencesRaw ? JSON.parse(preferencesRaw) as Partial<{ temperatureUnit: TemperatureUnit; distanceUnit: DistanceUnit; appearance: unknown; advisor: unknown }> : {};
       set({
         rolls: rollsRaw ? (JSON.parse(rollsRaw) as Roll[]).map((r) => ({ ...r, status: normalizeStatus(r.status) })) : [],
         purchases: purchasesRaw ? JSON.parse(purchasesRaw) : [],
@@ -1732,6 +1741,7 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
         temperatureUnit: preferences.temperatureUnit === "F" ? "F" : "C",
         distanceUnit: preferences.distanceUnit === "mi" ? "mi" : "km",
         appearance: parseAppearance(preferences.appearance),
+        advisor: parseAdvisorPrefs(preferences.advisor),
         rollSyncMeta: syncSaved?.meta ?? emptyMeta(),
         rollSyncOwner: syncSaved?.owner ?? null,
         hydrated: true,
@@ -1744,7 +1754,7 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
   },
 
   persist: async () => {
-    const { rolls, purchases, dropoffs, chemSets, batches, cameras, lenses, projects, filmStocks, journals, personalWalks, completions, myReviews, shownProgressNudges, temperatureUnit, distanceUnit, appearance } = get();
+    const { rolls, purchases, dropoffs, chemSets, batches, cameras, lenses, projects, filmStocks, journals, personalWalks, completions, myReviews, shownProgressNudges, temperatureUnit, distanceUnit, appearance, advisor } = get();
     try {
       await Promise.all([
         AsyncStorage.setItem(KEYS.rolls, JSON.stringify(rolls)),
@@ -1761,7 +1771,7 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
         AsyncStorage.setItem(KEYS.completions, JSON.stringify(completions)),
         AsyncStorage.setItem(KEYS.myReviews, JSON.stringify(myReviews)),
         AsyncStorage.setItem(KEYS.shownNudges, JSON.stringify(shownProgressNudges)),
-        AsyncStorage.setItem(KEYS.preferences, JSON.stringify({ temperatureUnit, distanceUnit, appearance })),
+        AsyncStorage.setItem(KEYS.preferences, JSON.stringify({ temperatureUnit, distanceUnit, appearance, advisor })),
       ]);
     } catch (e) {
       console.error("Persist failed:", e);

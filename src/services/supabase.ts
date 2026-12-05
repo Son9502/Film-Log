@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import type { ShrinkItem, StoredScan } from "@/utils/shrinkScans";
 import { createSignedUrlCache } from "@/utils/signedUrlCache";
+import { advisorErrorMessage, type AdvisorChoice, type AdvisorTurn } from "@/utils/advisor";
 import {
   ImageKind, ScanFileError, checkScanFile, scanContentType, uploadTimeoutMs, withRetry, withTimeout,
 } from "@/utils/scanUploadSafety";
@@ -172,6 +173,16 @@ export async function deleteMyAccount(): Promise<{ scans: number }> {
   let serverMessage: string | undefined;
   try { serverMessage = res ? (await res.json())?.error : undefined; } catch { /* not JSON */ }
   throw new Error(accountDeletionMessage(res?.status, serverMessage));
+}
+
+/** Asks the film advisor (the film-advisor Edge Function). Throws a readable message on failure. */
+export async function askAdvisor(input: { model: AdvisorChoice; messages: AdvisorTurn[]; summary: string }): Promise<{ reply: string; remaining: number; refused?: boolean }> {
+  const { data, error } = await supabase.functions.invoke("film-advisor", { body: input });
+  if (!error) return data as { reply: string; remaining: number; refused?: boolean };
+  const res = (error as { context?: Response }).context;
+  let serverMessage: string | undefined;
+  try { serverMessage = res ? (await res.json())?.error : undefined; } catch { /* not JSON */ }
+  throw new Error(advisorErrorMessage(res?.status, serverMessage));
 }
 
 type FileObject = NonNullable<Awaited<ReturnType<ReturnType<typeof supabase.storage.from>["list"]>>["data"]>[number];

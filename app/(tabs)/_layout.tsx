@@ -1,8 +1,8 @@
 import type React from "react";
-import { Tabs } from "expo-router";
+import { Tabs, useRouter } from "expo-router";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { StyleSheet, View, useWindowDimensions, type ColorValue } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View, useWindowDimensions, type ColorValue } from "react-native";
 import { COLORS, SOCIAL_ENABLED, FONTS } from "@/constants";
 import { useLayout } from "@/hooks/useLayout";
 import { CONTENT_MAX_WIDTH, centeringPadding } from "@/utils/layout";
@@ -82,6 +82,7 @@ export default function TabLayout() {
         options={{
           title: "Rolls",
           sceneStyle: { backgroundColor: COLORS.bg },
+          headerRight: () => <AdvisorButton />,
           tabBarIcon: ({ color }) => (
             <TabIcon name="filmstrip" color={color} />
           ),
@@ -141,6 +142,19 @@ function TabIcon({ name, color }: { name: React.ComponentProps<typeof MaterialCo
   return <MaterialCommunityIcons name={name} size={22} color={color as string} />;
 }
 
+/** Rolls header: opens the film advisor (its opt-in page the first time). */
+function AdvisorButton() {
+  const router = useRouter();
+  return (
+    <TouchableOpacity onPress={() => router.push("/advisor")} style={styles.advisor} accessibilityRole="button" accessibilityLabel="Film advisor">
+      <MaterialCommunityIcons name="message-text-outline" size={18} color={COLORS.amberLight} />
+      <Text style={[styles.advisorText, themedText({ fontFamily: FONTS.sans, fontSize: 14 })]}>Advisor</Text>
+    </TouchableOpacity>
+  );
+}
+
 const styles = StyleSheet.create({
   centred: { flex: 1 },
+  advisor: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 14 },
+  advisorText: { color: COLORS.textSecondary },
 });

@@ -69,6 +69,7 @@ Run everything below in Supabase Dashboard → SQL Editor, **in this order**:
 22. [`supabase/23_lens_cameras.sql`](supabase/23_lens_cameras.sql): the cameras a lens is used with, and a camera's usual or built-in lens (until it runs, these details stay on the device)
 23. [`supabase/24_account_deletion.sql`](supabase/24_account_deletion.sql): makes rolls, frames, cameras and film stocks follow a deleted user (`ON DELETE CASCADE`), so deleting a user in the dashboard works
 24. [`supabase/25_projects.sql`](supabase/25_projects.sql): projects, private collections of frames (until it runs, projects stay on the device and upload at the next sync); `supabase/tests/projects.sql` checks they're private to their owner.
+25. [`supabase/26_advisor.sql`](supabase/26_advisor.sql): the film advisor's daily question count (only the server can add to it); `supabase/tests/advisor.sql` checks the limit and that users can't reset their own count.
 
 ### Account deletion (Edge Function)
 
@@ -81,6 +82,18 @@ npx supabase functions deploy delete-account
 ```
 
 Supabase provides `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` to the function automatically. Until it's deployed, the button explains that account deletion isn't set up and deletes nothing.
+
+### Film advisor (Edge Function)
+
+The advisor calls Claude through the `film-advisor` Edge Function, which holds your Anthropic API key (never put it in `.env` or the app). Get a key at [console.anthropic.com](https://console.anthropic.com) → API Keys, and set a monthly spend limit there too. Then, after running `supabase/26_advisor.sql`:
+
+```bash
+npx supabase secrets set ANTHROPIC_API_KEY=sk-ant-...      # the key, stored on Supabase only
+npx supabase secrets set ADVISOR_DAILY_LIMIT=20            # optional: questions per user per day (default 20)
+npx supabase functions deploy film-advisor
+```
+
+Users choose **Quick** (Claude Haiku 5.5) or **Thorough** (Claude Opus 5.5); the function maps those two names to models and refuses anything else, so the app can't pick another model. Rough cost per question: under a cent on Quick, about 2¢ on Thorough. A failed answer doesn't count towards the limit. Until it's deployed, the advisor says it isn't set up.
 
 On a fresh project, skip the *Phase 8* walk block in **Migrations** and the walk policies in **RLS**: `01_walks.sql` replaces them with stricter policies. See [ARCHITECTURE.md §8](ARCHITECTURE.md#8-security-model--known-limitations).
 
