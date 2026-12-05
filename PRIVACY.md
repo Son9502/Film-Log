@@ -1,0 +1,59 @@
+# Film Log Privacy Policy
+
+_Last updated December 5, 2026_
+
+This policy covers the Film Log app and website (filmlog-theta.vercel.app). The same text is shown in the app at Settings → Privacy Policy and at [/privacy](https://filmlog-theta.vercel.app/privacy).
+
+## In short
+
+- Film Log keeps your film log for you. It has no ads, no analytics and no tracking, and your data is never sold.
+- Your log is private to your account. Nobody else can see it.
+- You can export your data, wipe it, or delete your account at any time from Settings.
+
+## What Film Log stores
+
+- Your account: your email address and password. The password is stored hashed by the sign-in service, never in plain text.
+- Your log: rolls and frames with their exposure settings, notes, tags, ratings, subjects and place names.
+- Locations: the GPS position of a frame or roll, only when you log it with location access allowed.
+- Your gear and darkroom: cameras, lenses, film stocks, development batches, chemicals, lab drop-offs, film purchases (including any price you enter) and location journals.
+- Scans: a smaller JPEG preview of each scan you import. The full-size original stays on your device or computer and is not uploaded.
+- Settings such as text size and colours, which stay on your device.
+
+## Where it is kept
+
+Film Log works offline, so a copy of your log is kept on your device. When you are signed in, it is also saved to your account with Supabase, which provides the sign-in, the database and the file storage. Database rules let only your account read or change your rows.
+
+Scan previews are kept in private storage. The app shows them through links that expire after an hour.
+
+The website is hosted by Vercel, which, like any web host, may keep short-lived server logs such as IP addresses.
+
+## Location
+
+Film Log asks for location access to tag frames with where they were taken. It reads your position only while you log a frame or edit a roll, never in the background. You can say no and type place names instead.
+
+When you type a place name to show it on the map, the text is turned into coordinates by your phone's built-in map service (Apple or Google). On the website, the text you typed is sent to OpenStreetMap's Nominatim service instead. No account details are sent with it.
+
+## Who else sees your data
+
+Only the services above, and only to run Film Log for you. Film Log has no public profiles or sharing features in this version.
+
+Feedback sent from Help & Feedback opens a GitHub issue, which is public. Please don't include personal details there.
+
+## Your choices
+
+- Export: Settings lets you download your scan previews and a snapshot of your log.
+- Factory reset: Settings → Reset removes all your rolls, frames, gear and scans, here and in the cloud, and keeps your account.
+- Delete account: Settings → Delete account removes your account and everything in it, including scans and your profile photo. It happens straight away and cannot be undone. Copies may remain in the service providers' backups for a limited time before they are overwritten.
+- Location: you can turn location access off at any time in your device settings.
+
+## Children
+
+Film Log is not meant for children under 13, and does not knowingly collect their data.
+
+## Changes
+
+If this policy changes, the new version will be posted here with a new date.
+
+## Contact
+
+A contact email for privacy questions is being set up. Until then, you can delete or export your data yourself from Settings.

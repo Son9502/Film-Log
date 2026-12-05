@@ -147,6 +147,13 @@ export default function SettingsScreen() {
         </View>
         <Text style={s.arrow}>›</Text>
       </TouchableOpacity>
+      <TouchableOpacity style={s.row} onPress={() => router.push("/privacy")}>
+        <View>
+          <Text style={s.rowLabel}>Privacy Policy</Text>
+          <Text style={s.rowSub}>What Film Log stores and where</Text>
+        </View>
+        <Text style={s.arrow}>›</Text>
+      </TouchableOpacity>
       <TouchableOpacity style={s.row} onPress={() => router.push("/settings/stats")}>
         <View>
           <Text style={s.rowLabel}>Stats &amp; Badges</Text>
