@@ -4,11 +4,12 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import { useFilmLogStore } from "@/store";
-import { COLORS } from "@/constants";
+import { COLORS, FONTS, RADIUS } from "@/constants";
 import { uid, todayISO, formatDate, isExpired, rollsRemaining } from "@/utils";
 import { formatExpiry, isValidExpiry } from "@/utils/expiredFilm";
 import { FilmPurchase } from "@/types";
 import Dropdown from "@/components/Dropdown";
+import { themedStyles } from "@/theme/themedStyles";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -174,41 +175,40 @@ export default function InventoryScreen() {
   );
 }
 
-const mono = "Courier New";
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.bg },
   content: { padding: 16, paddingBottom: 100 },
   summary: { alignItems: "center", paddingVertical: 16 },
-  summaryNum: { fontSize: 36, color: COLORS.amber, fontFamily: mono },
-  summaryLabel: { fontSize: 10, color: COLORS.textMuted, fontFamily: mono, letterSpacing: 2, textTransform: "uppercase" },
-  expiredNote: { fontSize: 10, color: "#c0392b", fontFamily: mono, marginTop: 4 },
-  empty: { color: COLORS.textMuted, fontFamily: mono, fontSize: 12, textAlign: "center", marginTop: 24 },
-  card: { backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border, padding: 14, marginBottom: 10 },
+  summaryNum: { fontSize: 36, color: COLORS.amber, fontFamily: FONTS.mono },
+  summaryLabel: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.mono, letterSpacing: 2, textTransform: "uppercase" },
+  expiredNote: { fontSize: 10, color: "#c0392b", fontFamily: FONTS.sans, marginTop: 4 },
+  empty: { color: COLORS.textMuted, fontFamily: FONTS.sans, fontSize: 12, textAlign: "center", marginTop: 24 },
+  card: { borderRadius: RADIUS.lg, backgroundColor: COLORS.bgCard, padding: 14, marginBottom: 10 },
   cardDone: { opacity: 0.5 },
   cardHead: { flexDirection: "row", justifyContent: "space-between" },
-  cardTitle: { color: COLORS.textPrimary, fontFamily: mono, fontSize: 14, flexShrink: 1 },
-  cardCount: { color: COLORS.amber, fontFamily: mono, fontSize: 12 },
-  cardSub: { color: COLORS.textMuted, fontFamily: mono, fontSize: 10, marginTop: 4 },
+  cardTitle: { color: COLORS.textPrimary, fontFamily: FONTS.sansBold, fontSize: 16, flexShrink: 1 },
+  cardCount: { color: COLORS.amberLight, fontFamily: FONTS.mono, fontSize: 13 },
+  cardSub: { color: COLORS.textMuted, fontFamily: FONTS.sans, fontSize: 13, marginTop: 4 },
   expired: { color: "#c0392b" },
   actions: { flexDirection: "row", alignItems: "center", gap: 16, marginTop: 12 },
-  loadBtn: { backgroundColor: COLORS.amber, paddingHorizontal: 12, paddingVertical: 8 },
-  loadText: { color: COLORS.bg, fontFamily: mono, fontSize: 10, letterSpacing: 1.5, textTransform: "uppercase" },
-  link: { color: COLORS.textMuted, fontFamily: mono, fontSize: 10, letterSpacing: 1, textTransform: "uppercase" },
-  danger: { color: "#c0392b" },
-  fab: { position: "absolute", right: 16, bottom: 20, backgroundColor: COLORS.amber, paddingHorizontal: 16, paddingVertical: 12 },
-  fabText: { color: COLORS.bg, fontFamily: mono, fontSize: 11, letterSpacing: 1.5, textTransform: "uppercase" },
+  loadBtn: { borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.border, paddingHorizontal: 12, paddingVertical: 7 },
+  loadText: { color: COLORS.textPrimary, fontFamily: FONTS.sansBold, fontSize: 13 },
+  link: { color: COLORS.textMuted, fontFamily: FONTS.sans, fontSize: 13 },
+  danger: { color: COLORS.dangerLight },
+  fab: { position: "absolute", right: 16, bottom: 20, borderRadius: RADIUS.md, backgroundColor: COLORS.amberLight, paddingHorizontal: 16, paddingVertical: 12 },
+  fabText: { color: COLORS.bg, fontFamily: FONTS.sansBold, fontSize: 14 },
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.7)", justifyContent: "flex-end" },
   sheet: { backgroundColor: COLORS.bgElevated, maxHeight: "85%", padding: 20 },
-  label: { fontSize: 9, color: COLORS.amber, letterSpacing: 2, textTransform: "uppercase", fontFamily: mono, marginBottom: 6, marginTop: 16 },
-  input: { backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border, color: COLORS.textPrimary, fontFamily: mono, fontSize: 13, paddingHorizontal: 12, paddingVertical: 10 },
+  label: { fontSize: 9, color: COLORS.amber, letterSpacing: 2, textTransform: "uppercase", fontFamily: FONTS.mono, marginBottom: 6, marginTop: 16 },
+  input: { borderRadius: RADIUS.md, backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border, color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 13, paddingHorizontal: 12, paddingVertical: 10 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bgCard, paddingHorizontal: 10, paddingVertical: 8 },
-  chipActive: { borderColor: COLORS.amber, backgroundColor: COLORS.amberDim },
-  chipText: { color: COLORS.textMuted, fontFamily: mono, fontSize: 11 },
+  chip: { borderRadius: RADIUS.sm, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bgCard, paddingHorizontal: 10, paddingVertical: 8 },
+  chipActive: { borderRadius: RADIUS.sm, borderColor: COLORS.amber, backgroundColor: COLORS.amberDim },
+  chipText: { color: COLORS.textMuted, fontFamily: FONTS.mono, fontSize: 11 },
   chipTextActive: { color: COLORS.textPrimary },
-  error: { color: "#c0392b", fontFamily: mono, fontSize: 11, marginTop: 12 },
-  saveBtn: { marginTop: 24, backgroundColor: COLORS.amber, paddingVertical: 14, alignItems: "center" },
-  saveText: { color: COLORS.bg, fontFamily: mono, fontSize: 11, letterSpacing: 2, textTransform: "uppercase" },
+  error: { color: "#c0392b", fontFamily: FONTS.sans, fontSize: 11, marginTop: 12 },
+  saveBtn: { borderRadius: RADIUS.md, marginTop: 24, backgroundColor: COLORS.amber, paddingVertical: 14, alignItems: "center" },
+  saveText: { color: COLORS.bg, fontFamily: FONTS.sansBold, fontSize: 14 },
   cancelBtn: { paddingVertical: 14, alignItems: "center", marginBottom: 20 },
-  cancelText: { color: COLORS.textMuted, fontFamily: mono, fontSize: 11 },
-});
+  cancelText: { color: COLORS.textMuted, fontFamily: FONTS.sans, fontSize: 11 },
+}));

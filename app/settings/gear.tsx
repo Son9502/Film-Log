@@ -4,10 +4,11 @@ import {
   TextInput, Modal, StyleSheet,
 } from "react-native";
 import { useFilmLogStore } from "@/store";
-import { COLORS } from "@/constants";
+import { COLORS, FONTS, RADIUS } from "@/constants";
 import { uid, pickableCameras } from "@/utils";
-import { Camera, DevProcess, FilmStock } from "@/types";
+import { Camera, DevProcess, FilmStock, Lens } from "@/types";
 import { DEV_PROCESSES, matchFilm } from "@/utils/filmMatch";
+import { themedStyles } from "@/theme/themedStyles";
 
 // ── Add/Edit Camera Modal ─────────────────────────────────────────────────────
 
@@ -43,6 +44,56 @@ function CameraModal({
             placeholder="e.g. Canon AE-1"
             placeholderTextColor={COLORS.textDim}
             autoFocus
+          />
+          <View style={m.actions}>
+            <TouchableOpacity style={m.btnSecondary} onPress={onClose}>
+              <Text style={m.btnSecondaryText}>Cancel</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={m.btnPrimary} onPress={handleSave}>
+              <Text style={m.btnPrimaryText}>Save</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+// ── Add/Edit Lens Modal ───────────────────────────────────────────────────────
+
+function LensModal({
+  visible,
+  initial,
+  onSave,
+  onClose,
+}: {
+  visible: boolean;
+  initial?: Lens;
+  onSave: (l: Lens) => void;
+  onClose: () => void;
+}) {
+  const [name, setName] = useState(initial?.name ?? "");
+
+  function handleSave() {
+    if (!name.trim()) return;
+    onSave({ id: initial?.id ?? uid(), name: name.trim() });
+    onClose();
+  }
+
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <View style={m.overlay}>
+        <View style={m.sheet}>
+          <Text style={m.title}>{initial ? "Edit Lens" : "Add Lens"}</Text>
+          <Text style={m.label}>Lens Name</Text>
+          <TextInput
+            style={m.input}
+            value={name}
+            onChangeText={setName}
+            placeholder="e.g. Nikkor 50mm f/1.4"
+            placeholderTextColor={COLORS.textDim}
+            autoFocus
+            onSubmitEditing={handleSave}
           />
           <View style={m.actions}>
             <TouchableOpacity style={m.btnSecondary} onPress={onClose}>
@@ -136,14 +187,15 @@ function FilmModal({
 // ── Main Screen ───────────────────────────────────────────────────────────────
 
 export default function GearScreen() {
-  const { rolls, cameras, filmStocks, addCamera, updateCamera, deleteCamera, addFilmStock, updateFilmStock, deleteFilmStock } =
+  const { rolls, cameras, lenses, filmStocks, addCamera, updateCamera, deleteCamera, addLens, updateLens, deleteLens, addFilmStock, updateFilmStock, deleteFilmStock } =
     useFilmLogStore();
   // Built-in cameras only appear once a roll uses them.
   const cameraChoices = pickableCameras(cameras, rolls);
 
   const [cameraModal, setCameraModal] = useState<{ open: boolean; target?: Camera }>({ open: false });
   const [filmModal, setFilmModal] = useState<{ open: boolean; target?: FilmStock }>({ open: false });
-  const [confirmDelete, setConfirmDelete] = useState<{ type: "camera" | "film"; id: string } | null>(null);
+  const [lensModal, setLensModal] = useState<{ open: boolean; target?: Lens }>({ open: false });
+  const [confirmDelete, setConfirmDelete] = useState<{ type: "camera" | "lens" | "film"; id: string } | null>(null);
 
   return (
     <ScrollView style={s.container} contentContainerStyle={s.content}>
@@ -182,6 +234,40 @@ export default function GearScreen() {
       ))}
       <TouchableOpacity style={s.addBtn} onPress={() => setCameraModal({ open: true })}>
         <Text style={s.addBtnText}>+ Add Camera</Text>
+      </TouchableOpacity>
+
+      {/* ── Lenses ── */}
+      <Text style={[s.sectionTitle, { marginTop: 32 }]}>Lenses</Text>
+      {lenses.length === 0 && (
+        <Text style={s.rowLabel}>No lenses yet. Add them to record which lens each roll, or frame, was shot with.</Text>
+      )}
+      {lenses.map((l) => (
+        <View key={l.id} style={s.row}>
+          <Text style={s.rowLabel}>{l.name}</Text>
+          {confirmDelete?.type === "lens" && confirmDelete.id === l.id ? (
+            <View style={s.rowActions}>
+              <Text style={s.confirmText}>Delete?</Text>
+              <TouchableOpacity onPress={() => { deleteLens(l.id); setConfirmDelete(null); }} style={s.actionBtn}>
+                <Text style={s.actionDelete}>Yes</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => setConfirmDelete(null)} style={s.actionBtn}>
+                <Text style={s.actionEdit}>No</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={s.rowActions}>
+              <TouchableOpacity onPress={() => setLensModal({ open: true, target: l })} style={s.actionBtn}>
+                <Text style={s.actionEdit}>Edit</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => setConfirmDelete({ type: "lens", id: l.id })} style={s.actionBtn}>
+                <Text style={s.actionDelete}>Delete</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+        </View>
+      ))}
+      <TouchableOpacity style={s.addBtn} onPress={() => setLensModal({ open: true })}>
+        <Text style={s.addBtnText}>+ Add Lens</Text>
       </TouchableOpacity>
 
       {/* ── Film Stocks ── */}
@@ -230,6 +316,13 @@ export default function GearScreen() {
         onSave={(c) => cameraModal.target ? updateCamera(c) : addCamera(c)}
         onClose={() => setCameraModal({ open: false })}
       />
+      <LensModal
+        key={`lens-${lensModal.open ? lensModal.target?.id ?? "new" : "closed"}`}
+        visible={lensModal.open}
+        initial={lensModal.target}
+        onSave={(l) => lensModal.target ? updateLens(l) : addLens(l)}
+        onClose={() => setLensModal({ open: false })}
+      />
       <FilmModal
         key={`film-${filmModal.open ? filmModal.target?.id ?? "new" : "closed"}`}
         visible={filmModal.open}
@@ -244,12 +337,12 @@ export default function GearScreen() {
 
 // ── Styles ────────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.bg },
   content: { padding: 20, paddingBottom: 60 },
   sectionTitle: {
     fontSize: 9, color: COLORS.amber, letterSpacing: 3,
-    textTransform: "uppercase", fontFamily: "Courier New",
+    textTransform: "uppercase", fontFamily: FONTS.mono,
     marginBottom: 12, paddingBottom: 8,
     borderBottomWidth: 1, borderBottomColor: COLORS.border,
   },
@@ -257,44 +350,44 @@ const s = StyleSheet.create({
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
     paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: COLORS.borderSubtle,
   },
-  rowLabel: { fontSize: 13, color: COLORS.textPrimary, fontFamily: "Courier New" },
-  rowSub: { fontSize: 10, color: COLORS.textMuted, fontFamily: "Courier New", marginTop: 2 },
+  rowLabel: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.sans },
+  rowSub: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 2 },
   rowActions: { flexDirection: "row", gap: 12 },
   actionBtn: { paddingHorizontal: 4 },
-  actionEdit: { fontSize: 11, color: COLORS.amber, fontFamily: "Courier New" },
-  actionDelete: { fontSize: 11, color: COLORS.danger, fontFamily: "Courier New" },
-  defaultBadge: { fontSize: 9, color: COLORS.textDim, fontFamily: "Courier New", letterSpacing: 1 },
-  confirmText: { fontSize: 11, color: COLORS.textMuted, fontFamily: "Courier New" },
-  addBtn: {
+  actionEdit: { fontSize: 11, color: COLORS.amber, fontFamily: FONTS.sans },
+  actionDelete: { fontSize: 11, color: COLORS.danger, fontFamily: FONTS.sans },
+  defaultBadge: { fontSize: 9, color: COLORS.textDim, fontFamily: FONTS.mono, letterSpacing: 1 },
+  confirmText: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.sans },
+  addBtn: { borderRadius: RADIUS.md,
     marginTop: 12, paddingVertical: 10, borderWidth: 1,
     borderColor: COLORS.amberDim, borderStyle: "dashed", alignItems: "center",
   },
-  addBtnText: { fontSize: 11, color: COLORS.amber, fontFamily: "Courier New", letterSpacing: 1 },
-});
+  addBtnText: { fontSize: 11, color: COLORS.amber, fontFamily: FONTS.sans, letterSpacing: 1 },
+}));
 
-const m = StyleSheet.create({
+const m = themedStyles(() => ({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.7)", justifyContent: "flex-end" },
   sheet: { backgroundColor: COLORS.bgElevated, padding: 24, borderTopWidth: 1, borderTopColor: COLORS.border },
   title: {
     fontSize: 11, color: COLORS.amber, letterSpacing: 2,
-    textTransform: "uppercase", fontFamily: "Courier New", marginBottom: 20,
+    textTransform: "uppercase", fontFamily: FONTS.mono, marginBottom: 20,
   },
-  label: { fontSize: 9, color: COLORS.textMuted, letterSpacing: 1.5, textTransform: "uppercase", fontFamily: "Courier New", marginBottom: 6 },
-  input: {
+  label: { fontSize: 9, color: COLORS.textMuted, letterSpacing: 1.5, textTransform: "uppercase", fontFamily: FONTS.mono, marginBottom: 6 },
+  input: { borderRadius: RADIUS.md,
     backgroundColor: COLORS.bg, borderWidth: 1, borderColor: COLORS.border,
-    color: COLORS.textPrimary, fontFamily: "Courier New", fontSize: 13,
+    color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 13,
     paddingHorizontal: 12, paddingVertical: 10, marginBottom: 16,
   },
   actions: { flexDirection: "row", gap: 12, marginTop: 4 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 8 },
-  chip: { borderWidth: 1, borderColor: COLORS.border, paddingVertical: 8, paddingHorizontal: 12 },
-  chipOn: { borderColor: COLORS.amber, backgroundColor: COLORS.bgCard },
-  chipText: { color: COLORS.textMuted, fontFamily: "Courier New", fontSize: 12 },
+  chip: { borderRadius: RADIUS.sm, borderWidth: 1, borderColor: COLORS.border, paddingVertical: 8, paddingHorizontal: 12 },
+  chipOn: { borderRadius: RADIUS.sm, borderColor: COLORS.amber, backgroundColor: COLORS.bgCard },
+  chipText: { color: COLORS.textMuted, fontFamily: FONTS.mono, fontSize: 12 },
   chipTextOn: { color: COLORS.amberLight },
-  hint: { color: COLORS.textDim, fontFamily: "Courier New", fontSize: 10, marginBottom: 8 },
-  error: { color: COLORS.danger, fontFamily: "Courier New", fontSize: 11, marginBottom: 8 },
-  btnPrimary: { flex: 1, backgroundColor: COLORS.amber, paddingVertical: 12, alignItems: "center" },
-  btnPrimaryText: { color: COLORS.bg, fontFamily: "Courier New", fontSize: 11, letterSpacing: 1, textTransform: "uppercase" },
-  btnSecondary: { flex: 1, borderWidth: 1, borderColor: COLORS.border, paddingVertical: 12, alignItems: "center" },
-  btnSecondaryText: { color: COLORS.textMuted, fontFamily: "Courier New", fontSize: 11, letterSpacing: 1, textTransform: "uppercase" },
-});
+  hint: { color: COLORS.textDim, fontFamily: FONTS.sans, fontSize: 10, marginBottom: 8 },
+  error: { color: COLORS.danger, fontFamily: FONTS.sans, fontSize: 11, marginBottom: 8 },
+  btnPrimary: { borderRadius: RADIUS.md, flex: 1, backgroundColor: COLORS.amber, paddingVertical: 12, alignItems: "center" },
+  btnPrimaryText: { color: COLORS.bg, fontFamily: FONTS.sansBold, fontSize: 14 },
+  btnSecondary: { borderRadius: RADIUS.md, flex: 1, borderWidth: 1, borderColor: COLORS.border, paddingVertical: 12, alignItems: "center" },
+  btnSecondaryText: { color: COLORS.textMuted, fontFamily: FONTS.sansBold, fontSize: 14 },
+}));

@@ -3,8 +3,9 @@ import { scanArchivePath, scanExtension } from "./scanPaths";
 import { zipSync, strToU8 } from "fflate";
 import { Roll, Shot } from "@/types";
 import { getScanUrl } from "@/services/supabase";
+import { frameLensId } from "@/utils/lens";
 
-type Names = { film: (id: string) => string; camera: (id: string) => string };
+type Names = { film: (id: string) => string; camera: (id: string) => string; lens?: (id: string) => string | undefined };
 
 type FrameMetadata = {
   rollId: string;
@@ -12,6 +13,7 @@ type FrameMetadata = {
   frame: number;
   film: string;
   camera: string;
+  lens?: string;
   iso: string;
   shutter?: string;
   aperture?: string;
@@ -86,6 +88,7 @@ function shotMetadata(roll: Roll, shot: Shot, names: Names): FrameMetadata {
     frame: shot.frame,
     film: names.film(roll.filmStockId),
     camera: names.camera(roll.cameraId),
+    lens: (() => { const id = frameLensId(shot, roll); return id && names.lens ? names.lens(id) : undefined; })(),
     iso: roll.iso,
     shutter: shot.shutter,
     aperture: shot.aperture,
@@ -106,6 +109,7 @@ function addExif(jpeg: Uint8Array, metadata: FrameMetadata): Uint8Array {
   const camera = exifText(metadata.camera);
   const description = exifText(`${metadata.film} - ${metadata.rollName}`);
   imageIfd[piexif.ImageIFD.Model] = camera;
+  if (metadata.lens) exifIfd[piexif.ExifIFD.LensModel] = exifText(metadata.lens);
   imageIfd[piexif.ImageIFD.ImageDescription] = description;
   const iso = Number(metadata.iso);
   if (Number.isFinite(iso) && iso > 0) exifIfd[piexif.ExifIFD.ISOSpeedRatings] = Math.round(iso);

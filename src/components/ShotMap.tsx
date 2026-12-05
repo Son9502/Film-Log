@@ -2,7 +2,8 @@ import { View, Text, StyleSheet } from "react-native";
 import MapView, { Marker } from "react-native-maps";
 import { useRouter } from "expo-router";
 import { useFilmLogStore } from "@/store";
-import { COLORS } from "@/constants";
+import { COLORS, FONTS, RADIUS } from "@/constants";
+import { themedStyles } from "@/theme/themedStyles";
 
 // Native only: react-native-maps is stubbed on web, where Journal hides the map toggle.
 export function ShotMap() {
@@ -72,7 +73,7 @@ export function ShotMap() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.bg },
   map: { flex: 1 },
 
@@ -82,11 +83,11 @@ const s = StyleSheet.create({
   },
   emptyIcon: { fontSize: 40, marginBottom: 16 },
   emptyTitle: {
-    fontSize: 12, color: COLORS.amber, fontFamily: "Courier New",
+    fontSize: 12, color: COLORS.amber, fontFamily: FONTS.mono,
     letterSpacing: 2, textTransform: "uppercase", marginBottom: 12,
   },
   emptySub: {
-    fontSize: 11, color: COLORS.textDim, fontFamily: "Courier New",
+    fontSize: 11, color: COLORS.textDim, fontFamily: FONTS.sans,
     textAlign: "center", lineHeight: 18,
   },
 
@@ -95,20 +96,20 @@ const s = StyleSheet.create({
     paddingHorizontal: 8, paddingVertical: 4, maxWidth: 120,
   },
   bubbleRoll: {
-    fontSize: 9, color: COLORS.textMuted, fontFamily: "Courier New",
+    fontSize: 9, color: COLORS.textMuted, fontFamily: FONTS.mono,
     letterSpacing: 0.5, textTransform: "uppercase",
   },
   bubbleFrame: {
-    fontSize: 13, color: COLORS.amber, fontFamily: "Courier New", fontWeight: "bold",
+    fontSize: 13, color: COLORS.amber, fontFamily: FONTS.monoBold
   },
 
-  pill: {
+  pill: { borderRadius: RADIUS.sm,
     position: "absolute", bottom: 24, alignSelf: "center",
     backgroundColor: COLORS.bgElevated, borderWidth: 1, borderColor: COLORS.border,
     paddingHorizontal: 16, paddingVertical: 8,
   },
   pillText: {
-    fontSize: 10, color: COLORS.textMuted, fontFamily: "Courier New",
+    fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.mono,
     letterSpacing: 1.5, textTransform: "uppercase",
   },
-});
+}));

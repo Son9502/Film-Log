@@ -4,10 +4,11 @@ import {
 } from "react-native";
 import { useEffect, useState } from "react";
 import { useLocalSearchParams, useRouter, Stack } from "expo-router";
-import { COLORS, MAX_STARS, SOCIAL_ENABLED, normalizeStatus } from "@/constants";
+import { COLORS, MAX_STARS, SOCIAL_ENABLED, normalizeStatus, FONTS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
 import { supabase } from "@/services/supabase";
 import { UserProfile, Walk, Roll } from "@/types";
+import { themedStyles } from "@/theme/themedStyles";
 
 const DIFFICULTY_COLOR: Record<string, string> = {
   Easy: COLORS.success,
@@ -68,16 +69,15 @@ function AvatarCircle({ profile }: { profile: UserProfile }) {
   );
 }
 
-const av = StyleSheet.create({
+const av = themedStyles(() => ({
   circle: {
     width: AVATAR_SIZE, height: AVATAR_SIZE, borderRadius: AVATAR_SIZE / 2,
-    backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
-    alignItems: "center", justifyContent: "center", overflow: "hidden",
+    backgroundColor: COLORS.bgCard, alignItems: "center", justifyContent: "center", overflow: "hidden",
     marginRight: 16,
   },
   image: { width: AVATAR_SIZE, height: AVATAR_SIZE },
-  initial: { fontSize: 26, color: COLORS.amber, fontFamily: "Courier New", fontWeight: "bold" },
-});
+  initial: { fontSize: 26, color: COLORS.amber, fontFamily: FONTS.sansBold },
+}));
 
 export default function PublicProfileScreen() {
   const { userId } = useLocalSearchParams<{ userId: string }>();
@@ -326,87 +326,83 @@ export default function PublicProfileScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.bg },
   content: { padding: 16 },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: COLORS.bg, padding: 32 },
 
   sectionLabel: {
     fontSize: 9, color: COLORS.amber, letterSpacing: 3,
-    textTransform: "uppercase", fontFamily: "Courier New",
+    textTransform: "uppercase", fontFamily: FONTS.mono,
     marginBottom: 12, paddingBottom: 6,
     borderBottomWidth: 1, borderBottomColor: COLORS.border,
   },
 
-  identityCard: {
-    backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
-    padding: 18, marginBottom: 24,
+  identityCard: { borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.bgCard, padding: 18, marginBottom: 24,
   },
   identityRow: { flexDirection: "row", alignItems: "center", marginBottom: 12 },
   identityText: { flex: 1 },
   displayName: {
-    fontSize: 16, color: COLORS.textPrimary, fontFamily: "Courier New",
-    fontWeight: "bold", marginBottom: 2,
+    fontSize: 16, color: COLORS.textPrimary, fontFamily: FONTS.sansBold,
+    marginBottom: 2,
   },
   handleRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 4 },
-  handleText: { fontSize: 14, color: COLORS.amber, fontFamily: "Courier New" },
-  privatePill: {
+  handleText: { fontSize: 14, color: COLORS.amber, fontFamily: FONTS.sans },
+  privatePill: { borderRadius: RADIUS.sm,
     borderWidth: 1, borderColor: COLORS.textDim,
     paddingHorizontal: 7, paddingVertical: 2,
   },
-  privatePillText: { fontSize: 8, color: COLORS.textDim, fontFamily: "Courier New", letterSpacing: 1 },
-  memberSince: { fontSize: 9, color: COLORS.textDim, fontFamily: "Courier New" },
-  bio: { fontSize: 12, color: COLORS.textSecondary, fontFamily: "Courier New", lineHeight: 18 },
+  privatePillText: { fontSize: 8, color: COLORS.textDim, fontFamily: FONTS.sans, letterSpacing: 1 },
+  memberSince: { fontSize: 9, color: COLORS.textDim, fontFamily: FONTS.sans },
+  bio: { fontSize: 12, color: COLORS.textSecondary, fontFamily: FONTS.sans, lineHeight: 18 },
 
-  statsGrid: {
+  statsGrid: { borderRadius: RADIUS.lg,
     flexDirection: "row", backgroundColor: COLORS.bgCard,
-    borderWidth: 1, borderColor: COLORS.border,
   },
   statCell: {
     flex: 1, alignItems: "center", paddingVertical: 14,
     borderRightWidth: 1, borderRightColor: COLORS.borderSubtle,
   },
-  statNum: { fontSize: 18, color: COLORS.amber, fontFamily: "Courier New", fontWeight: "bold" },
-  statLbl: { fontSize: 8, color: COLORS.textDim, fontFamily: "Courier New", letterSpacing: 0.5, marginTop: 2 },
+  statNum: { fontSize: 18, color: COLORS.amber, fontFamily: FONTS.monoBold },
+  statLbl: { fontSize: 8, color: COLORS.textDim, fontFamily: FONTS.mono, letterSpacing: 0.5, marginTop: 2 },
 
   overallRating: {
-    fontSize: 11, color: COLORS.amber, fontFamily: "Courier New",
+    fontSize: 11, color: COLORS.amber, fontFamily: FONTS.sans,
     marginBottom: 12, letterSpacing: 1,
   },
 
-  rollCard: {
-    backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.borderSubtle,
-    padding: 12, marginBottom: 8,
+  rollCard: { borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.bgCard, padding: 12, marginBottom: 8,
   },
   rollCardTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 4 },
-  rollTitle: { fontSize: 13, color: COLORS.textPrimary, fontFamily: "Courier New", fontWeight: "bold", flex: 1, marginRight: 8 },
-  rollStatusBadge: { borderWidth: 1, paddingHorizontal: 6, paddingVertical: 2 },
-  rollStatusText: { fontSize: 8, color: COLORS.textDim, fontFamily: "Courier New", letterSpacing: 1 },
-  rollMeta: { fontSize: 10, color: COLORS.textMuted, fontFamily: "Courier New" },
+  rollTitle: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.sansBold, flex: 1, marginRight: 8 },
+  rollStatusBadge: { borderRadius: RADIUS.sm, borderWidth: 1, paddingHorizontal: 6, paddingVertical: 2 },
+  rollStatusText: { fontSize: 8, color: COLORS.textDim, fontFamily: FONTS.sans, letterSpacing: 1 },
+  rollMeta: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans },
 
-  walkCard: {
-    backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.borderSubtle,
-    padding: 14, marginBottom: 8,
+  walkCard: { borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.bgCard, padding: 14, marginBottom: 8,
   },
   walkCardTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 6 },
-  walkTitle: { fontSize: 13, color: COLORS.textPrimary, fontFamily: "Courier New", fontWeight: "bold", flex: 1, marginRight: 8 },
-  featuredBadge: { fontSize: 8, color: COLORS.amber, fontFamily: "Courier New", letterSpacing: 0.5 },
+  walkTitle: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.sansBold, flex: 1, marginRight: 8 },
+  featuredBadge: { fontSize: 8, color: COLORS.amber, fontFamily: FONTS.mono, letterSpacing: 0.5 },
   walkMeta: { flexDirection: "row", gap: 12, marginBottom: 8 },
-  walkMetaText: { fontSize: 9, color: COLORS.textDim, fontFamily: "Courier New" },
+  walkMetaText: { fontSize: 9, color: COLORS.textDim, fontFamily: FONTS.sans },
   walkFooter: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", borderTopWidth: 1, borderTopColor: COLORS.borderSubtle, paddingTop: 8 },
-  completionText: { fontSize: 9, color: COLORS.textMuted, fontFamily: "Courier New" },
+  completionText: { fontSize: 9, color: COLORS.textMuted, fontFamily: FONTS.sans },
   avgRating: { fontSize: 11, color: COLORS.amber, letterSpacing: 1 },
 
-  empty: { fontSize: 11, color: COLORS.textDim, fontFamily: "Courier New", fontStyle: "italic", paddingBottom: 8 },
+  empty: { fontSize: 11, color: COLORS.textDim, fontFamily: FONTS.sansItalic, paddingBottom: 8 },
 
-  editBtn: {
+  editBtn: { borderRadius: RADIUS.md,
     borderWidth: 1, borderColor: COLORS.border,
     paddingVertical: 13, alignItems: "center",
   },
-  editBtnText: { fontSize: 11, color: COLORS.textPrimary, fontFamily: "Courier New", letterSpacing: 2 },
+  editBtnText: { fontSize: 11, color: COLORS.textPrimary, fontFamily: FONTS.mono, letterSpacing: 2 },
 
-  notFoundTitle: { fontSize: 14, color: COLORS.textMuted, fontFamily: "Courier New", marginBottom: 8, textAlign: "center" },
-  notFoundSub: { fontSize: 11, color: COLORS.textDim, fontFamily: "Courier New", textAlign: "center", lineHeight: 16, marginBottom: 20 },
-  ctaBtn: { borderWidth: 1, borderColor: COLORS.amber, paddingVertical: 12, paddingHorizontal: 24 },
-  ctaBtnText: { fontSize: 11, color: COLORS.amber, fontFamily: "Courier New", letterSpacing: 1 },
-});
+  notFoundTitle: { fontSize: 14, color: COLORS.textMuted, fontFamily: FONTS.sans, marginBottom: 8, textAlign: "center" },
+  notFoundSub: { fontSize: 11, color: COLORS.textDim, fontFamily: FONTS.sans, textAlign: "center", lineHeight: 16, marginBottom: 20 },
+  ctaBtn: { borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.amber, paddingVertical: 12, paddingHorizontal: 24 },
+  ctaBtnText: { fontSize: 11, color: COLORS.amber, fontFamily: FONTS.sans, letterSpacing: 1 },
+}));

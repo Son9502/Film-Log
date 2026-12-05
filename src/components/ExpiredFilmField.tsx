@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from "react-native";
-import { COLORS } from "@/constants";
+import { COLORS, FONTS, RADIUS } from "@/constants";
 import { HelpLabel } from "@/components/HelpHint";
 import { HELP } from "@/utils/help";
 import type { DevProcess } from "@/types";
@@ -10,6 +10,7 @@ import {
   FilmStorage, MAX_COMP_STOPS, STORAGE_OPTIONS, expiryAdvice, formatAge, formatExpiry, isValidExpiry,
   rateSlower, roundCompStops,
 } from "@/utils/expiredFilm";
+import { themedStyles } from "@/theme/themedStyles";
 
 /**
  * The film's expiry date and the extra exposure given for its age. Changing the
@@ -116,30 +117,29 @@ export default function ExpiredFilmField({
   );
 }
 
-const mono = "Courier New";
-const s = StyleSheet.create({
-  label: { fontSize: 9, color: COLORS.textMuted, letterSpacing: 1.5, textTransform: "uppercase", fontFamily: mono, marginBottom: 6, marginTop: 16 },
-  input: { backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border, color: COLORS.textPrimary, fontFamily: mono, fontSize: 13, paddingHorizontal: 12, paddingVertical: 10 },
-  readOnly: { color: COLORS.textSecondary, fontFamily: mono, fontSize: 12 },
-  error: { color: "#c0392b", fontFamily: mono, fontSize: 11, marginTop: 6 },
-  panel: { borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bgCard, padding: 12, marginTop: 8, gap: 6 },
-  expired: { color: "#c0392b", fontFamily: mono, fontSize: 12 },
-  small: { color: COLORS.textMuted, fontFamily: mono, fontSize: 10 },
+const s = themedStyles(() => ({
+  label: { fontSize: 9, color: COLORS.textMuted, letterSpacing: 1.5, textTransform: "uppercase", fontFamily: FONTS.mono, marginBottom: 6, marginTop: 16 },
+  input: { borderRadius: RADIUS.md, backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border, color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 13, paddingHorizontal: 12, paddingVertical: 10 },
+  readOnly: { color: COLORS.textSecondary, fontFamily: FONTS.sans, fontSize: 12 },
+  error: { color: "#c0392b", fontFamily: FONTS.sans, fontSize: 11, marginTop: 6 },
+  panel: { borderRadius: RADIUS.lg, backgroundColor: COLORS.bgCard, padding: 12, marginTop: 8, gap: 6 },
+  expired: { color: "#c0392b", fontFamily: FONTS.sans, fontSize: 12 },
+  small: { color: COLORS.textMuted, fontFamily: FONTS.sans, fontSize: 10 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { borderWidth: 1, borderColor: COLORS.border, paddingVertical: 6, paddingHorizontal: 10 },
-  chipOn: { borderColor: COLORS.amber, backgroundColor: COLORS.bgElevated },
-  chipText: { color: COLORS.textMuted, fontFamily: mono, fontSize: 11 },
+  chip: { borderRadius: RADIUS.sm, borderWidth: 1, borderColor: COLORS.border, paddingVertical: 6, paddingHorizontal: 10 },
+  chipOn: { borderRadius: RADIUS.sm, borderColor: COLORS.amber, backgroundColor: COLORS.bgElevated },
+  chipText: { color: COLORS.textMuted, fontFamily: FONTS.mono, fontSize: 11 },
   chipTextOn: { color: COLORS.amberLight },
   suggestRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  suggest: { color: COLORS.amberLight, fontFamily: mono, fontSize: 12, flexShrink: 1 },
+  suggest: { color: COLORS.amberLight, fontFamily: FONTS.sans, fontSize: 12, flexShrink: 1 },
   apply: { backgroundColor: COLORS.amber, paddingVertical: 6, paddingHorizontal: 12 },
-  applyText: { color: COLORS.bg, fontFamily: mono, fontSize: 10, letterSpacing: 1.5, textTransform: "uppercase" },
+  applyText: { color: COLORS.bg, fontFamily: FONTS.sansBold, fontSize: 14 },
   stepRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 10 },
-  stepLabel: { color: COLORS.textSecondary, fontFamily: mono, fontSize: 12 },
+  stepLabel: { color: COLORS.textSecondary, fontFamily: FONTS.mono, fontSize: 12 },
   stepLabelWrap: { flex: 1, marginRight: 8 },
   stepper: { flexDirection: "row", alignItems: "center", gap: 6 },
-  stepBtn: { borderWidth: 1, borderColor: COLORS.border, width: 32, height: 32, alignItems: "center", justifyContent: "center" },
-  stepBtnText: { color: COLORS.textPrimary, fontFamily: mono, fontSize: 16 },
-  stepValue: { color: COLORS.textPrimary, fontFamily: mono, fontSize: 12, minWidth: 80, textAlign: "center" },
+  stepBtn: { borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.border, width: 32, height: 32, alignItems: "center", justifyContent: "center" },
+  stepBtnText: { color: COLORS.textPrimary, fontFamily: FONTS.mono, fontSize: 16 },
+  stepValue: { color: COLORS.textPrimary, fontFamily: FONTS.mono, fontSize: 12, minWidth: 80, textAlign: "center" },
   dim: { opacity: 0.3 },
-});
+}));

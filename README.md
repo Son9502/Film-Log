@@ -6,8 +6,19 @@ frames, on your phone or the web, synced between them.
 
 ### ▶ [Try it: filmlog-theta.vercel.app](https://filmlog-theta.vercel.app)
 
-<!-- Screenshot: add docs/screenshot.png (a roll's film strip with scans) and uncomment:
-![Film Log: a roll's frames as a film strip](docs/screenshot.png) -->
+<p>
+  <img src="docs/screenshots/rolls.png" width="250" alt="Rolls tab: rolls in different statuses with frame counts">
+  <img src="docs/screenshots/calculator.png" width="250" alt="Development calculator warning that 27°C is too warm for HP5 Plus">
+  <img src="docs/screenshots/film-stash.png" width="250" alt="Film stash with prices and an expired roll">
+</p>
+<p>
+  <img src="docs/screenshots/batch.png" width="250" alt="Developing two rolls of Tri-X in one batch">
+  <img src="docs/screenshots/appearance.png" width="250" alt="Settings: text size, font and accent colour">
+</p>
+
+On a wide browser window, the tabs become a sidebar and the Rolls tab shows the open roll beside the list, with its frames as a contact sheet:
+
+<img src="docs/screenshots/desktop.png" width="760" alt="Desktop layout: sidebar, roll list and the open roll with a frame contact sheet">
 
 ## Highlights
 
@@ -21,7 +32,10 @@ frames, on your phone or the web, synced between them.
   temperature), chemical sets with shelf life and capacity, batch development, lab drop-offs.
 - **Film inventory:** what you have, what's expired, and how much extra exposure old film
   needs.
-- **Places:** a map of every shot and a journal for each location.
+- **Places:** a map of every shot (in the phone app) and a journal for each location.
+- **Gear:** cameras, film stocks and **lenses**, with a lens per roll and mid-roll swaps per frame.
+- **Made to read:** IBM Plex type, and **Settings → Appearance** for text size, font and accent colour.
+  On a computer, a sidebar and the roll list beside the open roll.
 - **Offline-first sync:** works without a connection; rolls and frames merge field by field
   across devices, and real conflicts wait for you to choose.
 - **Stats, 28 badges and exports:** a spreadsheet of rolls and frames, scan ZIPs with EXIF.

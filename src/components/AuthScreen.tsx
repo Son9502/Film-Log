@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { COLORS } from "@/constants";
+import { themedStyles } from "@/theme/themedStyles";
 
 export default function AuthScreen({ children }: { children: ReactNode }) {
   return (
@@ -14,8 +15,8 @@ export default function AuthScreen({ children }: { children: ReactNode }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   screen: { flex: 1, backgroundColor: COLORS.bg },
   container: { flexGrow: 1, padding: 24, justifyContent: "center" },
   content: { width: "100%", maxWidth: 520, alignSelf: "center" },
-});
+}));

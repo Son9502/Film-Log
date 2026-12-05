@@ -3,11 +3,12 @@ import {
   View, Text, FlatList, TextInput, TouchableOpacity, StyleSheet,
 } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { COLORS } from "@/constants";
+import { COLORS, FONTS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
 import { uid } from "@/utils";
 import { Shot } from "@/types";
 import { backOrReplace } from "@/utils/navigation";
+import { themedStyles } from "@/theme/themedStyles";
 
 interface LocShot {
   shot: Shot;
@@ -235,7 +236,7 @@ export default function LocationJournalScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.bg },
   content: { padding: 16, paddingBottom: 80 },
 
@@ -244,17 +245,16 @@ const s = StyleSheet.create({
     paddingBottom: 16, borderBottomWidth: 1, borderBottomColor: COLORS.border,
   },
   statVal: {
-    fontSize: 24, color: COLORS.amber, fontFamily: "Courier New", fontWeight: "bold",
+    fontSize: 24, color: COLORS.amber, fontFamily: FONTS.monoBold
   },
   statLabel: {
-    fontSize: 9, color: COLORS.textDim, fontFamily: "Courier New",
+    fontSize: 9, color: COLORS.textDim, fontFamily: FONTS.mono,
     textTransform: "uppercase", letterSpacing: 1, marginRight: 8,
   },
   statDivider: { width: 1, height: 20, backgroundColor: COLORS.border, marginHorizontal: 4 },
 
-  journalCard: {
-    backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
-    padding: 14, marginBottom: 20,
+  journalCard: { borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.bgCard, padding: 14, marginBottom: 20,
   },
   journalHeader: {
     flexDirection: "row", justifyContent: "space-between",
@@ -262,64 +262,63 @@ const s = StyleSheet.create({
   },
   journalLabel: {
     fontSize: 9, color: COLORS.amber, letterSpacing: 3, textTransform: "uppercase",
-    fontFamily: "Courier New",
+    fontFamily: FONTS.mono,
   },
   editActions: { flexDirection: "row", gap: 14 },
-  actionLink: { fontSize: 10, color: COLORS.amber, fontFamily: "Courier New", letterSpacing: 1 },
-  cancelLink: { fontSize: 10, color: COLORS.textMuted, fontFamily: "Courier New", letterSpacing: 1 },
-  saveLink: { fontSize: 10, color: COLORS.success, fontFamily: "Courier New", letterSpacing: 1 },
+  actionLink: { fontSize: 10, color: COLORS.amber, fontFamily: FONTS.sans, letterSpacing: 1 },
+  cancelLink: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans, letterSpacing: 1 },
+  saveLink: { fontSize: 10, color: COLORS.success, fontFamily: FONTS.sans, letterSpacing: 1 },
 
-  bodyInput: {
-    color: COLORS.textPrimary, fontFamily: "Courier New", fontSize: 13,
+  bodyInput: { borderRadius: RADIUS.md,
+    color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 13,
     lineHeight: 22, minHeight: 100, textAlignVertical: "top",
     borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bg,
     padding: 10,
   },
   bodyText: {
-    fontSize: 13, color: COLORS.textSecondary, fontFamily: "Courier New", lineHeight: 22,
+    fontSize: 13, color: COLORS.textSecondary, fontFamily: FONTS.sans, lineHeight: 22,
   },
   bodyPlaceholder: {
-    fontSize: 11, color: COLORS.textDim, fontFamily: "Courier New", fontStyle: "italic",
+    fontSize: 11, color: COLORS.textDim, fontFamily: FONTS.sansItalic
   },
 
   deleteRow: {
     flexDirection: "row", gap: 12, alignItems: "center",
     marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: COLORS.borderSubtle,
   },
-  deleteConfirm: { fontSize: 10, color: COLORS.textMuted, fontFamily: "Courier New" },
-  deleteLink: { fontSize: 10, color: COLORS.danger, fontFamily: "Courier New", letterSpacing: 0.5 },
-  deleteYes: { fontSize: 10, color: COLORS.danger, fontFamily: "Courier New" },
-  deleteNo: { fontSize: 10, color: COLORS.amber, fontFamily: "Courier New" },
+  deleteConfirm: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans },
+  deleteLink: { fontSize: 10, color: COLORS.danger, fontFamily: FONTS.sans, letterSpacing: 0.5 },
+  deleteYes: { fontSize: 10, color: COLORS.danger, fontFamily: FONTS.sans },
+  deleteNo: { fontSize: 10, color: COLORS.amber, fontFamily: FONTS.sans },
 
   sectionTitle: {
     fontSize: 9, color: COLORS.amber, letterSpacing: 3, textTransform: "uppercase",
-    fontFamily: "Courier New", marginBottom: 12, paddingBottom: 8,
+    fontFamily: FONTS.mono, marginBottom: 12, paddingBottom: 8,
     borderBottomWidth: 1, borderBottomColor: COLORS.border,
   },
-  empty: { fontSize: 11, color: COLORS.textDim, fontFamily: "Courier New", marginTop: 4 },
+  empty: { fontSize: 11, color: COLORS.textDim, fontFamily: FONTS.sans, marginTop: 4 },
 
   dateSep: {
-    fontSize: 9, color: COLORS.textDim, fontFamily: "Courier New",
+    fontSize: 9, color: COLORS.textDim, fontFamily: FONTS.mono,
     letterSpacing: 1, textTransform: "uppercase", marginTop: 14, marginBottom: 4,
   },
   shotRow: {
     flexDirection: "row", alignItems: "flex-start", paddingVertical: 10, gap: 12,
     borderBottomWidth: 1, borderBottomColor: COLORS.borderSubtle,
   },
-  shotNum: {
+  shotNum: { borderRadius: RADIUS.lg,
     width: 38, height: 38, backgroundColor: COLORS.bgCard,
-    borderWidth: 1, borderColor: COLORS.border,
     alignItems: "center", justifyContent: "center",
   },
-  shotNumText: { fontSize: 12, color: COLORS.amberDim, fontFamily: "Courier New", fontWeight: "bold" },
+  shotNumText: { fontSize: 12, color: COLORS.amberDim, fontFamily: FONTS.sansBold },
   shotBody: { flex: 1, paddingTop: 2 },
-  shotFilm: { fontSize: 10, color: COLORS.textMuted, fontFamily: "Courier New", marginBottom: 2 },
-  shotExposure: { fontSize: 13, color: COLORS.textPrimary, fontFamily: "Courier New" },
-  shotSubject: { fontSize: 11, color: COLORS.textSecondary, fontFamily: "Courier New", marginTop: 2 },
+  shotFilm: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans, marginBottom: 2 },
+  shotExposure: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.mono },
+  shotSubject: { fontSize: 11, color: COLORS.textSecondary, fontFamily: FONTS.sans, marginTop: 2 },
   shotNotes: {
-    fontSize: 10, color: COLORS.textDim, fontFamily: "Courier New",
-    marginTop: 2, fontStyle: "italic", lineHeight: 15,
+    fontSize: 10, color: COLORS.textDim, fontFamily: FONTS.sansItalic,
+    marginTop: 2, lineHeight: 15,
   },
-  shotTime: { fontSize: 9, color: COLORS.textDim, fontFamily: "Courier New", marginTop: 2 },
+  shotTime: { fontSize: 9, color: COLORS.textDim, fontFamily: FONTS.mono, marginTop: 2 },
   shotArrow: { fontSize: 16, color: COLORS.textDim, alignSelf: "center" },
-});
+}));

@@ -1,12 +1,12 @@
 // Help & Feedback: the intro again, short answers to common questions, and a
 // way to report a problem or suggest something.
 import { useState } from "react";
-import { Linking, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
-import { COLORS } from "@/constants";
+import { COLORS, FONTS, RADIUS } from "@/constants";
 import { FAQ, FEEDBACK_URL } from "@/utils/help";
+import { themedStyles } from "@/theme/themedStyles";
 
-const mono = Platform.OS === "ios" ? "Courier New" : "monospace";
 
 export default function HelpScreen() {
   const router = useRouter();
@@ -62,17 +62,17 @@ export default function HelpScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   screen: { flex: 1, backgroundColor: COLORS.bg },
   container: { padding: 16, paddingBottom: 48, width: "100%", maxWidth: 640, alignSelf: "center" },
-  sectionLabel: { fontSize: 10, color: COLORS.amber, letterSpacing: 2, textTransform: "uppercase", fontFamily: mono, marginBottom: 8 },
+  sectionLabel: { fontSize: 10, color: COLORS.amber, letterSpacing: 2, textTransform: "uppercase", fontFamily: FONTS.mono, marginBottom: 8 },
   spaced: { marginTop: 28 },
-  row: {
+  row: { borderRadius: RADIUS.lg,
     flexDirection: "row", alignItems: "center", backgroundColor: COLORS.bgCard,
-    borderWidth: 1, borderColor: COLORS.borderSubtle, padding: 14, minHeight: 56,
+    padding: 14, minHeight: 56,
   },
   rowMain: { flex: 1 },
-  rowLabel: { color: COLORS.textPrimary, fontSize: 15, fontFamily: mono },
+  rowLabel: { color: COLORS.textPrimary, fontSize: 15, fontFamily: FONTS.sans },
   rowSub: { color: COLORS.textDim, fontSize: 12, marginTop: 3 },
   arrow: { color: COLORS.textDim, fontSize: 20, marginLeft: 8 },
   faq: { borderBottomWidth: 1, borderBottomColor: COLORS.borderSubtle },
@@ -80,4 +80,4 @@ const s = StyleSheet.create({
   faqQText: { flex: 1, color: COLORS.textPrimary, fontSize: 15 },
   chevron: { color: COLORS.amber, fontSize: 18, width: 24, textAlign: "center" },
   faqA: { color: COLORS.textSecondary, fontSize: 14, lineHeight: 21, paddingBottom: 14 },
-});
+}));

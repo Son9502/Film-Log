@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import {
   View, Text, TextInput, TouchableOpacity, ScrollView, Modal, Switch, StyleSheet,
 } from "react-native";
-import { COLORS } from "@/constants";
+import { COLORS, FONTS, RADIUS } from "@/constants";
 import { HelpLabel } from "@/components/HelpHint";
 import { HELP } from "@/utils/help";
 import { todayISO } from "@/utils";
@@ -10,6 +10,7 @@ import { formatStops, parseDuration } from "@/utils/chemistry";
 import { developmentStops } from "@/utils/devCalc";
 import { displayStoredTemperature, storedTemperature, TemperatureUnit } from "@/utils/units";
 import type { Roll } from "@/types";
+import { themedStyles } from "@/theme/themedStyles";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -147,23 +148,22 @@ export default function DevelopedModal({
   );
 }
 
-const mono = "Courier New";
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.7)", justifyContent: "flex-end" },
   sheet: { backgroundColor: COLORS.bgElevated, maxHeight: "90%", padding: 20 },
-  title: { fontSize: 12, color: COLORS.textPrimary, fontFamily: mono, letterSpacing: 3, textTransform: "uppercase" },
-  sub: { fontSize: 11, color: COLORS.textMuted, fontFamily: mono, marginTop: 8, lineHeight: 16 },
-  batchBtn: { marginTop: 14, borderWidth: 1, borderColor: COLORS.amberDim, paddingVertical: 11, alignItems: "center" },
-  batchText: { color: COLORS.amberLight, fontFamily: mono, fontSize: 12 },
-  label: { fontSize: 9, color: COLORS.amber, letterSpacing: 2, textTransform: "uppercase", fontFamily: mono, marginBottom: 6, marginTop: 16 },
-  input: { backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border, color: COLORS.textPrimary, fontFamily: mono, fontSize: 13, paddingHorizontal: 12, paddingVertical: 10 },
+  title: { fontSize: 12, color: COLORS.textPrimary, fontFamily: FONTS.mono, letterSpacing: 3, textTransform: "uppercase" },
+  sub: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 8, lineHeight: 16 },
+  batchBtn: { borderRadius: RADIUS.md, marginTop: 14, borderWidth: 1, borderColor: COLORS.amberDim, paddingVertical: 11, alignItems: "center" },
+  batchText: { color: COLORS.amberLight, fontFamily: FONTS.sans, fontSize: 12 },
+  label: { fontSize: 9, color: COLORS.amber, letterSpacing: 2, textTransform: "uppercase", fontFamily: FONTS.mono, marginBottom: 6, marginTop: 16 },
+  input: { borderRadius: RADIUS.md, backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border, color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 13, paddingHorizontal: 12, paddingVertical: 10 },
   row: { flexDirection: "row", gap: 10 },
   col: { flex: 1, minWidth: 0 },
-  toggleRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border, paddingHorizontal: 12, paddingVertical: 10, marginTop: 16 },
-  toggleLabel: { fontSize: 13, color: COLORS.textPrimary, fontFamily: mono },
-  error: { color: COLORS.danger, fontFamily: mono, fontSize: 11, marginTop: 12 },
-  saveBtn: { marginTop: 24, backgroundColor: COLORS.amber, paddingVertical: 14, alignItems: "center" },
-  saveText: { color: COLORS.bg, fontFamily: mono, fontSize: 11, letterSpacing: 2, textTransform: "uppercase" },
+  toggleRow: { borderRadius: RADIUS.lg, flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: COLORS.bgCard, paddingHorizontal: 12, paddingVertical: 10, marginTop: 16 },
+  toggleLabel: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.sans },
+  error: { color: COLORS.danger, fontFamily: FONTS.sans, fontSize: 11, marginTop: 12 },
+  saveBtn: { borderRadius: RADIUS.md, marginTop: 24, backgroundColor: COLORS.amber, paddingVertical: 14, alignItems: "center" },
+  saveText: { color: COLORS.bg, fontFamily: FONTS.sansBold, fontSize: 14 },
   cancelBtn: { paddingVertical: 14, alignItems: "center", marginBottom: 20 },
-  cancelText: { color: COLORS.textMuted, fontFamily: mono, fontSize: 11 },
-});
+  cancelText: { color: COLORS.textMuted, fontFamily: FONTS.sans, fontSize: 11 },
+}));

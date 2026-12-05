@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet, Switch } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useFilmLogStore } from "@/store";
-import { COLORS } from "@/constants";
+import { COLORS, FONTS, RADIUS } from "@/constants";
 import { uid, todayISO } from "@/utils";
 import { chemSetWarning, formatStops, parseDuration } from "@/utils/chemistry";
 import { DEFAULT_ML_PER_ROLL, minimumWarning, mixFor } from "@/utils/mix";
@@ -13,6 +13,7 @@ import { BATCH_STATUSES } from "@/utils/rollStatus";
 import type { DevProcess, Roll } from "@/types";
 import Dropdown from "@/components/Dropdown";
 import { formatTemperature, temperatureFromCelsius, temperatureToCelsius } from "@/utils/units";
+import { themedStyles } from "@/theme/themedStyles";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MIN_STOPS = -2;
@@ -287,34 +288,33 @@ export default function NewBatchScreen() {
   );
 }
 
-const mono = "Courier New";
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.bg },
   stepRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 },
-  stepLabel: { fontSize: 10, color: COLORS.textMuted, fontFamily: mono, textTransform: "uppercase", letterSpacing: 1, marginRight: 4 },
-  stepBtn: { borderWidth: 1, borderColor: COLORS.border, width: 32, height: 28, alignItems: "center", justifyContent: "center" },
-  stepBtnText: { color: COLORS.amberLight, fontFamily: mono, fontSize: 15 },
-  stepValue: { minWidth: 72, textAlign: "center", color: COLORS.textPrimary, fontFamily: mono, fontSize: 12 },
+  stepLabel: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.mono, textTransform: "uppercase", letterSpacing: 1, marginRight: 4 },
+  stepBtn: { borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.border, width: 32, height: 28, alignItems: "center", justifyContent: "center" },
+  stepBtnText: { color: COLORS.amberLight, fontFamily: FONTS.mono, fontSize: 15 },
+  stepValue: { minWidth: 72, textAlign: "center", color: COLORS.textPrimary, fontFamily: FONTS.mono, fontSize: 12 },
   notice: { borderWidth: 1, borderColor: COLORS.amberDim, backgroundColor: COLORS.bgCard, padding: 10, lineHeight: 17 },
-  subLabel: { fontSize: 10, color: COLORS.textMuted, fontFamily: mono, letterSpacing: 1, marginTop: 10, textTransform: "uppercase" },
-  label: { fontSize: 10, color: COLORS.textMuted, fontFamily: mono, letterSpacing: 1, marginTop: 14, marginBottom: 6, textTransform: "uppercase" },
+  subLabel: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.mono, letterSpacing: 1, marginTop: 10, textTransform: "uppercase" },
+  label: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.mono, letterSpacing: 1, marginTop: 14, marginBottom: 6, textTransform: "uppercase" },
   row: { flexDirection: "row", gap: 10 },
   col: { flex: 1, minWidth: 0 },
-  input: { borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bgCard, color: COLORS.textPrimary, fontFamily: mono, padding: 10 },
+  input: { borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bgCard, color: COLORS.textPrimary, fontFamily: FONTS.sans, padding: 10 },
   roll: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bgCard, padding: 12, marginBottom: 8 },
   rollOn: { borderColor: COLORS.amber },
   check: { fontSize: 18, color: COLORS.amberLight },
-  rollName: { fontSize: 13, color: COLORS.textPrimary, fontFamily: mono },
-  rollSub: { fontSize: 10, color: COLORS.textMuted, fontFamily: mono, marginTop: 2 },
-  hint: { fontSize: 11, color: COLORS.textMuted, fontFamily: mono, marginTop: 10 },
-  warn: { fontSize: 11, color: COLORS.amberLight, fontFamily: mono, marginTop: 8 },
-  danger: { fontSize: 12, color: COLORS.dangerLight, fontFamily: mono, marginTop: 10, lineHeight: 17, borderWidth: 1, borderColor: COLORS.danger, borderLeftWidth: 3, borderLeftColor: COLORS.dangerLight, backgroundColor: COLORS.dangerBg, padding: 10 },
-  empty: { fontSize: 12, color: COLORS.textMuted, fontFamily: mono, lineHeight: 18, marginBottom: 12 },
-  link: { fontSize: 11, color: COLORS.amberLight, fontFamily: mono, marginTop: 10 },
-  mix: { fontSize: 12, color: COLORS.amberLight, fontFamily: mono, marginTop: 8, lineHeight: 17 },
-  toggleRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 10, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bgCard, paddingHorizontal: 12, paddingVertical: 8, marginTop: 14 },
-  toggleLabel: { flex: 1, fontSize: 12, color: COLORS.textPrimary, fontFamily: mono },
-  error: { fontSize: 11, color: COLORS.danger, fontFamily: mono, marginTop: 14 },
-  primary: { backgroundColor: COLORS.amberDim, paddingVertical: 13, alignItems: "center" },
-  primaryText: { color: COLORS.textPrimary, fontFamily: mono, fontSize: 12, letterSpacing: 1 },
-});
+  rollName: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.sans },
+  rollSub: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 2 },
+  hint: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 10 },
+  warn: { fontSize: 11, color: COLORS.amberLight, fontFamily: FONTS.sans, marginTop: 8 },
+  danger: { fontSize: 12, color: COLORS.dangerLight, fontFamily: FONTS.sans, marginTop: 10, lineHeight: 17, borderWidth: 1, borderColor: COLORS.danger, borderLeftWidth: 3, borderLeftColor: COLORS.dangerLight, backgroundColor: COLORS.dangerBg, padding: 10 },
+  empty: { fontSize: 12, color: COLORS.textMuted, fontFamily: FONTS.sans, lineHeight: 18, marginBottom: 12 },
+  link: { fontSize: 11, color: COLORS.amberLight, fontFamily: FONTS.sans, marginTop: 10 },
+  mix: { fontSize: 12, color: COLORS.amberLight, fontFamily: FONTS.sans, marginTop: 8, lineHeight: 17 },
+  toggleRow: { borderRadius: RADIUS.lg, flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 10, backgroundColor: COLORS.bgCard, paddingHorizontal: 12, paddingVertical: 8, marginTop: 14 },
+  toggleLabel: { flex: 1, fontSize: 12, color: COLORS.textPrimary, fontFamily: FONTS.sans },
+  error: { fontSize: 11, color: COLORS.danger, fontFamily: FONTS.sans, marginTop: 14 },
+  primary: { borderRadius: RADIUS.md, backgroundColor: COLORS.amberDim, paddingVertical: 13, alignItems: "center" },
+  primaryText: { color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 12, letterSpacing: 1 },
+}));

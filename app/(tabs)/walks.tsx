@@ -3,10 +3,11 @@ import {
 } from "react-native";
 import { useState, useCallback } from "react";
 import { useRouter } from "expo-router";
-import { COLORS } from "@/constants";
+import { COLORS, FONTS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
 import { Walk } from "@/types";
 import { formatDistance } from "@/utils/units";
+import { themedStyles } from "@/theme/themedStyles";
 
 type Section = "mine" | "community" | "recommended";
 
@@ -146,11 +147,11 @@ export default function WalksScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.bg },
   list: { padding: 16, paddingBottom: 90 },
 
-  segmentRow: {
+  segmentRow: { borderRadius: RADIUS.sm,
     flexDirection: "row", borderBottomWidth: 1, borderBottomColor: COLORS.border,
     backgroundColor: COLORS.bgCard,
   },
@@ -161,13 +162,13 @@ const s = StyleSheet.create({
   segmentActive: { borderBottomColor: COLORS.amber },
   segmentText: {
     fontSize: 9, color: COLORS.textMuted,
-    fontFamily: "Courier New", letterSpacing: 1.5, textTransform: "uppercase",
+    fontFamily: FONTS.mono, letterSpacing: 1.5, textTransform: "uppercase",
   },
   segmentTextActive: { color: COLORS.amber },
 
   empty: { alignItems: "center", paddingTop: 60 },
   emptyText: {
-    fontSize: 12, color: COLORS.textDim, fontFamily: "Courier New",
+    fontSize: 12, color: COLORS.textDim, fontFamily: FONTS.sans,
     textAlign: "center", lineHeight: 20,
   },
 
@@ -177,28 +178,27 @@ const s = StyleSheet.create({
     backgroundColor: COLORS.amber, alignItems: "center", justifyContent: "center",
   },
   fabText: { fontSize: 26, color: COLORS.bg, fontWeight: "bold", lineHeight: 30 },
-});
+}));
 
-const wc = StyleSheet.create({
-  card: {
-    backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
-    padding: 14, marginBottom: 10,
+const wc = themedStyles(() => ({
+  card: { borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.bgCard, padding: 14, marginBottom: 10,
   },
   cardTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 4 },
-  title: { flex: 1, fontSize: 14, color: COLORS.textPrimary, fontFamily: "Courier New", fontWeight: "bold" },
+  title: { flex: 1, fontSize: 14, color: COLORS.textPrimary, fontFamily: FONTS.sansBold },
   completedBadge: {
-    fontSize: 9, color: COLORS.success, fontFamily: "Courier New",
+    fontSize: 9, color: COLORS.success, fontFamily: FONTS.mono,
     letterSpacing: 1, marginLeft: 8,
   },
-  city: { fontSize: 10, color: COLORS.amber, fontFamily: "Courier New", letterSpacing: 0.5, marginBottom: 6 },
-  desc: { fontSize: 11, color: COLORS.textMuted, fontFamily: "Courier New", lineHeight: 16, marginBottom: 8 },
+  city: { fontSize: 10, color: COLORS.amber, fontFamily: FONTS.sans, letterSpacing: 0.5, marginBottom: 6 },
+  desc: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.sans, lineHeight: 16, marginBottom: 8 },
   metaRow: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 8 },
-  meta: { fontSize: 9, color: COLORS.textDim, fontFamily: "Courier New", letterSpacing: 0.5 },
-  difficulty: { fontSize: 9, fontFamily: "Courier New", letterSpacing: 0.5, fontWeight: "bold" },
+  meta: { fontSize: 9, color: COLORS.textDim, fontFamily: FONTS.sans, letterSpacing: 0.5 },
+  difficulty: { fontSize: 9, fontFamily: FONTS.sansBold, letterSpacing: 0.5 },
   tagRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   tag: {
     backgroundColor: COLORS.bgElevated, borderWidth: 1, borderColor: COLORS.border,
     paddingHorizontal: 8, paddingVertical: 3,
   },
-  tagText: { fontSize: 9, color: COLORS.textMuted, fontFamily: "Courier New" },
-});
+  tagText: { fontSize: 9, color: COLORS.textMuted, fontFamily: FONTS.mono },
+}));

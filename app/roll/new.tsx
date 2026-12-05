@@ -5,7 +5,7 @@ import {
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useFilmLogStore } from "@/store";
-import { COLORS, FRAME_COUNT_OPTIONS, SOCIAL_ENABLED, UNKNOWN_CAMERA_ID } from "@/constants";
+import { COLORS, FRAME_COUNT_OPTIONS, SOCIAL_ENABLED, UNKNOWN_CAMERA_ID, FONTS, RADIUS } from "@/constants";
 import { uid, todayISO, rollsRemaining, hasDuplicateRollName, pickableCameras } from "@/utils";
 import ShotIsoField from "@/components/ShotIsoField";
 import ExpiredFilmField from "@/components/ExpiredFilmField";
@@ -13,6 +13,7 @@ import { stockProcess } from "@/utils/filmMatch";
 import { formatExpiry, isValidExpiry } from "@/utils/expiredFilm";
 import Dropdown from "@/components/Dropdown";
 import { backOrReplace } from "@/utils/navigation";
+import { themedStyles } from "@/theme/themedStyles";
 
 // ── Generic picker modal ──────────────────────────────────────────────────────
 
@@ -70,7 +71,8 @@ function PickerModal<T extends { id: string; name: string }>({
 export default function NewRollScreen() {
   const router = useRouter();
   const { purchaseId } = useLocalSearchParams<{ purchaseId?: string }>();
-  const { rolls, cameras, filmStocks, purchases, addRoll, loadRollFromPurchase, addCamera } = useFilmLogStore();
+  const { rolls, cameras, lenses, filmStocks, purchases, addRoll, loadRollFromPurchase, addCamera } = useFilmLogStore();
+  const [lensId, setLensId] = useState<string | undefined>(undefined);
   const cameraChoices = pickableCameras(cameras, rolls);
   const available = purchases.filter((p) => rollsRemaining(p) > 0);
   const [selectedPurchaseId, setSelectedPurchaseId] = useState(
@@ -126,6 +128,7 @@ export default function NewRollScreen() {
       id: uid(),
       name: name.trim() || undefined,
       cameraId,
+      lensId,
       filmStockId,
       iso: (parseInt(shotIso, 10) > 0 ? shotIso : selectedFilm?.iso.toString()) ?? "400",
       notes: notes.trim() || undefined,
@@ -227,6 +230,19 @@ export default function NewRollScreen() {
       )}
       {cameraChoices.length === 0 && (
         <Text style={s.pickerSub}>Optional: without one, the roll is saved with an unknown camera.</Text>
+      )}
+
+      {/* Lens (optional) */}
+      <Text style={s.label}>Lens (optional)</Text>
+      {lenses.length > 0 ? (
+        <Dropdown
+          items={[{ id: "none", label: "No lens" }, ...lenses.map((l) => ({ id: l.id, label: l.name }))]}
+          selectedId={lensId ?? "none"}
+          onSelect={(i) => setLensId(i.id === "none" ? undefined : i.id)}
+          placeholder="No lens"
+        />
+      ) : (
+        <Text style={s.pickerSub}>Add your lenses in Settings → My Gear to record which one you used.</Text>
       )}
 
       {/* Film Stock */}
@@ -341,61 +357,58 @@ export default function NewRollScreen() {
 
 // ── Styles ────────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.bg },
   content: { padding: 20, paddingBottom: 60 },
   label: {
     fontSize: 9, color: COLORS.amber, letterSpacing: 2,
-    textTransform: "uppercase", fontFamily: "Courier New",
+    textTransform: "uppercase", fontFamily: FONTS.mono,
     marginBottom: 6, marginTop: 20,
   },
-  input: {
+  input: { borderRadius: RADIUS.md,
     backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
-    color: COLORS.textPrimary, fontFamily: "Courier New", fontSize: 13,
+    color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 13,
     paddingHorizontal: 12, paddingVertical: 10,
   },
   inputMulti: { height: 80, textAlignVertical: "top" },
-  nameWarning: { color: COLORS.amber, fontFamily: "Courier New", fontSize: 11, marginTop: 6 },
-  picker: {
-    backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
-    paddingHorizontal: 12, paddingVertical: 10,
+  nameWarning: { color: COLORS.amber, fontFamily: FONTS.sans, fontSize: 11, marginTop: 6 },
+  picker: { borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.bgCard, paddingHorizontal: 12, paddingVertical: 10,
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
   },
-  pickerText: { fontSize: 13, color: COLORS.textPrimary, fontFamily: "Courier New" },
-  pickerSub: { fontSize: 10, color: COLORS.textMuted, fontFamily: "Courier New", marginTop: 2 },
+  pickerText: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.sans },
+  pickerSub: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 2 },
   pickerArrow: { fontSize: 20, color: COLORS.textDim },
   segmented: { flexDirection: "row", gap: 8 },
-  segment: {
+  segment: { borderRadius: RADIUS.sm,
     flex: 1, paddingVertical: 10, alignItems: "center",
     borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bgCard,
   },
-  segmentActive: { borderColor: COLORS.amber, backgroundColor: COLORS.amberDim },
-  segmentText: { fontSize: 13, color: COLORS.textMuted, fontFamily: "Courier New" },
+  segmentActive: { borderRadius: RADIUS.sm, borderColor: COLORS.amber, backgroundColor: COLORS.amberDim },
+  segmentText: { fontSize: 13, color: COLORS.textMuted, fontFamily: FONTS.sans },
   segmentTextActive: { color: COLORS.textPrimary },
-  toggleRow: {
+  toggleRow: { borderRadius: RADIUS.lg,
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
-    backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
-    paddingHorizontal: 12, paddingVertical: 12, marginTop: 0,
+    backgroundColor: COLORS.bgCard, paddingHorizontal: 12, paddingVertical: 12, marginTop: 0,
   },
-  toggleLabel: { fontSize: 13, color: COLORS.textPrimary, fontFamily: "Courier New" },
-  toggleSub: { fontSize: 9, color: COLORS.textMuted, fontFamily: "Courier New", marginTop: 2 },
-  emptyTitle: { fontSize: 16, color: COLORS.textPrimary, fontFamily: "Courier New", textAlign: "center" },
-  emptySub: { fontSize: 11, color: COLORS.textMuted, fontFamily: "Courier New", textAlign: "center", marginTop: 8 },
+  toggleLabel: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.sans },
+  toggleSub: { fontSize: 9, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 2 },
+  emptyTitle: { fontSize: 16, color: COLORS.textPrimary, fontFamily: FONTS.sans, textAlign: "center" },
+  emptySub: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.sans, textAlign: "center", marginTop: 8 },
   addCameraRow: { flexDirection: "row", gap: 8, marginTop: 8 },
-  addCameraBtn: { backgroundColor: COLORS.amber, paddingHorizontal: 16, justifyContent: "center" },
-  addCameraBtnText: { fontSize: 10, color: COLORS.bg, fontFamily: "Courier New", letterSpacing: 1.5, textTransform: "uppercase" },
-  skipText: { fontSize: 10, color: COLORS.textMuted, fontFamily: "Courier New", letterSpacing: 1, textDecorationLine: "underline" },
-  submitBtn: {
+  addCameraBtn: { borderRadius: RADIUS.md, backgroundColor: COLORS.amber, paddingHorizontal: 16, justifyContent: "center" },
+  addCameraBtnText: { fontSize: 14, color: COLORS.bg, fontFamily: FONTS.sansBold },
+  skipText: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans, letterSpacing: 1, textDecorationLine: "underline" },
+  submitBtn: { borderRadius: RADIUS.md,
     marginTop: 32, backgroundColor: COLORS.amber,
     paddingVertical: 14, alignItems: "center",
   },
   submitText: {
-    fontSize: 11, color: COLORS.bg, fontFamily: "Courier New",
-    letterSpacing: 2, textTransform: "uppercase",
+    fontSize: 14, color: COLORS.bg, fontFamily: FONTS.sansBold,
   },
-});
+}));
 
-const m = StyleSheet.create({
+const m = themedStyles(() => ({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.7)", justifyContent: "flex-end" },
   sheet: {
     backgroundColor: COLORS.bgElevated, borderTopWidth: 1,
@@ -403,16 +416,16 @@ const m = StyleSheet.create({
   },
   sheetTitle: {
     fontSize: 9, color: COLORS.amber, letterSpacing: 3, textTransform: "uppercase",
-    fontFamily: "Courier New", paddingHorizontal: 20, marginBottom: 12,
+    fontFamily: FONTS.mono, paddingHorizontal: 20, marginBottom: 12,
   },
   option: {
     paddingHorizontal: 20, paddingVertical: 12,
     borderBottomWidth: 1, borderBottomColor: COLORS.borderSubtle,
   },
   optionSelected: { backgroundColor: COLORS.bgCard },
-  optionText: { fontSize: 13, color: COLORS.textSecondary, fontFamily: "Courier New" },
+  optionText: { fontSize: 13, color: COLORS.textSecondary, fontFamily: FONTS.sans },
   optionTextSelected: { color: COLORS.amber },
-  optionSub: { fontSize: 10, color: COLORS.textMuted, fontFamily: "Courier New", marginTop: 2 },
+  optionSub: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 2 },
   cancelBtn: { marginTop: 8, paddingVertical: 14, alignItems: "center" },
-  cancelText: { fontSize: 11, color: COLORS.textMuted, fontFamily: "Courier New", letterSpacing: 1 },
-});
+  cancelText: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.sans, letterSpacing: 1 },
+}));

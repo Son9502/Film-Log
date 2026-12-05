@@ -65,6 +65,7 @@ Run everything below in Supabase Dashboard → SQL Editor, **in this order**:
 18. [`supabase/19_film_stock_process.sql`](supabase/19_film_stock_process.sql): development process (B&W, C-41, E-6, ECN-2) on custom film stocks
 19. [`supabase/20_roll_expiry.sql`](supabase/20_roll_expiry.sql): film expiry date and extra exposure for age on rolls (rolls with these details stay on the device until it runs)
 20. [`supabase/21_privacy_and_scans.sql`](supabase/21_privacy_and_scans.sql): turns off public reads of rolls, frames and journals until v2 (they exposed frame locations), keeps the `scans` bucket private with server-side limits (50 MB, images only), and adds the scan UPDATE policy that re-uploads need (required)
+21. [`supabase/22_lenses.sql`](supabase/22_lenses.sql): a lens list in Gear and a lens on rolls and frames (until it runs, lenses stay on the device, and rolls or frames with a lens wait there too); `supabase/tests/lenses.sql` checks lenses are private to their owner
 
 On a fresh project, skip the *Phase 8* walk block in **Migrations** and the walk policies in **RLS**: `01_walks.sql` replaces them with stricter policies. See [ARCHITECTURE.md §8](ARCHITECTURE.md#8-security-model--known-limitations).
 

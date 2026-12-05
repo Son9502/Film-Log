@@ -41,7 +41,7 @@ flowchart LR
 | State | `src/store/index.ts` | Single Zustand store: domain data, auth user, notifications, persistence, and sync with Supabase. |
 | Backend access | `src/services/supabase.ts` | Supabase client setup plus auth and storage helpers (sign in/up, password reset, scan/avatar upload, signed URLs). |
 | Domain model | `src/types/index.ts` | All TypeScript interfaces (`Roll`, `Shot`, `Walk`, `UserProfile`, …). |
-| Static config | `src/constants/index.ts` | Theme (`COLORS`, `FONTS`), default gear, option lists, and the `BADGES` definitions. |
+| Static config | `src/constants/index.ts` | Theme (`COLORS`, `FONTS`), default gear, option lists, and the `BADGES` definitions. `FONTS` names IBM Plex families (loaded with `useFonts` in `app/_layout.tsx`): Mono for numbers, settings and uppercase labels, Sans for names and sentences. Each weight is its own family; don't add `fontWeight` to text that uses them. Tab icons come from `@expo/vector-icons`. `RADIUS` sets corner radii: cards are a soft `bgCard` fill with `RADIUS.lg` and no outline (an outline marks emphasis or selection), inputs and buttons use `RADIUS.md`, chips `RADIUS.sm`. Button labels are sentence-case Sans; uppercase Mono is for labels and status chips. Keep one amber filled button per screen for the main action. **Styles are written with `themedStyles(() => ({ ... }))` (`src/theme/themedStyles.ts`), not `StyleSheet.create`**: Settings → Appearance (text size, font, accent colour; saved per device with the unit preferences) rebuilds every sheet, scaling font sizes (never below 11px), swapping the Plex families for the chosen font and taking the accent from `COLORS`. The rules are pure and tested in `src/theme/appearance.ts`; inline text styles outside a sheet go through `themedText()`. |
 | Pure logic | `src/utils/` | IDs, dates, validation (`index.ts`), and badge/stat computation (`badges.ts`). |
 | UI components | `src/components/` | Shared components (currently `BadgeToast`). |
 | Web shims | `src/mocks/` + `metro.config.js` | Native-only modules swapped for no-op stubs on web. |
@@ -164,7 +164,7 @@ Apart from rolls and frames, there's no conflict resolution: remote rows overwri
 
 ### Location
 - GPS is captured with `expo-location` when a frame is logged, if permission has been granted.
-- Turning typed text into coordinates (geocoding) uses `Location.geocodeAsync` on native and the public **Nominatim** API on web (`app/roll/[id].tsx`).
+- Turning typed text into coordinates (geocoding) uses `Location.geocodeAsync` on native and the public **Nominatim** API on web (`src/components/RollDetail.tsx`).
 - Every distinct `locationLabel` becomes a **Location Journal**, keyed by label (case-insensitive).
 
 ### Inventory, lab drop-offs and backup
@@ -241,10 +241,12 @@ These are hand-run scripts, not a migration tool. Most are written to be re-runn
 **Known limitations / tech debt** (contributions welcome):
 
 - **Public rolls are off in v1.** `supabase/21_privacy_and_scans.sql` drops the public-read policies from `04_roll_visibility.sql`, because a public roll exposed its frames' GPS and notes to any signed-in user, and the Public switches are hidden behind `SOCIAL_ENABLED`. The same script keeps the `scans` bucket private and enforces 50 MB and image-only uploads on the server. `supabase/tests/privacy.sql` checks another user can't read a roll marked public.
+- **Lenses (`supabase/22_lenses.sql`).** An owner-only `lenses` table, and `lens_id` on rolls (the default) and frames (only when a frame's lens differs, so changing the roll's lens still applies to the rest; `src/utils/lens.ts`). Optional columns added by later scripts are handled in one place, `src/utils/syncCompat.ts`: sync reads which columns exist from the rows it downloads, leaves out empty optional fields the database lacks, and stops with a "run this script" message only for a roll or frame that uses one.
 - **Security hardening lives in `supabase/06_security_hardening.sql`.** It keeps private profiles unreadable by others, drops the README's overlapping walk policies, replaces the counter RPCs with triggers, and ignores client writes to `completion_count`, `avg_rating` and `is_featured`. Run it on every project; a database built only from the README's SQL still has the old gaps.
 - **Conflict resolution covers rolls and frames only.** Other entities still use last-write-wins upserts and can overwrite each other's changes.
 - **Whole-store persistence.** Every action rewrites every AsyncStorage key, which is fine at current data sizes.
-- **Large screen files.** `app/roll/[id].tsx` is about 2,300 lines and a candidate for splitting into components.
+- **Large screen files.** The roll page lives in `src/components/RollDetail.tsx` (about 2,800 lines) so the Rolls tab can show it beside the list; `app/roll/[id].tsx` is a thin route wrapper. The component itself is still a candidate for splitting (frame list, film strip, development panel, modals).
+- **Layout by window width.** `useLayout()` (`src/hooks/useLayout.ts`, breakpoints in `src/utils/layout.ts`) returns `phone` below 1024 px and `wide` from 1024 px. Wide windows get a left sidebar instead of the bottom tabs, single-column screens capped at a readable width (`sceneStyle` on the tabs, `contentStyle` on the root stack), and on the Rolls tab the list beside the open roll, whose frames show as a contact sheet. The wide sidebar is `src/components/Sidebar.tsx` (drawn through the tabs' `tabBar` option, with the account and a sign-out button). Phones stack the frame editor (scan above the fields, extra details folded under one row, Cancel/Save pinned); wide windows keep it side by side. `src/components/ScanViewer.tsx` is the one full-screen photo viewer, used from the film strip and from frame thumbnails: swipe or arrow keys between scans, tap or click outside the photo to close.
 - **Tests:** Jest unit tests cover `src/utils/` (`npm test`), and `supabase/tests/` holds SQL tests for the guarded write and delete functions. Status moves are tested in `src/utils/rollStatus.test.ts`. Screens aren't tested.
 - **The import screen keeps the screen on while uploading** (`useKeepAwakeWhile`), but switching to another app can still pause uploads. Large TIFFs upload in one request with no byte-level progress; resumable uploads are a follow-up.
 

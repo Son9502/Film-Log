@@ -3,12 +3,13 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator 
 import { useRouter } from "expo-router";
 import { signOut, signUp } from "@/services/supabase";
 import { useFilmLogStore } from "@/store";
-import { COLORS } from "@/constants";
+import { COLORS, FONTS, RADIUS } from "@/constants";
 import AuthScreen from "@/components/AuthScreen";
 import PasswordInput from "@/components/PasswordInput";
 import { backOrReplace } from "@/utils/navigation";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ACCOUNT_SWITCH_BLOCKED_MESSAGE, isAccountSwitchBlocked } from "@/utils/accountSyncSafety";
+import { themedStyles } from "@/theme/themedStyles";
 
 function validatePassword(pw: string): string | null {
   if (pw.length < 8)          return "At least 8 characters required.";
@@ -160,18 +161,18 @@ export default function SignupScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  title: { fontSize: 22, color: COLORS.amber, fontFamily: "Courier New", letterSpacing: 4, textTransform: "uppercase", marginBottom: 4 },
-  subtitle: { fontSize: 15, color: COLORS.textMuted, fontFamily: "Courier New", marginBottom: 24, lineHeight: 22 },
-  label: { fontSize: 14, color: COLORS.textSecondary, letterSpacing: 1, textTransform: "uppercase", fontFamily: "Courier New", marginBottom: 6, marginTop: 16 },
-  input: { backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border, color: COLORS.textPrimary, fontFamily: "Courier New", fontSize: 16, minHeight: 48, paddingHorizontal: 12, paddingVertical: 10 },
+const s = themedStyles(() => ({
+  title: { fontSize: 22, color: COLORS.amber, fontFamily: FONTS.mono, letterSpacing: 4, textTransform: "uppercase", marginBottom: 4 },
+  subtitle: { fontSize: 15, color: COLORS.textMuted, fontFamily: FONTS.sans, marginBottom: 24, lineHeight: 22 },
+  label: { fontSize: 14, color: COLORS.textSecondary, letterSpacing: 1, textTransform: "uppercase", fontFamily: FONTS.mono, marginBottom: 6, marginTop: 16 },
+  input: { borderRadius: RADIUS.md, backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border, color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 16, minHeight: 48, paddingHorizontal: 12, paddingVertical: 10 },
   strengthRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 8 },
   strengthBarBg: { flex: 1, height: 3, backgroundColor: COLORS.border },
   strengthBarFill: { height: "100%" },
-  strengthLabel: { fontSize: 13, fontFamily: "Courier New", width: 60, textAlign: "right" },
-  primaryBtn: { marginTop: 24, minHeight: 48, backgroundColor: COLORS.amber, paddingVertical: 12, alignItems: "center", justifyContent: "center" },
-  primaryBtnText: { color: COLORS.bg, fontFamily: "Courier New", fontSize: 15, fontWeight: "bold", letterSpacing: 1, textTransform: "uppercase" },
+  strengthLabel: { fontSize: 13, fontFamily: FONTS.sans, width: 60, textAlign: "right" },
+  primaryBtn: { borderRadius: RADIUS.md, marginTop: 24, minHeight: 48, backgroundColor: COLORS.amber, paddingVertical: 12, alignItems: "center", justifyContent: "center" },
+  primaryBtnText: { color: COLORS.bg, fontFamily: FONTS.sansBold, fontSize: 15 },
   linkBtn: { marginTop: 8, minHeight: 44, alignItems: "center", justifyContent: "center" },
-  linkText: { fontSize: 15, color: COLORS.textSecondary, fontFamily: "Courier New", textAlign: "center" },
-  error: { fontSize: 14, color: "#ff9588", fontFamily: "Courier New", marginBottom: 8, lineHeight: 20 },
-});
+  linkText: { fontSize: 15, color: COLORS.textSecondary, fontFamily: FONTS.sans, textAlign: "center" },
+  error: { fontSize: 14, color: "#ff9588", fontFamily: FONTS.sans, marginBottom: 8, lineHeight: 20 },
+}));

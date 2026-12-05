@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from "react-native";
-import { COLORS } from "@/constants";
+import { COLORS, FONTS, RADIUS } from "@/constants";
+import { themedStyles } from "@/theme/themedStyles";
 
 export interface DropdownItem {
   id: string;
@@ -46,16 +47,15 @@ export default function Dropdown({
   );
 }
 
-const mono = "Courier New";
-const s = StyleSheet.create({
-  field: {
+const s = themedStyles(() => ({
+  field: { borderRadius: RADIUS.md,
     backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
     paddingHorizontal: 12, paddingVertical: 10, flexDirection: "row", alignItems: "center",
   },
-  text: { fontSize: 15, color: COLORS.textPrimary, fontFamily: mono },
+  text: { fontSize: 15, color: COLORS.textPrimary, fontFamily: FONTS.sans },
   textActive: { color: COLORS.amber },
-  placeholder: { fontSize: 15, color: COLORS.textDim, fontFamily: mono },
-  sub: { fontSize: 13, color: COLORS.textMuted, fontFamily: mono, marginTop: 2 },
+  placeholder: { fontSize: 15, color: COLORS.textDim, fontFamily: FONTS.sans },
+  sub: { fontSize: 13, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 2 },
   arrow: { fontSize: 14, color: COLORS.textDim, marginLeft: 8 },
   list: {
     maxHeight: 220, borderWidth: 1, borderTopWidth: 0, borderColor: COLORS.border,
@@ -63,4 +63,4 @@ const s = StyleSheet.create({
   },
   option: { paddingHorizontal: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: COLORS.borderSubtle },
   optionActive: { backgroundColor: COLORS.bgCard },
-});
+}));

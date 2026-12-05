@@ -6,9 +6,10 @@ import {
 import { useRouter } from "expo-router";
 import { supabase } from "@/services/supabase";
 import { updatePassword } from "@/services/supabase";
-import { COLORS } from "@/constants";
+import { COLORS, FONTS, RADIUS } from "@/constants";
 import AuthScreen from "@/components/AuthScreen";
 import PasswordInput from "@/components/PasswordInput";
+import { themedStyles } from "@/theme/themedStyles";
 
 export default function ResetPasswordScreen() {
   const router = useRouter();
@@ -154,40 +155,40 @@ export default function ResetPasswordScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   title: {
-    fontSize: 22, color: COLORS.amber, fontFamily: "Courier New",
+    fontSize: 22, color: COLORS.amber, fontFamily: FONTS.mono,
     letterSpacing: 4, textTransform: "uppercase", marginBottom: 4,
   },
   subtitle: {
-    fontSize: 15, color: COLORS.textMuted, fontFamily: "Courier New",
+    fontSize: 15, color: COLORS.textMuted, fontFamily: FONTS.sans,
     marginBottom: 24, lineHeight: 22,
   },
   label: {
     fontSize: 14, color: COLORS.textSecondary, letterSpacing: 1,
-    textTransform: "uppercase", fontFamily: "Courier New",
+    textTransform: "uppercase", fontFamily: FONTS.mono,
     marginBottom: 6, marginTop: 16,
   },
-  input: {
+  input: { borderRadius: RADIUS.md,
     backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
-    color: COLORS.textPrimary, fontFamily: "Courier New", fontSize: 16, minHeight: 48,
+    color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 16, minHeight: 48,
     paddingHorizontal: 12, paddingVertical: 10,
   },
-  primaryBtn: {
+  primaryBtn: { borderRadius: RADIUS.md,
     marginTop: 24, minHeight: 48, backgroundColor: COLORS.amber,
     paddingVertical: 12, alignItems: "center", justifyContent: "center",
   },
   btnDisabled: { opacity: 0.5 },
   primaryBtnText: {
-    color: COLORS.bg, fontFamily: "Courier New",
-    fontSize: 15, fontWeight: "bold", letterSpacing: 1, textTransform: "uppercase",
+    color: COLORS.bg, fontFamily: FONTS.sansBold,
+    fontSize: 15,
   },
   error: {
-    fontSize: 14, color: "#ff9588", fontFamily: "Courier New",
+    fontSize: 14, color: "#ff9588", fontFamily: FONTS.sans,
     marginBottom: 8, lineHeight: 20,
   },
   waiting: {
     marginTop: 16, fontSize: 15, color: COLORS.textMuted,
-    fontFamily: "Courier New", textAlign: "center",
+    fontFamily: FONTS.sans, textAlign: "center",
   },
-});
+}));

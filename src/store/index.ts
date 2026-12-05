@@ -3,7 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppState } from "react-native";
 import { supabase, deleteScan } from "@/services/supabase";
 import { fetchRollSnapshot, runSyncOp, SyncSetupError } from "@/services/rollSyncApi";
-import { Roll, Camera, FilmStock, User, Shot, LocationJournal, Walk, WalkStop, WalkCompletion, WalkReview, UserProfile, FilmPurchase, LabDropoff, ChemicalSet, DevBatch } from "@/types";
+import { Roll, Camera, Lens, FilmStock, User, Shot, LocationJournal, Walk, WalkStop, WalkCompletion, WalkReview, UserProfile, FilmPurchase, LabDropoff, ChemicalSet, DevBatch } from "@/types";
 import { applyBatchToRolls, fillMissingFromBatches } from "@/utils/chemistry";
 import { DEFAULT_CAMERAS, DEFAULT_FILM_STOCKS, normalizeStatus } from "@/constants";
 import { computeBadgeStats, computeBadgeNotifications, AppNotification } from "@/utils/badges";
@@ -13,11 +13,14 @@ import {
   SyncMeta, SyncConflict, emptyMeta, reconcile, pendingOps, countPending, resolveConflict,
 } from "@/utils/rollMerge";
 import { ACCOUNT_SWITCH_BLOCKED_MESSAGE } from "@/utils/accountSyncSafety";
+import { withoutShots } from "@/utils/frameSelection";
+import { DEFAULT_APPEARANCE, parseAppearance, type Appearance } from "@/theme/appearance";
 
 // ── Storage keys ──────────────────────────────────────────────────────────────
 const KEYS = {
   rolls: "filmlog:rolls",
   cameras: "filmlog:cameras",
+  lenses: "filmlog:lenses",
   filmStocks: "filmlog:filmStocks",
   userId: "filmlog:userId",
   journals: "filmlog:journals",
@@ -378,6 +381,8 @@ interface FilmLogState {
   chemSets: ChemicalSet[];
   batches: DevBatch[];
   cameras: Camera[];
+  /** Gear → Lenses. All user-added; synced to the lenses table (supabase/22). */
+  lenses: Lens[];
   filmStocks: FilmStock[];
   journals: LocationJournal[];
   personalWalks: Walk[];
@@ -393,6 +398,8 @@ interface FilmLogState {
   notifications: AppNotification[];
   shownProgressNudges: string[];
   temperatureUnit: TemperatureUnit;
+  /** Settings → Appearance: text size, font and accent colour (this device only). */
+  appearance: Appearance;
   distanceUnit: DistanceUnit;
 
   /** What this device last agreed with the cloud for each roll and frame (see utils/rollMerge). */
@@ -431,10 +438,15 @@ interface FilmLogState {
   createScanImportFrames: (rollId: string, frames: number[]) => Promise<void>;
   updateShot: (rollId: string, shot: Shot) => void;
   deleteShot: (rollId: string, shotId: string) => void;
+  /** Deletes several frames at once; the others keep their frame numbers. */
+  deleteShots: (rollId: string, shotIds: string[]) => void;
 
   addCamera: (camera: Camera) => void;
   updateCamera: (camera: Camera) => void;
   deleteCamera: (id: string) => void;
+  addLens: (lens: Lens) => void;
+  updateLens: (lens: Lens) => void;
+  deleteLens: (id: string) => void;
   addFilmStock: (stock: FilmStock) => void;
   updateFilmStock: (stock: FilmStock) => void;
   deleteFilmStock: (id: string) => void;
@@ -462,6 +474,7 @@ interface FilmLogState {
 
   setUser: (user: User | null) => void;
   setTemperatureUnit: (unit: TemperatureUnit) => void;
+  setAppearance: (patch: Partial<Appearance>) => void;
   setDistanceUnit: (unit: DistanceUnit) => void;
   hydrate: () => Promise<void>;
   persist: () => Promise<void>;
@@ -479,6 +492,7 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
   chemSets: [],
   batches: [],
   cameras: DEFAULT_CAMERAS,
+  lenses: [],
   filmStocks: DEFAULT_FILM_STOCKS,
   journals: [],
   personalWalks: [],
@@ -494,6 +508,7 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
   notifications: [],
   shownProgressNudges: [],
   temperatureUnit: "C",
+  appearance: DEFAULT_APPEARANCE,
   distanceUnit: "km",
   rollSyncMeta: emptyMeta(),
   rollSyncOwner: null,
@@ -723,14 +738,12 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
     get().scheduleRollSync();
   },
 
-  deleteShot: (rollId, shotId) => {
-    set((s) => ({
-      rolls: s.rolls.map((r) =>
-        r.id === rollId
-          ? { ...r, shots: r.shots.filter((sh) => sh.id !== shotId), updatedAt: new Date().toISOString() }
-          : r
-      ),
-    }));
+  deleteShot: (rollId, shotId) => get().deleteShots(rollId, [shotId]),
+
+  deleteShots: (rollId, shotIds) => {
+    if (shotIds.length === 0) return;
+    const now = new Date().toISOString();
+    set((s) => ({ rolls: s.rolls.map((r) => (r.id === rollId ? withoutShots(r, shotIds, now) : r)) }));
     get().persist();
     get().scheduleRollSync();
   },
@@ -770,6 +783,38 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
     if (user) {
       supabase.from("cameras").delete().eq("id", id)
         .then(({ error }) => { if (error) console.error("deleteCamera sync:", error); });
+    }
+  },
+
+  // Lenses sync like cameras. Before supabase/22 runs the table is missing; the lens
+  // stays on this device and is uploaded at the next sign-in or sync.
+  addLens: (lens) => {
+    set((s) => ({ lenses: [...s.lenses, lens] }));
+    get().persist();
+    const { user } = get();
+    if (user) {
+      supabase.from("lenses").insert({ id: lens.id, user_id: user.id, name: lens.name })
+        .then(({ error }) => { if (error) console.warn("addLens sync (run supabase/22_lenses.sql?):", error.message); });
+    }
+  },
+
+  updateLens: (lens) => {
+    set((s) => ({ lenses: s.lenses.map((l) => (l.id === lens.id ? lens : l)) }));
+    get().persist();
+    const { user } = get();
+    if (user) {
+      supabase.from("lenses").upsert({ id: lens.id, user_id: user.id, name: lens.name })
+        .then(({ error }) => { if (error) console.warn("updateLens sync:", error.message); });
+    }
+  },
+
+  deleteLens: (id) => {
+    set((s) => ({ lenses: s.lenses.filter((l) => l.id !== id) }));
+    get().persist();
+    const { user } = get();
+    if (user) {
+      supabase.from("lenses").delete().eq("id", id)
+        .then(({ error }) => { if (error) console.warn("deleteLens sync:", error.message); });
     }
   },
 
@@ -1110,6 +1155,10 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
     set({ temperatureUnit });
     get().persist();
   },
+  setAppearance: (patch) => {
+    set((st) => ({ appearance: { ...st.appearance, ...patch } }));
+    get().persist();
+  },
   setDistanceUnit: (distanceUnit) => {
     set({ distanceUnit });
     get().persist();
@@ -1122,16 +1171,16 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
   // account logging in and wipe local data before uploading.
   clearUserData: () => {
     if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
-    set({ cameras: DEFAULT_CAMERAS, filmStocks: DEFAULT_FILM_STOCKS, user: null, myProfile: null, notifications: [], rollRealtimeStatus: null });
-    AsyncStorage.multiRemove([KEYS.cameras, KEYS.filmStocks]);
+    set({ cameras: DEFAULT_CAMERAS, lenses: [], filmStocks: DEFAULT_FILM_STOCKS, user: null, myProfile: null, notifications: [], rollRealtimeStatus: null });
+    AsyncStorage.multiRemove([KEYS.cameras, KEYS.lenses, KEYS.filmStocks]);
   },
 
   // Hard reset: wipes everything including rolls. Called only when a different
   // account signs in on this device.
   clearAllData: () => {
     if (get().unsyncedRollChanges() > 0) throw new Error(ACCOUNT_SWITCH_BLOCKED_MESSAGE);
-    set({ rolls: [], purchases: [], dropoffs: [], chemSets: [], batches: [], cameras: DEFAULT_CAMERAS, filmStocks: DEFAULT_FILM_STOCKS, journals: [], personalWalks: [], communityWalks: [], completions: [], myReviews: [], walkReviews: [], myProfile: null, user: null, notifications: [], shownProgressNudges: [], rollRealtimeStatus: null, rollSyncMeta: emptyMeta(), rollSyncOwner: null, rollSync: { state: "idle" }, syncConflicts: [], syncNotices: [] });
-    AsyncStorage.multiRemove([KEYS.rolls, KEYS.purchases, KEYS.dropoffs, KEYS.chemSets, KEYS.batches, KEYS.cameras, KEYS.filmStocks, KEYS.journals, KEYS.personalWalks, KEYS.completions, KEYS.myReviews, KEYS.userId, KEYS.shownNudges, KEYS.rollSyncMeta]);
+    set({ rolls: [], purchases: [], dropoffs: [], chemSets: [], batches: [], cameras: DEFAULT_CAMERAS, lenses: [], filmStocks: DEFAULT_FILM_STOCKS, journals: [], personalWalks: [], communityWalks: [], completions: [], myReviews: [], walkReviews: [], myProfile: null, user: null, notifications: [], shownProgressNudges: [], rollRealtimeStatus: null, rollSyncMeta: emptyMeta(), rollSyncOwner: null, rollSync: { state: "idle" }, syncConflicts: [], syncNotices: [] });
+    AsyncStorage.multiRemove([KEYS.rolls, KEYS.purchases, KEYS.dropoffs, KEYS.chemSets, KEYS.batches, KEYS.cameras, KEYS.lenses, KEYS.filmStocks, KEYS.journals, KEYS.personalWalks, KEYS.completions, KEYS.myReviews, KEYS.userId, KEYS.shownNudges, KEYS.rollSyncMeta]);
   },
 
   // ── Supabase sync ──────────────────────────────────────────────────────────
@@ -1303,6 +1352,19 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
       // Rolls and frames sync separately, with conflict protection (runRollSync).
       void get().runRollSync();
 
+      // Lenses: cloud copies plus any added on this device that haven't reached the cloud
+      // (before supabase/22 runs, the table is missing and the query fails; keep what's here).
+      const lensesRes = await supabase.from("lenses").select("*").eq("user_id", userId);
+      if (!lensesRes.error) {
+        const remote: Lens[] = (lensesRes.data ?? []).map((r: any) => ({ id: r.id, name: r.name }));
+        const localOnly = get().lenses.filter((l) => !remote.some((r) => r.id === l.id));
+        set({ lenses: [...remote, ...localOnly] });
+        if (localOnly.length > 0) {
+          supabase.from("lenses").upsert(localOnly.map((l) => ({ id: l.id, user_id: userId, name: l.name })))
+            .then(({ error }) => { if (error) console.warn("Uploading lenses failed:", error.message); });
+        }
+      }
+
       if (camerasRes.error || stocksRes.error) {
         console.error("syncFromSupabase query error:", camerasRes.error ?? stocksRes.error);
         return;
@@ -1455,8 +1517,9 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
         AsyncStorage.getItem(KEYS.preferences),
         AsyncStorage.getItem(KEYS.rollSyncMeta),
       ]);
+      const lensesRaw = await AsyncStorage.getItem(KEYS.lenses);
       const syncSaved = syncRaw ? JSON.parse(syncRaw) as { owner: string | null; meta: SyncMeta } : null;
-      const preferences = preferencesRaw ? JSON.parse(preferencesRaw) as Partial<{ temperatureUnit: TemperatureUnit; distanceUnit: DistanceUnit }> : {};
+      const preferences = preferencesRaw ? JSON.parse(preferencesRaw) as Partial<{ temperatureUnit: TemperatureUnit; distanceUnit: DistanceUnit; appearance: unknown }> : {};
       set({
         rolls: rollsRaw ? (JSON.parse(rollsRaw) as Roll[]).map((r) => ({ ...r, status: normalizeStatus(r.status) })) : [],
         purchases: purchasesRaw ? JSON.parse(purchasesRaw) : [],
@@ -1465,6 +1528,7 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
         batches: batchesRaw ? JSON.parse(batchesRaw) : [],
         // Built-ins always come from the code (so renames apply); stored copies are ignored.
         cameras: [...DEFAULT_CAMERAS, ...(camerasRaw ? (JSON.parse(camerasRaw) as Camera[]).filter((c) => c.isCustom) : [])],
+        lenses: lensesRaw ? JSON.parse(lensesRaw) as Lens[] : [],
         filmStocks: stocksRaw ? withDefaultProcesses(JSON.parse(stocksRaw)) : DEFAULT_FILM_STOCKS,
         journals: journalsRaw ? JSON.parse(journalsRaw) : [],
         personalWalks: walksRaw ? JSON.parse(walksRaw) : [],
@@ -1473,6 +1537,7 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
         shownProgressNudges: nudgesRaw ? JSON.parse(nudgesRaw) : [],
         temperatureUnit: preferences.temperatureUnit === "F" ? "F" : "C",
         distanceUnit: preferences.distanceUnit === "mi" ? "mi" : "km",
+        appearance: parseAppearance(preferences.appearance),
         rollSyncMeta: syncSaved?.meta ?? emptyMeta(),
         rollSyncOwner: syncSaved?.owner ?? null,
         hydrated: true,
@@ -1485,7 +1550,7 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
   },
 
   persist: async () => {
-    const { rolls, purchases, dropoffs, chemSets, batches, cameras, filmStocks, journals, personalWalks, completions, myReviews, shownProgressNudges, temperatureUnit, distanceUnit } = get();
+    const { rolls, purchases, dropoffs, chemSets, batches, cameras, lenses, filmStocks, journals, personalWalks, completions, myReviews, shownProgressNudges, temperatureUnit, distanceUnit, appearance } = get();
     try {
       await Promise.all([
         AsyncStorage.setItem(KEYS.rolls, JSON.stringify(rolls)),
@@ -1494,13 +1559,14 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
         AsyncStorage.setItem(KEYS.batches, JSON.stringify(batches)),
         AsyncStorage.setItem(KEYS.purchases, JSON.stringify(purchases)),
         AsyncStorage.setItem(KEYS.cameras, JSON.stringify(cameras)),
+        AsyncStorage.setItem(KEYS.lenses, JSON.stringify(lenses)),
         AsyncStorage.setItem(KEYS.filmStocks, JSON.stringify(filmStocks)),
         AsyncStorage.setItem(KEYS.journals, JSON.stringify(journals)),
         AsyncStorage.setItem(KEYS.personalWalks, JSON.stringify(personalWalks)),
         AsyncStorage.setItem(KEYS.completions, JSON.stringify(completions)),
         AsyncStorage.setItem(KEYS.myReviews, JSON.stringify(myReviews)),
         AsyncStorage.setItem(KEYS.shownNudges, JSON.stringify(shownProgressNudges)),
-        AsyncStorage.setItem(KEYS.preferences, JSON.stringify({ temperatureUnit, distanceUnit })),
+        AsyncStorage.setItem(KEYS.preferences, JSON.stringify({ temperatureUnit, distanceUnit, appearance })),
       ]);
     } catch (e) {
       console.error("Persist failed:", e);

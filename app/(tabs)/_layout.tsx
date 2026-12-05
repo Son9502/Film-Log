@@ -1,64 +1,79 @@
+import type React from "react";
 import { Tabs } from "expo-router";
-import { Text, TouchableOpacity, ColorValue } from "react-native";
-import { COLORS, SOCIAL_ENABLED } from "@/constants";
-import { useFilmLogStore } from "@/store";
-import { signOut } from "@/services/supabase";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useWindowDimensions, type ColorValue } from "react-native";
+import { COLORS, SOCIAL_ENABLED, FONTS } from "@/constants";
+import { useLayout } from "@/hooks/useLayout";
+import { CONTENT_MAX_WIDTH, centeringPadding } from "@/utils/layout";
+import { Sidebar } from "@/components/Sidebar";
+import { getAppearance, themedText } from "@/theme/themedStyles";
+import { textScale } from "@/theme/appearance";
 
 export default function TabLayout() {
-  const { user, clearUserData } = useFilmLogStore();
-
-  function HeaderAccount() {
-    if (!user) return null;
-    return (
-      <TouchableOpacity
-        accessibilityRole="button"
-        accessibilityLabel={`Sign out ${user.email}`}
-        style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 16 }}
-        onPress={async () => {
-          await signOut();
-          clearUserData();
-        }}
-      >
-        <Text style={{ fontSize: 14, color: COLORS.amberLight, fontFamily: "Courier New", fontWeight: "bold" }}>
-          Sign Out
-        </Text>
-      </TouchableOpacity>
-    );
-  }
+  const insets = useSafeAreaInsets();
+  // Wide windows: a sidebar on the left, and single-column screens kept to a readable width.
+  const wide = useLayout() === "wide";
+  const { width: windowWidth } = useWindowDimensions();
 
   return (
     <Tabs
+      // Wide windows draw their own sidebar (with sign-out); phones use the standard tab bar.
+      tabBar={wide ? (props) => <Sidebar {...props} /> : undefined}
       screenOptions={{
-        tabBarStyle: {
-          backgroundColor: COLORS.bg,
-          borderTopColor: COLORS.border,
-          borderTopWidth: 1,
-        },
-        tabBarActiveTintColor: COLORS.amber,
+        tabBarPosition: wide ? "left" : "bottom",
+        tabBarLabelPosition: wide ? "beside-icon" : "below-icon",
+        tabBarStyle: wide
+          ? {
+              backgroundColor: COLORS.bgSidebar,
+              borderRightColor: COLORS.borderSubtle,
+              borderRightWidth: 1,
+              width: 210,
+              minWidth: 0, // the navigator's default sidebar is 360px wide
+              paddingTop: 12,
+            }
+          : {
+              backgroundColor: COLORS.bg,
+              borderTopColor: COLORS.border,
+              borderTopWidth: 1,
+              // Room for a 22px icon and a Plex label, plus the home-indicator area on phones.
+              // Grows with Settings → Appearance → Text size so the labels never clip.
+              height: Math.round(64 + 15 * (textScale(getAppearance().textSize) - 1)) + insets.bottom,
+              paddingTop: 4,
+              paddingBottom: 4 + insets.bottom,
+            },
+        tabBarActiveTintColor: COLORS.amberLight,
         tabBarInactiveTintColor: COLORS.textMuted,
-        tabBarLabelStyle: {
-          fontFamily: "Courier New",
-          fontSize: 11,
-          letterSpacing: 0,
-          textTransform: "uppercase",
-        },
+        tabBarActiveBackgroundColor: wide ? COLORS.bgCard : undefined,
+        tabBarItemStyle: wide ? { borderRadius: 6, marginHorizontal: 8, marginVertical: 2 } : undefined,
+        tabBarLabelStyle: wide
+          ? { fontFamily: FONTS.sans, fontSize: 14, lineHeight: 20 }
+          : themedText({
+              fontFamily: FONTS.sans,
+              fontSize: 11,
+              lineHeight: 15, // without it, Plex's taller line box gets clipped
+            }),
+        // Single-column screens keep a readable width on wide windows; Rolls uses the full width.
+        // The scene itself stays full width and opaque (inactive tabs sit underneath it);
+        // side padding centres the content instead.
+        sceneStyle: wide
+          ? { backgroundColor: COLORS.bg, paddingHorizontal: centeringPadding(windowWidth, CONTENT_MAX_WIDTH + 2 * 24) }
+          : undefined,
         headerStyle: { backgroundColor: COLORS.bg },
         headerTintColor: COLORS.textPrimary,
-        headerTitleStyle: {
-          fontFamily: "Courier New",
-          letterSpacing: 3,
-          fontSize: 15,
-          textTransform: "uppercase",
-        },
-        headerRight: () => <HeaderAccount />,
+        headerTitleStyle: themedText({
+          fontFamily: FONTS.sansBold,
+          fontSize: 19,
+        }),
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
           title: "Rolls",
+          sceneStyle: { backgroundColor: COLORS.bg },
           tabBarIcon: ({ color }) => (
-            <TabIcon label="🎞" color={color} />
+            <TabIcon name="filmstrip" color={color} />
           ),
         }}
       />
@@ -67,7 +82,7 @@ export default function TabLayout() {
         options={{
           title: "Film Stash",
           tabBarIcon: ({ color }) => (
-            <TabIcon label="📦" color={color} />
+            <TabIcon name="package-variant-closed" color={color} />
           ),
         }}
       />
@@ -76,7 +91,7 @@ export default function TabLayout() {
         options={{
           title: "Develop",
           tabBarIcon: ({ color }) => (
-            <TabIcon label="🧪" color={color} />
+            <TabIcon name="flask-outline" color={color} />
           ),
         }}
       />
@@ -85,7 +100,7 @@ export default function TabLayout() {
         options={{
           title: "Journal",
           tabBarIcon: ({ color }) => (
-            <TabIcon label="📓" color={color} />
+            <TabIcon name="notebook-outline" color={color} />
           ),
         }}
       />
@@ -95,7 +110,7 @@ export default function TabLayout() {
           title: "Walks",
           href: SOCIAL_ENABLED ? undefined : null,
           tabBarIcon: ({ color }) => (
-            <TabIcon label="🚶" color={color} />
+            <TabIcon name="walk" color={color} />
           ),
         }}
       />
@@ -104,7 +119,7 @@ export default function TabLayout() {
         options={{
           title: "Settings",
           tabBarIcon: ({ color }) => (
-            <TabIcon label="⚙" color={color} />
+            <TabIcon name="cog-outline" color={color} />
           ),
         }}
       />
@@ -112,7 +127,6 @@ export default function TabLayout() {
   );
 }
 
-function TabIcon({ label, color }: { label: string; color: ColorValue }) {
-  const { Text } = require("react-native");
-  return <Text style={{ fontSize: 18, color }}>{label}</Text>;
+function TabIcon({ name, color }: { name: React.ComponentProps<typeof MaterialCommunityIcons>["name"]; color: ColorValue }) {
+  return <MaterialCommunityIcons name={name} size={22} color={color as string} />;
 }
