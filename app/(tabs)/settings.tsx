@@ -109,7 +109,7 @@ export default function SettingsScreen() {
       <TouchableOpacity style={s.row} onPress={exportScans}>
         <View>
           <Text style={s.rowLabel}>Export Scans (ZIP)</Text>
-          <Text style={s.rowSub}>{scanExportMsg || "Original scans with frame metadata"}</Text>
+          <Text style={s.rowSub}>{scanExportMsg || "Your scan previews, with frame metadata"}</Text>
         </View>
         <Text style={s.arrow}>›</Text>
       </TouchableOpacity>

@@ -279,7 +279,7 @@ export default function ImportScansScreen() {
           onPress={pickFromFiles}
         >
           <Text style={s.optionBtnTitle}>Import from Files</Text>
-          <Text style={s.optionBtnSub}>One image, several, or a ZIP, from iCloud Drive, Google Drive or anywhere in Files. Sorted by file name, full quality.</Text>
+          <Text style={s.optionBtnSub}>One image, several, or a ZIP, from iCloud Drive, Google Drive or anywhere in Files. Sorted by file name. Film Log keeps a preview of each; keep your full-size originals.</Text>
         </TouchableOpacity>
       </View>
     );
