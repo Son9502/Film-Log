@@ -32,6 +32,8 @@ On a wide browser window, the tabs become a sidebar and the Rolls tab shows the 
   temperature), chemical sets with shelf life and capacity, batch development, lab drop-offs.
 - **Film inventory:** what you have, what's expired, and how much extra exposure old film
   needs.
+- **Frame search:** one search across every frame on every roll (`f/2.8`, `golden hour`, `#street`,
+  a lens or a place), with **Keepers** (4★+) and best-first.
 - **Places:** a map of every shot (in the phone app) and a journal for each location.
 - **Gear:** cameras, film stocks and **lenses**, with a lens per roll and mid-roll swaps per frame.
 - **Made to read:** IBM Plex type, and **Settings → Appearance** for text size, font and accent colour.

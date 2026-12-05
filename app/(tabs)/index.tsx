@@ -12,6 +12,7 @@ import { ROLL_STATUS_LIST } from "@/constants";
 import { filterRolls, RollFilters } from "@/utils/rollFilter";
 import Dropdown from "@/components/Dropdown";
 import { RollDetail } from "@/components/RollDetail";
+import { FrameSearch } from "@/components/FrameSearch";
 import { useLayout } from "@/hooks/useLayout";
 import { ROLL_LIST_WIDTH, pickOpenRoll } from "@/utils/layout";
 import { themedStyles } from "@/theme/themedStyles";
@@ -24,6 +25,10 @@ export default function RollsScreen() {
   // Wide windows show the list and the open roll side by side.
   const wide = useLayout() === "wide";
   const [chosenRollId, setChosenRollId] = useState<string | null>(null);
+  // Rolls, or one search across every frame on every roll.
+  const [mode, setMode] = useState<"rolls" | "frames">("rolls");
+  // A frame opened from frame search (wide windows open it beside the list).
+  const [openFrameId, setOpenFrameId] = useState<string | null>(null);
 
   const visible = useMemo(
     () =>
@@ -69,7 +74,7 @@ export default function RollsScreen() {
     return (
       <TouchableOpacity
         style={[s.card, item.id === openRollId && s.cardOpen]}
-        onPress={() => (wide ? setChosenRollId(item.id) : router.push(`/roll/${item.id}`))}
+        onPress={() => { if (wide) { setChosenRollId(item.id); setOpenFrameId(null); } else router.push(`/roll/${item.id}`); }}
         accessibilityState={wide ? { selected: item.id === openRollId } : undefined}
         activeOpacity={0.75}
       >
@@ -141,100 +146,127 @@ export default function RollsScreen() {
         ))}
       </View>
 
-      <View style={s.searchRow}>
-        <TextInput
-          style={s.searchInput}
-          value={filters.query ?? ""}
-          onChangeText={(query) => setFilter({ query })}
-          placeholder="Search rolls, film, camera, notes…"
-          placeholderTextColor={COLORS.textMuted}
-        />
-        <TouchableOpacity
-          style={[s.filterBtn, activeCount > 0 && s.filterBtnOn]}
-          onPress={() => setShowFilters((v) => !v)}
-        >
-          <Text style={[s.filterBtnText, activeCount > 0 && { color: COLORS.amber }]}>
-            Filters{activeCount > 0 ? ` (${activeCount})` : ""}
-          </Text>
-        </TouchableOpacity>
+      {/* Rolls | Frames */}
+      <View style={s.modeRow} accessibilityRole="tablist">
+        {(["rolls", "frames"] as const).map((m) => (
+          <TouchableOpacity
+            key={m}
+            style={[s.modeBtn, mode === m && s.modeBtnOn]}
+            onPress={() => setMode(m)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: mode === m }}
+          >
+            <Text style={[s.modeText, mode === m && s.modeTextOn]}>{m === "rolls" ? "Rolls" : "Frames"}</Text>
+          </TouchableOpacity>
+        ))}
       </View>
-      {showFilters && (
-        <View style={s.filterPanel}>
-          <Dropdown
-            placeholder="Any status"
-            selectedId={filters.status}
-            items={ROLL_STATUS_LIST.map((x) => ({ id: x, label: x }))}
-            onSelect={(i) => setFilter({ status: i.id })}
-          />
-          <View style={{ height: 8 }} />
-          <Dropdown
-            placeholder="Any film stock"
-            selectedId={filters.filmStockId}
-            items={filmStocks.map((f) => ({ id: f.id, label: f.name }))}
-            onSelect={(i) => setFilter({ filmStockId: i.id })}
-          />
-          <View style={{ height: 8 }} />
-          <Dropdown
-            placeholder="Any camera"
-            selectedId={filters.cameraId}
-            items={pickableCameras(cameras, rolls).map((c) => ({ id: c.id, label: c.name }))}
-            onSelect={(i) => setFilter({ cameraId: i.id })}
-          />
+
+      {mode === "frames" ? (
+        <FrameSearch
+          openFrameId={wide ? openFrameId : null}
+          onOpen={({ roll, shot }) => {
+            if (wide) { setChosenRollId(roll.id); setOpenFrameId(shot.id); }
+            else router.push({ pathname: "/roll/[id]", params: { id: roll.id, frame: shot.id } });
+          }}
+        />
+      ) : (
+        <>
+        <View style={s.searchRow}>
           <TextInput
-            style={[s.searchInput, { marginTop: 8 }]}
-            value={filters.location ?? ""}
-            onChangeText={(location) => setFilter({ location })}
-            placeholder="Location contains…"
+            style={s.searchInput}
+            value={filters.query ?? ""}
+            onChangeText={(query) => setFilter({ query })}
+            placeholder="Search rolls, film, camera, notes…"
             placeholderTextColor={COLORS.textMuted}
           />
-          <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
-            <TextInput
-              style={[s.searchInput, { flex: 1 }]}
-              value={filters.from ?? ""}
-              onChangeText={(from) => setFilter({ from })}
-              placeholder="From YYYY-MM-DD"
-              placeholderTextColor={COLORS.textMuted}
-            />
-            <TextInput
-              style={[s.searchInput, { flex: 1 }]}
-              value={filters.to ?? ""}
-              onChangeText={(to) => setFilter({ to })}
-              placeholder="To YYYY-MM-DD"
-              placeholderTextColor={COLORS.textMuted}
-            />
-          </View>
-          <TouchableOpacity onPress={() => setFilters({ query: filters.query })} style={{ marginTop: 10 }}>
-            <Text style={s.clearText}>Clear filters</Text>
+          <TouchableOpacity
+            style={[s.filterBtn, activeCount > 0 && s.filterBtnOn]}
+            onPress={() => setShowFilters((v) => !v)}
+          >
+            <Text style={[s.filterBtnText, activeCount > 0 && { color: COLORS.amber }]}>
+              Filters{activeCount > 0 ? ` (${activeCount})` : ""}
+            </Text>
           </TouchableOpacity>
         </View>
-      )}
-
-      {/* Separates search and filters from the list, like the line under the stats */}
-      <View style={s.listDivider} />
-
-      <SectionList
-        sections={sections}
-        keyExtractor={(r) => r.id}
-        renderItem={renderRoll}
-        renderSectionHeader={({ section }) => (
-          <Text style={s.sectionHeading}>{section.title} ({section.data.length})</Text>
-        )}
-        stickySectionHeadersEnabled={false}
-        contentContainerStyle={s.list}
-        ListEmptyComponent={
-          <View style={s.empty}>
-            <Text style={s.emptyIcon}>🎞</Text>
-            <Text style={s.emptyText}>
-              {rolls.length > 0 ? "No rolls match your search." : "No rolls loaded yet.\nTap + to start."}
-            </Text>
+        {showFilters && (
+          <View style={s.filterPanel}>
+            <Dropdown
+              placeholder="Any status"
+              selectedId={filters.status}
+              items={ROLL_STATUS_LIST.map((x) => ({ id: x, label: x }))}
+              onSelect={(i) => setFilter({ status: i.id })}
+            />
+            <View style={{ height: 8 }} />
+            <Dropdown
+              placeholder="Any film stock"
+              selectedId={filters.filmStockId}
+              items={filmStocks.map((f) => ({ id: f.id, label: f.name }))}
+              onSelect={(i) => setFilter({ filmStockId: i.id })}
+            />
+            <View style={{ height: 8 }} />
+            <Dropdown
+              placeholder="Any camera"
+              selectedId={filters.cameraId}
+              items={pickableCameras(cameras, rolls).map((c) => ({ id: c.id, label: c.name }))}
+              onSelect={(i) => setFilter({ cameraId: i.id })}
+            />
+            <TextInput
+              style={[s.searchInput, { marginTop: 8 }]}
+              value={filters.location ?? ""}
+              onChangeText={(location) => setFilter({ location })}
+              placeholder="Location contains…"
+              placeholderTextColor={COLORS.textMuted}
+            />
+            <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
+              <TextInput
+                style={[s.searchInput, { flex: 1 }]}
+                value={filters.from ?? ""}
+                onChangeText={(from) => setFilter({ from })}
+                placeholder="From YYYY-MM-DD"
+                placeholderTextColor={COLORS.textMuted}
+              />
+              <TextInput
+                style={[s.searchInput, { flex: 1 }]}
+                value={filters.to ?? ""}
+                onChangeText={(to) => setFilter({ to })}
+                placeholder="To YYYY-MM-DD"
+                placeholderTextColor={COLORS.textMuted}
+              />
+            </View>
+            <TouchableOpacity onPress={() => setFilters({ query: filters.query })} style={{ marginTop: 10 }}>
+              <Text style={s.clearText}>Clear filters</Text>
+            </TouchableOpacity>
           </View>
-        }
-      />
+        )}
 
-      {/* FAB */}
-      <TouchableOpacity style={s.fab} onPress={() => router.push("/roll/new")}>
-        <Text style={s.fabText}>+</Text>
-      </TouchableOpacity>
+        {/* Separates search and filters from the list, like the line under the stats */}
+        <View style={s.listDivider} />
+
+        <SectionList
+          sections={sections}
+          keyExtractor={(r) => r.id}
+          renderItem={renderRoll}
+          renderSectionHeader={({ section }) => (
+            <Text style={s.sectionHeading}>{section.title} ({section.data.length})</Text>
+          )}
+          stickySectionHeadersEnabled={false}
+          contentContainerStyle={s.list}
+          ListEmptyComponent={
+            <View style={s.empty}>
+              <Text style={s.emptyIcon}>🎞</Text>
+              <Text style={s.emptyText}>
+                {rolls.length > 0 ? "No rolls match your search." : "No rolls loaded yet.\nTap + to start."}
+              </Text>
+            </View>
+          }
+        />
+
+        {/* FAB */}
+        <TouchableOpacity style={s.fab} onPress={() => router.push("/roll/new")}>
+          <Text style={s.fabText}>+</Text>
+        </TouchableOpacity>
+        </>
+      )}
     </View>
   );
 
@@ -245,7 +277,13 @@ export default function RollsScreen() {
       <View style={s.detailPane}>
         {openRollId ? (
           // key: a fresh roll page (scroll, selection, open editors) for each roll
-          <RollDetail key={openRollId} rollId={openRollId} embedded onDeleted={() => setChosenRollId(null)} />
+          <RollDetail
+            key={`${openRollId}:${openFrameId ?? ""}`}
+            rollId={openRollId}
+            initialFrameId={openFrameId ?? undefined}
+            embedded
+            onDeleted={() => { setChosenRollId(null); setOpenFrameId(null); }}
+          />
         ) : (
           <View style={s.center}>
             <Text style={s.emptyText}>{rolls.length > 0 ? "No rolls match your search." : "Load your first roll with +."}</Text>
@@ -259,6 +297,14 @@ export default function RollsScreen() {
 const s = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.bg },
   listDivider: { height: 1, backgroundColor: COLORS.border, marginTop: 12 },
+  modeRow: {
+    flexDirection: "row", marginHorizontal: 12, marginTop: 12, borderWidth: 1, borderColor: COLORS.border,
+    borderRadius: RADIUS.md, overflow: "hidden",
+  },
+  modeBtn: { flex: 1, paddingVertical: 8, alignItems: "center" },
+  modeBtnOn: { backgroundColor: COLORS.amberDim },
+  modeText: { fontFamily: FONTS.sans, fontSize: 14, color: COLORS.textSecondary },
+  modeTextOn: { color: COLORS.textPrimary, fontFamily: FONTS.sansBold },
   split: { flex: 1, flexDirection: "row", backgroundColor: COLORS.bg },
   // Overrides container's flex: 1, which on the web also sets a 0 basis that would win over the width.
   listPane: { flexGrow: 0, flexShrink: 0, flexBasis: ROLL_LIST_WIDTH, width: ROLL_LIST_WIDTH, borderRightWidth: 1, borderRightColor: COLORS.borderSubtle },

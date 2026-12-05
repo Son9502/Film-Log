@@ -34,6 +34,7 @@ import { ScanViewer } from "@/components/ScanViewer";
 import { useLayout } from "@/hooks/useLayout";
 import { moreDetailsCount } from "@/utils/frameEditor";
 import { frameLensId, frameLensOverride, lensName } from "@/utils/lens";
+import { orderFrames } from "@/utils/frameSearch";
 import { contactSheetColumns } from "@/utils/layout";
 import { themedStyles } from "@/theme/themedStyles";
 
@@ -1681,10 +1682,12 @@ export interface RollDetailProps {
   embedded?: boolean;
   /** Called after the roll is deleted; defaults to going back to the Rolls tab. */
   onDeleted?: () => void;
+  /** Open this frame's editor straight away (from frame search). */
+  initialFrameId?: string;
 }
 
 /** A roll's page: details, status, development, scans and frames. */
-export function RollDetail({ rollId: id, embedded = false, onDeleted }: RollDetailProps) {
+export function RollDetail({ rollId: id, embedded = false, onDeleted, initialFrameId }: RollDetailProps) {
   const router = useRouter();
   const { rolls, cameras, lenses, filmStocks, dropoffs, batches, chemSets, updateRoll, deleteRoll, addShot, deleteShots, addDropoff, updateDropoff, temperatureUnit } = useFilmLogStore();
 
@@ -1698,7 +1701,7 @@ export function RollDetail({ rollId: id, embedded = false, onDeleted }: RollDeta
   const [filmStripOpen, setFilmStripOpen] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
-  const [editingShotId, setEditingShotId] = useState<string | null>(null);
+  const [editingShotId, setEditingShotId] = useState<string | null>(initialFrameId ?? null);
   const [quickLogging, setQuickLogging] = useState(false);
   const [statusHelpOpen, setStatusHelpOpen] = useState(false);
   const [lightboxShotId, setLightboxShotId] = useState<string | null>(null);
@@ -1706,6 +1709,8 @@ export function RollDetail({ rollId: id, embedded = false, onDeleted }: RollDeta
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const [confirmingBulkDelete, setConfirmingBulkDelete] = useState(false);
+  // Display order only; numbering, the editor's next/previous and lens carry-over follow frame number.
+  const [frameOrder, setFrameOrder] = useState<"number" | "best">("number");
   // Beside the roll list, frames show as a contact sheet sized to the pane.
   const [paneWidth, setPaneWidth] = useState(0);
   const sheetGap = 12;
@@ -2008,7 +2013,7 @@ export function RollDetail({ rollId: id, embedded = false, onDeleted }: RollDeta
       <FlatList
         // FlatList can't change its column count in place, so a new count remounts it.
         key={sheetCols > 1 ? `sheet-${sheetCols}` : "list"}
-        data={shotsForNav}
+        data={orderFrames(shotsForNav, frameOrder)}
         keyExtractor={(sh) => sh.id}
         renderItem={sheetCols > 1 ? renderTile : renderShot}
         numColumns={sheetCols}
@@ -2187,9 +2192,21 @@ export function RollDetail({ rollId: id, embedded = false, onDeleted }: RollDeta
             <View style={s.framesHeader}>
               <Text style={s.framesTitle}>Frames</Text>
               {roll.shots.length > 0 && (
-                <TouchableOpacity onPress={() => (selecting ? stopSelecting() : setSelecting(true))} hitSlop={8}>
-                  <Text style={s.selectToggle}>{selecting ? "Done" : "Select"}</Text>
-                </TouchableOpacity>
+                <View style={s.framesActions}>
+                  {roll.shots.some((sh) => sh.rating) && (
+                    <TouchableOpacity
+                      onPress={() => setFrameOrder((o) => (o === "number" ? "best" : "number"))}
+                      hitSlop={8}
+                      accessibilityRole="button"
+                      accessibilityLabel={frameOrder === "best" ? "Show frames in number order" : "Show best-rated frames first"}
+                    >
+                      <Text style={s.selectToggle}>{frameOrder === "best" ? "★ Best first" : "# In order"}</Text>
+                    </TouchableOpacity>
+                  )}
+                  <TouchableOpacity onPress={() => (selecting ? stopSelecting() : setSelecting(true))} hitSlop={8}>
+                    <Text style={s.selectToggle}>{selecting ? "Done" : "Select"}</Text>
+                  </TouchableOpacity>
+                </View>
               )}
             </View>
             {selecting && (
@@ -2467,6 +2484,7 @@ const s = themedStyles(() => ({
     flexDirection: "row", justifyContent: "space-between", alignItems: "baseline",
     marginBottom: 12, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: COLORS.border,
   },
+  framesActions: { flexDirection: "row", gap: 18, alignItems: "baseline" },
   framesTitle: { fontSize: 15, color: COLORS.amberLight, letterSpacing: 1, textTransform: "uppercase", fontFamily: FONTS.mono },
   selectToggle: { fontSize: 13, color: COLORS.amberLight, fontFamily: FONTS.mono, letterSpacing: 1, textTransform: "uppercase" },
   selectHint: { fontSize: 12, color: COLORS.textDim, fontFamily: FONTS.sans, marginBottom: 8 },
