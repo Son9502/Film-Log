@@ -7,7 +7,7 @@ The full list (the [README](README.md) has the highlights).
 - **Help** — Settings → Help & Feedback has the intro, answers to common questions and a feedback link; "?" buttons explain statuses, push/pull, developer temperature and expired film where they appear
 - **Privacy policy** — Settings → Privacy Policy, or the link on the sign-in screen (readable without an account); the same text is in [PRIVACY.md](PRIVACY.md)
 - **First-run intro** — new accounts see seven short cards on how the app works (gear, loading a roll, logging frames, developing, importing scans, exporting); Settings → Help & Feedback opens them again
-- **Roll tracking** — log every roll from purchase through development across the statuses Shooting → To Develop → In Development / In Lab → In Scanning → Archived
+- **Roll tracking** — log every roll from purchase through development across the statuses Shooting → To Develop → In Development / In Lab → In Scanning → Archived. A new roll can start at any stage (e.g. one already at the lab or already scanned), with the date it was loaded
 - **Roll names** — optional names are labels, not identifiers. The app warns about an existing name (ignoring case and surrounding spaces) when creating or editing a roll, but allows separate rolls to share it. The warning reflects rolls currently on the device; it is not a cloud-wide uniqueness guarantee.
 - **Frame logging** — record shutter speed, aperture, lighting condition, subject, notes, location, timestamp, flash used, filter (UV/polarizer/ND/colour), weather condition, star rating, and free-form tags per frame
 - **Quick log** — tap ⚡ to instantly log a frame with GPS only; fill in the rest after developing
