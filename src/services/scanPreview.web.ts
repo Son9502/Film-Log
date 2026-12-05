@@ -54,3 +54,10 @@ export async function makeScanPreview(input: { uri?: string; data?: Blob | Uint8
     return null;
   }
 }
+
+/** Web: fetches a stored scan once and makes its preview. */
+export async function previewFromUrl(url: string): Promise<PreviewResult> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`download failed (HTTP ${response.status})`);
+  return makeScanPreview({ data: new Uint8Array(await response.arrayBuffer()) });
+}

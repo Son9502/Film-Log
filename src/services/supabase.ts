@@ -1,11 +1,12 @@
 import { createClient } from "@supabase/supabase-js";
+import type { ShrinkItem, StoredScan } from "@/utils/shrinkScans";
 import { createSignedUrlCache } from "@/utils/signedUrlCache";
 import {
   ImageKind, ScanFileError, checkScanFile, scanContentType, uploadTimeoutMs, withRetry, withTimeout,
 } from "@/utils/scanUploadSafety";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
-import { makeScanPreview } from "@/services/scanPreview";
+import { makeScanPreview, previewFromUrl } from "@/services/scanPreview";
 import { needsPreview } from "@/utils/scanPreview";
 import { accountDeletionMessage } from "@/utils/accountDeletion";
 
@@ -173,10 +174,13 @@ export async function deleteMyAccount(): Promise<{ scans: number }> {
   throw new Error(accountDeletionMessage(res?.status, serverMessage));
 }
 
-export async function deleteAllScans(userId: string): Promise<number> {
+type FileObject = NonNullable<Awaited<ReturnType<ReturnType<typeof supabase.storage.from>["list"]>>["data"]>[number];
+
+/** Every file in the user's scans folder (one level of roll folders), with its size. */
+export async function listScanFiles(userId: string): Promise<StoredScan[]> {
   const bucket = supabase.storage.from("scans");
   const listAll = async (prefix: string) => {
-    const entries: { name: string; id: string | null }[] = [];
+    const entries: FileObject[] = [];
     for (let offset = 0; ; offset += 1000) {
       const { data, error } = await bucket.list(prefix, { limit: 1000, offset });
       if (error) throw error;
@@ -184,17 +188,51 @@ export async function deleteAllScans(userId: string): Promise<number> {
       if (!data || data.length < 1000) return entries;
     }
   };
-  const paths: string[] = [];
+  const asScan = (path: string, f: FileObject): StoredScan => ({
+    path,
+    size: Number(f.metadata?.size ?? 0),
+    mimetype: typeof f.metadata?.mimetype === "string" ? f.metadata.mimetype : undefined,
+  });
+  const files: StoredScan[] = [];
   for (const entry of await listAll(userId)) {
     // Folders (one per roll) have no id; files do.
-    if (entry.id) paths.push(`${userId}/${entry.name}`);
-    else for (const file of await listAll(`${userId}/${entry.name}`)) if (file.id) paths.push(`${userId}/${entry.name}/${file.name}`);
+    if (entry.id) files.push(asScan(`${userId}/${entry.name}`, entry));
+    else for (const file of await listAll(`${userId}/${entry.name}`)) if (file.id) files.push(asScan(`${userId}/${entry.name}/${file.name}`, file));
   }
+  return files;
+}
+
+/** Removes scan files, 100 per request. */
+export async function removeScans(paths: string[]): Promise<void> {
+  const bucket = supabase.storage.from("scans");
   for (let i = 0; i < paths.length; i += 100) {
-    const { error } = await bucket.remove(paths.slice(i, i + 100));
+    const batch = paths.slice(i, i + 100);
+    batch.forEach((p) => scanLinks.forget(p));
+    const { error } = await bucket.remove(batch);
     if (error) throw error;
   }
+}
+
+/** Deletes everything in the user's scans folder, including files no frame points at. */
+export async function deleteAllScans(userId: string): Promise<number> {
+  const paths = (await listScanFiles(userId)).map((f) => f.path);
+  await removeScans(paths);
   return paths.length;
+}
+
+/**
+ * Replaces a stored full-size scan with a preview: downloads it once, makes the JPEG preview
+ * and uploads it to the frame's .jpg path. Returns the new path. The old file is left for
+ * the caller to remove once the frame points at the new one.
+ */
+export async function shrinkStoredScan(userId: string, item: ShrinkItem): Promise<string> {
+  const preview = await previewFromUrl(await getScanUrl(item.path));
+  if (!preview) throw new Error("couldn't be turned into a preview here (try on another device or browser)");
+  if ("data" in preview) {
+    return uploadScanData(userId, item.rollId, item.shotId, preview.data, "jpg", "jpeg", preview.data.length);
+  }
+  const small = await (await fetch(preview.uri)).blob();
+  return uploadScanData(userId, item.rollId, item.shotId, small, "jpg", "jpeg", small.size);
 }
 
 // Checks whether each stored scan responds to a HEAD request; this does not verify its contents.

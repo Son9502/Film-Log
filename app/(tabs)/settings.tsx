@@ -10,6 +10,7 @@ import { todayISO } from "@/utils";
 import { buildScanArchive } from "@/utils/exportZip";
 import { exportCurrentLocalSnapshot } from "@/utils/snapshotExport";
 import SyncPanel from "@/components/SyncPanel";
+import { ShrinkScansPanel } from "@/components/ShrinkScansPanel";
 import { themedStyles } from "@/theme/themedStyles";
 import { ACCENTS, FONT_CHOICES, TEXT_SIZES, fontStacks } from "@/theme/appearance";
 import { RESET_WORD, resetConfirmed, resetSummary, resetSummaryLines } from "@/utils/factoryReset";
@@ -282,6 +283,9 @@ export default function SettingsScreen() {
       >
         <Text style={s.signOutText}>Sign out</Text>
       </TouchableOpacity>
+
+      {user && <Text style={[s.sectionLabel, { marginTop: 32 }]}>Cloud storage</Text>}
+      <ShrinkScansPanel />
 
       <Text style={[s.sectionLabel, { marginTop: 32 }]}>Reset</Text>
       {!resetOpen ? (

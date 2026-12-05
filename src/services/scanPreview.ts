@@ -1,4 +1,5 @@
 import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
+import { File, Paths } from "expo-file-system";
 import { PREVIEW_QUALITY, previewSize } from "@/utils/scanPreview";
 
 /** What to upload instead of the original: a local file (phones) or bytes (web). */
@@ -23,5 +24,16 @@ export async function makeScanPreview(input: { uri?: string; data?: Blob | Uint8
   } catch (e) {
     console.warn("Couldn't make a scan preview; uploading the original:", e);
     return null;
+  }
+}
+
+/** Phones: downloads a stored scan to the cache once and makes its preview. */
+export async function previewFromUrl(url: string): Promise<PreviewResult> {
+  const temp = new File(Paths.cache, `shrink_${Date.now()}_${Math.random().toString(36).slice(2)}`);
+  try {
+    const downloaded = await File.downloadFileAsync(url, temp);
+    return await makeScanPreview({ uri: downloaded.uri });
+  } finally {
+    try { if (temp.exists) temp.delete(); } catch { /* cache is cleared by the system anyway */ }
   }
 }

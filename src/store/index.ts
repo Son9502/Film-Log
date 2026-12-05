@@ -1,7 +1,8 @@
 import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppState } from "react-native";
-import { supabase, deleteScan, deleteAllScans } from "@/services/supabase";
+import { supabase, deleteScan, deleteAllScans, removeScans, shrinkStoredScan } from "@/services/supabase";
+import type { ShrinkItem } from "@/utils/shrinkScans";
 import { fetchRollSnapshot, runSyncOp, SyncSetupError } from "@/services/rollSyncApi";
 import { Roll, Camera, Lens, Project, FilmStock, User, Shot, LocationJournal, Walk, WalkStop, WalkCompletion, WalkReview, UserProfile, FilmPurchase, LabDropoff, ChemicalSet, DevBatch } from "@/types";
 import { applyBatchToRolls, fillMissingFromBatches } from "@/utils/chemistry";
@@ -470,6 +471,12 @@ interface FilmLogState {
    * and preferences. Resolves with anything that couldn't be deleted in the cloud.
    */
   resetAllData: () => Promise<string[]>;
+  /**
+   * Settings → Shrink old scans: replaces full-size scans in the cloud with previews.
+   * Each frame is pointed at its preview and synced before the old file is removed.
+   */
+  shrinkScans: (items: ShrinkItem[], onProgress?: (done: number, total: number) => void) =>
+    Promise<{ shrunk: number; originalBytes: number; failed: { path: string; reason: string }[] }>;
 
   addPurchase: (purchase: FilmPurchase) => void;
   updatePurchase: (purchase: FilmPurchase) => void;
@@ -628,6 +635,49 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
     }
     if (get().rollSync.state === "error") problems.push(`rolls: ${get().rollSync.error ?? "sync failed"}`);
     return problems;
+  },
+
+  shrinkScans: async (items, onProgress) => {
+    const { user } = get();
+    if (!user) throw new Error("Sign in to shrink your scans.");
+    const failed: { path: string; reason: string }[] = [];
+    const replaced: { old: string; size: number }[] = [];
+    let shrunk = 0;
+    let originalBytes = 0;
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      onProgress?.(i, items.length);
+      try {
+        const newPath = await shrinkStoredScan(user.id, item);
+        const roll = get().rolls.find((r) => r.id === item.rollId);
+        const shot = roll?.shots.find((sh) => sh.id === item.shotId);
+        // Same path (a big .jpg): the preview has already replaced it.
+        if (newPath !== item.path && shot && shot.scanUri === item.path) {
+          get().updateShot(item.rollId, { ...shot, scanUri: newPath });
+          replaced.push({ old: item.path, size: item.size });
+        }
+        shrunk++;
+        originalBytes += item.size;
+      } catch (e) {
+        failed.push({ path: item.path, reason: e instanceof Error ? e.message : String(e) });
+      }
+    }
+    onProgress?.(items.length, items.length);
+    if (replaced.length > 0) {
+      // Old files go only once the frames pointing at the previews are in the cloud, so
+      // another device never points at a file that's gone.
+      await get().runRollSync();
+      if (get().rollSync.state === "error") {
+        failed.push({ path: "", reason: `Frames didn't sync (${get().rollSync.error ?? "sync failed"}); the old full-size files were kept. Try again later.` });
+      } else {
+        try {
+          await removeScans(replaced.map((r) => r.old));
+        } catch (e) {
+          failed.push({ path: "", reason: `Previews are in use, but removing the old files failed: ${e instanceof Error ? e.message : String(e)}` });
+        }
+      }
+    }
+    return { shrunk, originalBytes, failed };
   },
 
   deleteRolls: (ids) => {
