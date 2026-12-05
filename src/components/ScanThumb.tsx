@@ -49,7 +49,8 @@ export function ScanThumb({ path, style, resizeMode = "contain", onSize }: {
     if (retries.current >= 2) return;
     retries.current++;
     setUrl(null);
-    getScanUrl(path).then((u) => setUrl(u)).catch((error) => fail(error, "Could not refresh scan URL:"));
+    // The remembered link failed to load (expired early or the file changed): get a new one.
+    getScanUrl(path, true).then((u) => setUrl(u)).catch((error) => fail(error, "Could not refresh scan URL:"));
   }
 
   if (missing) {

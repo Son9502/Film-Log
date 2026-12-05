@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { createSignedUrlCache } from "@/utils/signedUrlCache";
 import {
   ImageKind, ScanFileError, checkScanFile, scanContentType, uploadTimeoutMs, withRetry, withTimeout,
 } from "@/utils/scanUploadSafety";
@@ -108,6 +109,7 @@ export async function uploadScanData(
     );
     if (error) throw error;
   });
+  scanLinks.forget(path); // replaced a file at the same path: don't show the old one
   return path;
 }
 
@@ -133,13 +135,21 @@ async function readHead(blob: Blob): Promise<Uint8Array | null> {
   }
 }
 
-export async function getScanUrl(path: string): Promise<string> {
-  const { data, error } = await supabase.storage.from("scans").createSignedUrl(path, 3600);
+// Signed links are remembered while valid, so each scan keeps one URL and is downloaded
+// once per hour at most, not on every render (that used up the bandwidth allowance).
+const scanLinks = createSignedUrlCache(async (path, expiresIn) => {
+  const { data, error } = await supabase.storage.from("scans").createSignedUrl(path, expiresIn);
   if (error) throw error;
   return data.signedUrl;
+});
+
+/** A link to a scan, valid for at least five more minutes. `fresh` gets a new one. */
+export function getScanUrl(path: string, fresh = false): Promise<string> {
+  return scanLinks.get(path, fresh);
 }
 
 export async function deleteScan(path: string): Promise<void> {
+  scanLinks.forget(path);
   const { error } = await supabase.storage.from("scans").remove([path]);
   if (error) throw error;
 }
