@@ -5,9 +5,9 @@ import { Roll, Shot } from "@/types";
 import { getScanUrl } from "@/services/supabase";
 import { frameLensId } from "@/utils/lens";
 
-type Names = { film: (id: string) => string; camera: (id: string) => string; lens?: (id: string) => string | undefined };
+export type Names = { film: (id: string) => string; camera: (id: string) => string; lens?: (id: string) => string | undefined };
 
-type FrameMetadata = {
+export type FrameMetadata = {
   rollId: string;
   rollName: string;
   frame: number;
@@ -81,7 +81,7 @@ function base64ToBytes(value: string): Uint8Array {
   return bytes.slice(0, outputIndex);
 }
 
-function shotMetadata(roll: Roll, shot: Shot, names: Names): FrameMetadata {
+export function shotMetadata(roll: Roll, shot: Shot, names: Names): FrameMetadata {
   return {
     rollId: roll.id,
     rollName: roll.name || roll.id,
@@ -100,7 +100,7 @@ function shotMetadata(roll: Roll, shot: Shot, names: Names): FrameMetadata {
   };
 }
 
-function addExif(jpeg: Uint8Array, metadata: FrameMetadata): Uint8Array {
+export function addExif(jpeg: Uint8Array, metadata: FrameMetadata): Uint8Array {
   const imageData = `data:image/jpeg;base64,${bytesToBase64(jpeg)}`;
   const exif = piexif.load(imageData);
   const imageIfd = exif["0th"] ?? (exif["0th"] = {});
@@ -134,6 +134,12 @@ function addExif(jpeg: Uint8Array, metadata: FrameMetadata): Uint8Array {
   const output = piexif.insert(piexif.dump(exif), imageData);
   const base64 = output.slice(output.indexOf(",") + 1);
   return base64ToBytes(base64);
+}
+
+/** The JPEG with all its metadata removed (camera EXIF, GPS, thumbnails). */
+export function stripExif(jpeg: Uint8Array): Uint8Array {
+  const output = piexif.remove(`data:image/jpeg;base64,${bytesToBase64(jpeg)}`);
+  return base64ToBytes(output.slice(output.indexOf(",") + 1));
 }
 
 export async function buildScanArchive(

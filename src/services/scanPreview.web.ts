@@ -61,3 +61,14 @@ export async function previewFromUrl(url: string): Promise<PreviewResult> {
   if (!response.ok) throw new Error(`download failed (HTTP ${response.status})`);
   return makeScanPreview({ data: new Uint8Array(await response.arrayBuffer()) });
 }
+
+/** Web: a stored scan as JPEG bytes (JPEGs as they are; other formats turned into a preview). */
+export async function storedScanAsJpeg(url: string): Promise<Uint8Array> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`download failed (HTTP ${response.status})`);
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (bytes[0] === 0xff && bytes[1] === 0xd8) return bytes;
+  const preview = await makeScanPreview({ data: bytes });
+  if (!preview || !("data" in preview)) throw new Error("this browser can't open this scan's format (try Safari or the phone app)");
+  return preview.data;
+}
