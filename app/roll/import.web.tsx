@@ -19,11 +19,38 @@ import { useScanImportFrames } from "@/utils/useScanImportFrames";
 import { useKeepAwakeWhile } from "@/utils/useKeepAwakeWhile";
 import { assignScanFrames, framesFromFileNames, identifyScanFiles, planMissingScanFrames } from "@/utils/scanImport";
 import { themedStyles } from "@/theme/themedStyles";
+import { rejectedNotice, sortDroppedFiles } from "@/utils/droppedFiles";
+import { readDrop } from "@/utils/readDrop";
 
 const IMAGE_EXTS = /\.(jpg|jpeg|png|heic|heif|tiff|tif)$/i;
 
 type FileEntry = { id: string; name: string; uri: string; ownedUri?: boolean; ext: string };
 type Assignments = Record<string, number | null>;
+
+/** A ZIP's images as files ready to assign, in file-name order, and how many other files it held. */
+async function unzipScans(buffer: ArrayBuffer, zipName: string): Promise<{ images: Omit<FileEntry, "id">[]; skipped: number }> {
+  let skipped = 0;
+  const unzipped = await new Promise<Record<string, Uint8Array>>((resolve, reject) => {
+    unzip(new Uint8Array(buffer), {
+      filter: (entry) => {
+        const keep = IMAGE_EXTS.test(entry.name) && !entry.name.includes("__MACOSX");
+        if (!keep && !entry.name.endsWith("/")) skipped++;
+        return keep;
+      },
+    }, (err, files) => {
+      if (err) reject(new ScanFileError(`"${zipName}" isn't a readable ZIP. It may be damaged or not a ZIP file.`));
+      else resolve(files);
+    });
+  });
+  const images = Object.entries(unzipped)
+    .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }))
+    .map(([name, data]) => {
+      const ext = name.split(".").pop()?.toLowerCase() ?? "jpg";
+      const uri = URL.createObjectURL(new Blob([new Uint8Array(data)], { type: "image/jpeg" }));
+      return { name, uri, ownedUri: true, ext };
+    });
+  return { images, skipped };
+}
 
 /** Checks the bytes (empty, too big, not an image), then uploads with a timeout and one retry. */
 async function uploadRaw(
@@ -71,6 +98,37 @@ export default function ImportScansScreen() {
   }, [files]);
   useEffect(() => () => { ownedUris.current.forEach((uri) => URL.revokeObjectURL(uri)); }, []);
 
+  // Drag and drop from the desktop: files, a folder or a ZIP, anywhere on the page.
+  const [dragging, setDragging] = useState(false);
+  const [readingDrop, setReadingDrop] = useState(false);
+  const dropRef = useRef<(dt: DataTransfer) => void>(() => {});
+  dropRef.current = (dt) => { if (step === "pick") void importDrop(dt); };
+  useEffect(() => {
+    let depth = 0; // dragenter/dragleave fire for every child element crossed
+    const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes("Files");
+    const enter = (e: DragEvent) => { if (!hasFiles(e)) return; e.preventDefault(); depth++; setDragging(true); };
+    const over = (e: DragEvent) => { if (!hasFiles(e)) return; e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = "copy"; };
+    const leave = (e: DragEvent) => { if (!hasFiles(e)) return; depth = Math.max(0, depth - 1); if (depth === 0) setDragging(false); };
+    // Always caught while this screen is open, so a missed drop never opens the file in the tab.
+    const drop = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      depth = 0;
+      setDragging(false);
+      if (e.dataTransfer) dropRef.current(e.dataTransfer);
+    };
+    window.addEventListener("dragenter", enter);
+    window.addEventListener("dragover", over);
+    window.addEventListener("dragleave", leave);
+    window.addEventListener("drop", drop);
+    return () => {
+      window.removeEventListener("dragenter", enter);
+      window.removeEventListener("dragover", over);
+      window.removeEventListener("drop", drop);
+      window.removeEventListener("dragleave", leave);
+    };
+  }, []);
+
   if (!roll) {
     return (
       <View style={s.center}>
@@ -106,31 +164,9 @@ export default function ImportScansScreen() {
 
       const response = await fetch(zip.uri);
       if (!response.ok) throw new Error(`Could not read the ZIP file (HTTP ${response.status}).`);
-      const buffer = await response.arrayBuffer();
-
-      let skipped = 0;
-      const unzipped = await new Promise<Record<string, Uint8Array>>((resolve, reject) => {
-        unzip(new Uint8Array(buffer), {
-          filter: (entry) => {
-            const keep = IMAGE_EXTS.test(entry.name) && !entry.name.includes("__MACOSX");
-            if (!keep && !entry.name.endsWith("/")) skipped++;
-            return keep;
-          },
-        }, (err, files) => {
-          if (err) reject(new ScanFileError(`"${zip.name}" isn't a readable ZIP. It may be damaged or not a ZIP file.`));
-          else resolve(files);
-        });
-      });
+      const { images, skipped } = await unzipScans(await response.arrayBuffer(), zip.name);
       setNotice(skipped > 0 ? `${skipped} non-image file${skipped === 1 ? "" : "s"} in the ZIP skipped.` : null);
-
-      const imageFiles: FileEntry[] = identifyScanFiles(Object.entries(unzipped)
-        .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }))
-        .map(([name, data]) => {
-          const ext = name.split(".").pop()?.toLowerCase() ?? "jpg";
-          const blob = new Blob([new Uint8Array(data)], { type: "image/jpeg" });
-          const uri = URL.createObjectURL(blob);
-          return { name, uri, ownedUri: true, ext };
-        }));
+      const imageFiles: FileEntry[] = identifyScanFiles(images);
 
       if (imageFiles.length === 0) {
         setError(`"${zip.name}" has no JPEG, PNG, TIFF or HEIC images in it.`);
@@ -142,6 +178,42 @@ export default function ImportScansScreen() {
       setStep("preview");
     } catch (e: unknown) {
       setError(friendlyUploadError(e) || "Failed to read ZIP file.");
+    }
+  }
+
+  async function importDrop(dt: DataTransfer) {
+    setError(null);
+    setNotice(null);
+    setReadingDrop(true);
+    try {
+      const { images, zips, rejected } = sortDroppedFiles(await readDrop(dt));
+      const entries: Omit<FileEntry, "id">[] = images.map((d) => ({
+        name: d.name,
+        uri: URL.createObjectURL(d.file),
+        ownedUri: true,
+        ext: d.name.split(".").pop()?.toLowerCase() ?? "jpg",
+      }));
+      let skippedInZips = 0;
+      for (const zip of zips) {
+        const { images: fromZip, skipped } = await unzipScans(await zip.file.arrayBuffer(), zip.name);
+        entries.push(...fromZip);
+        skippedInZips += skipped;
+      }
+      const notes = [rejectedNotice(rejected), skippedInZips > 0 ? `${skippedInZips} non-image file${skippedInZips === 1 ? "" : "s"} in the ZIP skipped.` : null]
+        .filter(Boolean).join("\n");
+      if (entries.length === 0) {
+        setError(notes || "Nothing to import: drop JPEG, PNG, TIFF or HEIC scans, a folder of them, or a ZIP.");
+        return;
+      }
+      const imageFiles: FileEntry[] = identifyScanFiles(entries);
+      setNotice(notes || null);
+      setFiles(imageFiles);
+      setAssignments(assignScanFrames(imageFiles, frameNumbers));
+      setStep("preview");
+    } catch (e: unknown) {
+      setError(friendlyUploadError(e) || "Couldn't read the dropped files.");
+    } finally {
+      setReadingDrop(false);
     }
   }
 
@@ -282,6 +354,16 @@ export default function ImportScansScreen() {
           matched in file-name order. You can reassign them before uploading. Film Log keeps a preview (about 2,000 px) of each scan; keep your full-size originals.
         </Text>
         {error && <Text style={s.error}>{error}</Text>}
+        <View style={[s.dropZone, dragging && s.dropZoneActive]} accessibilityLabel="Drop scans here">
+          <Text style={[s.dropTitle, dragging && s.dropTitleActive]}>
+            {readingDrop ? "Checking files…" : dragging ? "Drop to check and import" : "Drag scans here"}
+          </Text>
+          <Text style={s.dropSub}>
+            Image files, a whole folder or a ZIP, from your desktop or any folder. Each file is
+            checked first: anything that isn't a JPEG, PNG, TIFF or HEIC scan (or is over 50 MB) is left out, with the reason.
+          </Text>
+        </View>
+        <Text style={s.orText}>or</Text>
         <TouchableOpacity
           style={s.optionBtn}
           onPress={pickZip}
@@ -454,6 +536,15 @@ const s = themedStyles(() => ({
   error: { fontSize: 14, color: "#ff9588", fontFamily: FONTS.sans, marginBottom: 12, lineHeight: 20 },
   muted: { fontSize: 15, color: COLORS.textMuted, fontFamily: FONTS.sans },
 
+  dropZone: {
+    borderRadius: RADIUS.lg, borderWidth: 2, borderStyle: "dashed", borderColor: COLORS.border,
+    backgroundColor: COLORS.bgCard, paddingVertical: 28, paddingHorizontal: 20, alignItems: "center", gap: 8, marginBottom: 4,
+  },
+  dropZoneActive: { borderColor: COLORS.amberLight, backgroundColor: COLORS.bgElevated },
+  dropTitle: { fontSize: 17, color: COLORS.textPrimary, fontFamily: FONTS.sansBold },
+  dropTitleActive: { color: COLORS.amberLight },
+  dropSub: { fontSize: 13, color: COLORS.textMuted, fontFamily: FONTS.sans, textAlign: "center", lineHeight: 19, maxWidth: 520 },
+  orText: { fontSize: 13, color: COLORS.textMuted, fontFamily: FONTS.sans, textAlign: "center", marginVertical: 10 },
   optionBtn: { borderRadius: RADIUS.md,
     borderWidth: 1, borderColor: COLORS.border,
     padding: 16, marginBottom: 12, backgroundColor: COLORS.bgCard,
