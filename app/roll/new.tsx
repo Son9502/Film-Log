@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { STAGE_CHOICES, isValidLoadDate, newRollStage, type RollStage } from "@/utils/rollStage";
 import {
   View, Text, TextInput, TouchableOpacity,
   ScrollView, Modal, FlatList, StyleSheet, Switch,
@@ -120,6 +121,11 @@ export default function NewRollScreen() {
   const [useCustomFrames, setUseCustomFrames] = useState(false);
 
   const [isPublic, setIsPublic] = useState(false);
+  // Where the roll is in the process: new rolls start Shooting, older ones can join part-way.
+  const [stage, setStage] = useState<RollStage>("Shooting");
+  const [loadDate, setLoadDate] = useState("");
+  const today = todayISO();
+  const loadDateBad = stage !== "Shooting" && loadDate.trim() !== "" && !isValidLoadDate(loadDate.trim(), today);
   const [cameraPickerOpen, setCameraPickerOpen] = useState(false);
 
   const selectedCamera = cameras.find((c) => c.id === cameraId);
@@ -129,6 +135,7 @@ export default function NewRollScreen() {
 
   function handleSubmit() {
     if (resolvedFrameCount <= 0) return;
+    if (loadDateBad) return;
     if (!purchase && manualExpiry.trim() && !isValidExpiry(manualExpiry)) return;
     const roll = {
       id: uid(),
@@ -141,10 +148,9 @@ export default function NewRollScreen() {
       expiresAt: expiresAt.trim() || undefined,
       expiryCompStops: compStops || undefined,
       frameCount: resolvedFrameCount,
-      status: "Shooting" as const,
+      ...newRollStage(stage, loadDate.trim(), today),
       shots: [],
       isPublic: SOCIAL_ENABLED && isPublic,
-      loadedAt: todayISO(),
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     } as const;
@@ -313,6 +319,42 @@ export default function NewRollScreen() {
         />
       )}
 
+      {/* Stage */}
+      <Text style={s.label}>Stage</Text>
+      <View style={s.stageList} accessibilityRole="radiogroup">
+        {STAGE_CHOICES.map((c) => {
+          const on = stage === c.status;
+          return (
+            <TouchableOpacity
+              key={c.status}
+              style={[s.stage, on && s.stageOn]}
+              onPress={() => setStage(c.status)}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: on }}
+            >
+              <Text style={[s.stageLabel, on && s.stageLabelOn]}>{c.label}</Text>
+              <Text style={s.stageSub}>{c.sub}</Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+      {stage !== "Shooting" && (
+        <>
+          <Text style={s.label}>Loaded on (optional)</Text>
+          <TextInput
+            style={s.input}
+            value={loadDate}
+            onChangeText={setLoadDate}
+            placeholder={`YYYY-MM-DD, e.g. ${today}`}
+            placeholderTextColor={COLORS.textDim}
+            autoCapitalize="none"
+            autoCorrect={false}
+            accessibilityLabel="Date the roll was loaded"
+          />
+          {loadDateBad && <Text style={s.nameWarning}>Use a date like {today}, not in the future.</Text>}
+        </>
+      )}
+
       {/* Notes */}
       <Text style={s.label}>Notes (optional)</Text>
       <TextInput
@@ -344,7 +386,7 @@ export default function NewRollScreen() {
 
       {/* Submit */}
       <TouchableOpacity style={s.submitBtn} onPress={handleSubmit}>
-        <Text style={s.submitText}>{purchase ? "Load Roll" : "Add Roll"}</Text>
+        <Text style={s.submitText}>{purchase && stage === "Shooting" ? "Load Roll" : "Add Roll"}</Text>
       </TouchableOpacity>
 
       {/* Pickers */}
@@ -386,6 +428,15 @@ const s = themedStyles(() => ({
   pickerSub: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 2 },
   pickerArrow: { fontSize: 20, color: COLORS.textDim },
   segmented: { flexDirection: "row", gap: 8 },
+  stageList: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  stage: {
+    borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bgCard,
+    paddingHorizontal: 12, paddingVertical: 10, flexGrow: 1, flexBasis: "45%",
+  },
+  stageOn: { borderColor: COLORS.amber, backgroundColor: COLORS.amberDim },
+  stageLabel: { fontSize: 14, color: COLORS.textSecondary, fontFamily: FONTS.sansBold },
+  stageLabelOn: { color: COLORS.textPrimary },
+  stageSub: { fontSize: 12, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 2 },
   segment: { borderRadius: RADIUS.sm,
     flex: 1, paddingVertical: 10, alignItems: "center",
     borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bgCard,
