@@ -39,12 +39,15 @@ Only the services above, and only to run Film Log for you. Film Log has no publi
 
 Feedback sent from Help & Feedback opens a GitHub issue, which is public. Please don't include personal details there.
 
+Film advisor (only if you turn it on): each question you ask, the conversation so far and a summary of your log are sent through Film Log's server to Anthropic, whose Claude AI model writes the answer. The summary covers your film stocks, gear, exposures, development and ratings, and your notes only if you allow it. It never includes scans, GPS, place names, roll names, subjects, prices or your email. Film Log's server doesn't keep the conversation; it keeps only a count of how many questions you asked each day, to apply the daily limit.
+
 ## Your choices
 
 - Export: Settings lets you download your scan previews and a snapshot of your log.
 - Factory reset: Settings → Reset removes all your rolls, frames, gear and scans, here and in the cloud, and keeps your account.
 - Delete account: Settings → Delete account removes your account and everything in it, including scans and your profile photo. It happens straight away and cannot be undone. Copies may remain in the service providers' backups for a limited time before they are overwritten.
 - Location: you can turn location access off at any time in your device settings.
+- Film advisor: off until you turn it on; Settings → Film Advisor turns it off again, and its note sharing is a separate switch.
 
 ## Children
 

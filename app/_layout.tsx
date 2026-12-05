@@ -229,6 +229,7 @@ export default function RootLayout() {
         <Stack.Screen name="project/add" options={{ title: "Add Frames", presentation: "modal" }} />
         <Stack.Screen name="help" options={{ title: "Help & Feedback" }} />
         <Stack.Screen name="privacy" options={{ title: "Privacy Policy" }} />
+        <Stack.Screen name="advisor" options={{ title: "Film Advisor" }} />
         <Stack.Screen name="intro" options={{ title: "Welcome", headerShown: false, presentation: "fullScreenModal" }} />
         <Stack.Screen name="auth/reset-password" options={{ title: "Reset Password", headerShown: false }} />
       </Stack>
