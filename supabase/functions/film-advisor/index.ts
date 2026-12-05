@@ -65,6 +65,9 @@ Deno.serve(async (req) => {
   const asUser = createClient(url, anonKey, { global: { headers: { Authorization: authHeader } } });
   const { data: { user } } = await asUser.auth.getUser();
   if (!user) return json(401, { error: "Sign in first." });
+  // With two-factor on, a password-only session can't use the advisor (supabase/27).
+  const { data: mfaOk, error: mfaError } = await asUser.rpc("mfa_ok");
+  if (!mfaError && mfaOk === false) return json(401, { error: "Enter your two-factor code first: sign out and sign in again." });
 
   const body = await req.json().catch(() => null);
   const choice = body?.model as Choice;

@@ -7,7 +7,7 @@ Use a **throwaway account** for anything that deletes data. Make one at sign-up 
 ## 0. Before you start
 
 - [ ] All PRs are merged and Vercel has finished deploying (the site shows the newest changes after a refresh).
-- [ ] In the Supabase SQL Editor, run any scripts you haven't yet, in order: `23`, `24`, `25_projects.sql`, `26_advisor.sql`. Each ends with "Success".
+- [ ] In the Supabase SQL Editor, run any scripts you haven't yet, in order: `23`, `24`, `25_projects.sql`, `26_advisor.sql`, `27_two_factor.sql` (switch on TOTP under Authentication → Multi-Factor first). Each ends with "Success".
 - [ ] Edge Functions are deployed: `delete-account` and `film-advisor` (SETUP.md → Account deletion / Film advisor).
 - [ ] `ANTHROPIC_API_KEY` is set as a Supabase secret, and a monthly spend limit is set in the Anthropic console.
 
@@ -70,6 +70,14 @@ Use a **throwaway account** for anything that deletes data. Make one at sign-up 
 - [ ] Limit: set `ADVISOR_DAILY_LIMIT=2`, redeploy, and ask 3 questions. → The third says you've used today's questions. Set it back afterwards.
 - [ ] Privacy: with notes off, ask "What do my notes say?". → It says it can't see notes. Turn notes on and ask again. → It can.
 - [ ] Supabase → Table Editor → `advisor_usage`. → One row for today with your question count. No conversation text is stored anywhere.
+
+## 7b. Two-factor sign-in (throwaway account; after `27_two_factor.sql`)
+
+- [ ] Settings → **Two-factor sign-in** → Turn on. → A QR code (website) or "Open authenticator app" (phone), and a key.
+- [ ] Scan it, enter the code → **Turn on**. → "Two-factor sign-in is on".
+- [ ] Sign out and in. → After the password, a code screen. A wrong code says it didn't work; the right one opens your data.
+- [ ] Reload the page on the code screen. → Still the code screen, not the app.
+- [ ] Settings → Two-factor → **Turn off…** → Turn off. → The next sign-in asks for no code.
 
 ## 8. Cloud storage
 
