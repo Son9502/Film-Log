@@ -24,6 +24,33 @@ export interface Lens {
   cameraIds?: string[];
 }
 
+/**
+ * A private collection of frames from any rolls, like an album. Either hand-picked
+ * (shotIds, in the owner's order) or "smart": filled by a saved frame search.
+ */
+export interface Project {
+  id: string;
+  title: string;
+  blurb?: string;
+  /** Hand-picked frames, in display order. Ignored for a smart project. */
+  shotIds: string[];
+  /** The frame shown on the card; falls back to the first frame with a scan. */
+  coverShotId?: string;
+  /** Set for a smart project: the frame search that fills it. */
+  smart?: ProjectSmartQuery;
+  /** Device-only: set once this project is known to be in the cloud. Missing from the
+   *  cloud after that means it was deleted on another device. */
+  syncedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProjectSmartQuery {
+  text?: string;
+  minRating?: number;
+  scannedOnly?: boolean;
+}
+
 export interface FilmStock {
   id: string;
   name: string;        // e.g. "Kodak Portra 400"
