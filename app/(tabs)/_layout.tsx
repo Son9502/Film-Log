@@ -2,7 +2,7 @@ import type React from "react";
 import { Tabs } from "expo-router";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useWindowDimensions, type ColorValue } from "react-native";
+import { StyleSheet, View, useWindowDimensions, type ColorValue } from "react-native";
 import { COLORS, SOCIAL_ENABLED, FONTS } from "@/constants";
 import { useLayout } from "@/hooks/useLayout";
 import { CONTENT_MAX_WIDTH, centeringPadding } from "@/utils/layout";
@@ -15,11 +15,20 @@ export default function TabLayout() {
   // Wide windows: a sidebar on the left, and single-column screens kept to a readable width.
   const wide = useLayout() === "wide";
   const { width: windowWidth } = useWindowDimensions();
+  const sidePadding = wide ? centeringPadding(windowWidth, CONTENT_MAX_WIDTH + 2 * 24) : 0;
 
   return (
     <Tabs
       // Wide windows draw their own sidebar (with sign-out); phones use the standard tab bar.
       tabBar={wide ? (props) => <Sidebar {...props} /> : undefined}
+      // Wide windows: only the content below the header is centred, so every header runs the
+      // full width with its title on the left, by the sidebar (as on Rolls).
+      // Rolls uses the full width (list and roll side by side).
+      screenLayout={wide
+        ? ({ children, route }) => (
+            <View style={[styles.centred, route.name !== "index" && { paddingHorizontal: sidePadding }]}>{children}</View>
+          )
+        : undefined}
       screenOptions={{
         tabBarPosition: wide ? "left" : "bottom",
         tabBarLabelPosition: wide ? "beside-icon" : "below-icon",
@@ -57,9 +66,10 @@ export default function TabLayout() {
         // The scene itself stays full width and opaque (inactive tabs sit underneath it);
         // side padding centres the content instead.
         sceneStyle: wide
-          ? { backgroundColor: COLORS.bg, paddingHorizontal: centeringPadding(windowWidth, CONTENT_MAX_WIDTH + 2 * 24) }
+          ? { backgroundColor: COLORS.bg }
           : undefined,
         headerStyle: { backgroundColor: COLORS.bg },
+        headerTitleAlign: "left",
         headerTintColor: COLORS.textPrimary,
         headerTitleStyle: themedText({
           fontFamily: FONTS.sansBold,
@@ -130,3 +140,7 @@ export default function TabLayout() {
 function TabIcon({ name, color }: { name: React.ComponentProps<typeof MaterialCommunityIcons>["name"]; color: ColorValue }) {
   return <MaterialCommunityIcons name={name} size={22} color={color as string} />;
 }
+
+const styles = StyleSheet.create({
+  centred: { flex: 1 },
+});
