@@ -3,8 +3,9 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppState } from "react-native";
 import { supabase, deleteScan, deleteAllScans } from "@/services/supabase";
 import { fetchRollSnapshot, runSyncOp, SyncSetupError } from "@/services/rollSyncApi";
-import { Roll, Camera, Lens, FilmStock, User, Shot, LocationJournal, Walk, WalkStop, WalkCompletion, WalkReview, UserProfile, FilmPurchase, LabDropoff, ChemicalSet, DevBatch } from "@/types";
+import { Roll, Camera, Lens, Project, FilmStock, User, Shot, LocationJournal, Walk, WalkStop, WalkCompletion, WalkReview, UserProfile, FilmPurchase, LabDropoff, ChemicalSet, DevBatch } from "@/types";
 import { applyBatchToRolls, fillMissingFromBatches } from "@/utils/chemistry";
+import { mergeProjects } from "@/utils/projects";
 import { DEFAULT_CAMERAS, DEFAULT_FILM_STOCKS, normalizeStatus } from "@/constants";
 import { computeBadgeStats, computeBadgeNotifications, AppNotification } from "@/utils/badges";
 import { uid } from "@/utils";
@@ -21,6 +22,7 @@ const KEYS = {
   rolls: "filmlog:rolls",
   cameras: "filmlog:cameras",
   lenses: "filmlog:lenses",
+  projects: "filmlog:projects",
   filmStocks: "filmlog:filmStocks",
   userId: "filmlog:userId",
   journals: "filmlog:journals",
@@ -96,6 +98,21 @@ const cameraRow = (c: Camera, userId: string) => ({ id: c.id, user_id: userId, n
 const lensRow = (l: Lens, userId: string) => ({ id: l.id, user_id: userId, name: l.name, camera_ids: l.cameraIds ?? [] });
 const dbToCamera = (r: any): Camera => ({ id: r.id, name: r.name, isCustom: true, lensId: r.lens_id ?? undefined });
 const dbToLens = (r: any): Lens => ({ id: r.id, name: r.name, cameraIds: Array.isArray(r.camera_ids) && r.camera_ids.length ? r.camera_ids : undefined });
+// Projects (supabase/25): the newer copy wins (mergeProjects).
+const markProjectSynced = (id: string) => {
+  const at = new Date().toISOString();
+  useFilmLogStore.setState((s) => ({ projects: s.projects.map((p) => (p.id === id ? { ...p, syncedAt: at } : p)) }));
+  void useFilmLogStore.getState().persist();
+};
+const projectRow = (p: Project, userId: string) => ({
+  id: p.id, user_id: userId, title: p.title, blurb: p.blurb ?? null, shot_ids: p.shotIds,
+  cover_shot_id: p.coverShotId ?? null, smart: p.smart ?? null, created_at: p.createdAt, updated_at: p.updatedAt,
+});
+const dbToProject = (r: any): Project => ({
+  id: r.id, title: r.title, blurb: r.blurb ?? undefined, shotIds: Array.isArray(r.shot_ids) ? r.shot_ids : [],
+  coverShotId: r.cover_shot_id ?? undefined, smart: r.smart && typeof r.smart === "object" ? r.smart : undefined,
+  createdAt: r.created_at, updatedAt: r.updated_at,
+});
 const GEAR_OPTIONAL: Record<"cameras" | "lenses", string[]> = { cameras: ["lens_id"], lenses: ["camera_ids"] };
 
 /**
@@ -407,6 +424,8 @@ interface FilmLogState {
   cameras: Camera[];
   /** Gear → Lenses. All user-added; synced to the lenses table (supabase/22). */
   lenses: Lens[];
+  /** Rolls tab → Projects. Synced to the projects table (supabase/25). */
+  projects: Project[];
   filmStocks: FilmStock[];
   journals: LocationJournal[];
   personalWalks: Walk[];
@@ -479,6 +498,9 @@ interface FilmLogState {
   addLens: (lens: Lens) => void;
   updateLens: (lens: Lens) => void;
   deleteLens: (id: string) => void;
+  addProject: (project: Project) => void;
+  updateProject: (project: Project) => void;
+  deleteProject: (id: string) => void;
   addFilmStock: (stock: FilmStock) => void;
   updateFilmStock: (stock: FilmStock) => void;
   deleteFilmStock: (id: string) => void;
@@ -525,6 +547,7 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
   batches: [],
   cameras: DEFAULT_CAMERAS,
   lenses: [],
+  projects: [],
   filmStocks: DEFAULT_FILM_STOCKS,
   journals: [],
   personalWalks: [],
@@ -585,14 +608,14 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
     // On this device: rolls go through sync (frames, scans and other devices follow);
     // everything else is cleared outright.
     set({
-      rolls: [], purchases: [], dropoffs: [], chemSets: [], batches: [], journals: [], lenses: [],
+      rolls: [], purchases: [], dropoffs: [], chemSets: [], batches: [], journals: [], lenses: [], projects: [],
       cameras: DEFAULT_CAMERAS, filmStocks: DEFAULT_FILM_STOCKS, syncNotices: [],
     });
     await get().persist();
     if (!user) return [];
     const problems: string[] = [];
     // Batches before the chemical sets they used; a missing table (script not run) is fine.
-    for (const table of ["dev_batches", "chemical_sets", "lab_dropoffs", "film_purchases", "location_journals", "lenses", "cameras", "film_stocks"]) {
+    for (const table of ["projects", "dev_batches", "chemical_sets", "lab_dropoffs", "film_purchases", "location_journals", "lenses", "cameras", "film_stocks"]) {
       const { error } = await supabase.from(table).delete().eq("user_id", user.id);
       if (error && !/schema cache|does not exist/i.test(error.message)) problems.push(`${table}: ${error.message}`);
     }
@@ -878,6 +901,41 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
     if (user) {
       supabase.from("lenses").delete().eq("id", id)
         .then(({ error }) => { if (error) console.warn("deleteLens sync:", error.message); });
+    }
+  },
+
+  // Projects sync like lenses. Before supabase/25 runs the table is missing; projects stay
+  // on this device and are uploaded at the next sync.
+  addProject: (project) => {
+    set((s) => ({ projects: [project, ...s.projects] }));
+    get().persist();
+    const { user } = get();
+    if (user) {
+      supabase.from("projects").insert(projectRow(project, user.id))
+        .then(({ error }) => {
+          if (error) { console.warn("addProject sync (run supabase/25_projects.sql?):", error.message); return; }
+          markProjectSynced(project.id);
+        });
+    }
+  },
+
+  updateProject: (project) => {
+    set((s) => ({ projects: s.projects.map((p) => (p.id === project.id ? project : p)) }));
+    get().persist();
+    const { user } = get();
+    if (user) {
+      supabase.from("projects").upsert(projectRow(project, user.id))
+        .then(({ error }) => { if (error) console.warn("updateProject sync:", error.message); });
+    }
+  },
+
+  deleteProject: (id) => {
+    set((s) => ({ projects: s.projects.filter((p) => p.id !== id) }));
+    get().persist();
+    const { user } = get();
+    if (user) {
+      supabase.from("projects").delete().eq("id", id)
+        .then(({ error }) => { if (error) console.warn("deleteProject sync:", error.message); });
     }
   },
 
@@ -1242,8 +1300,8 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
   // account signs in on this device.
   clearAllData: () => {
     if (get().unsyncedRollChanges() > 0) throw new Error(ACCOUNT_SWITCH_BLOCKED_MESSAGE);
-    set({ rolls: [], purchases: [], dropoffs: [], chemSets: [], batches: [], cameras: DEFAULT_CAMERAS, lenses: [], filmStocks: DEFAULT_FILM_STOCKS, journals: [], personalWalks: [], communityWalks: [], completions: [], myReviews: [], walkReviews: [], myProfile: null, user: null, notifications: [], shownProgressNudges: [], rollRealtimeStatus: null, rollSyncMeta: emptyMeta(), rollSyncOwner: null, rollSync: { state: "idle" }, syncConflicts: [], syncNotices: [] });
-    AsyncStorage.multiRemove([KEYS.rolls, KEYS.purchases, KEYS.dropoffs, KEYS.chemSets, KEYS.batches, KEYS.cameras, KEYS.lenses, KEYS.filmStocks, KEYS.journals, KEYS.personalWalks, KEYS.completions, KEYS.myReviews, KEYS.userId, KEYS.shownNudges, KEYS.rollSyncMeta]);
+    set({ rolls: [], purchases: [], dropoffs: [], chemSets: [], batches: [], cameras: DEFAULT_CAMERAS, lenses: [], projects: [], filmStocks: DEFAULT_FILM_STOCKS, journals: [], personalWalks: [], communityWalks: [], completions: [], myReviews: [], walkReviews: [], myProfile: null, user: null, notifications: [], shownProgressNudges: [], rollRealtimeStatus: null, rollSyncMeta: emptyMeta(), rollSyncOwner: null, rollSync: { state: "idle" }, syncConflicts: [], syncNotices: [] });
+    AsyncStorage.multiRemove([KEYS.rolls, KEYS.purchases, KEYS.dropoffs, KEYS.chemSets, KEYS.batches, KEYS.cameras, KEYS.lenses, KEYS.projects, KEYS.filmStocks, KEYS.journals, KEYS.personalWalks, KEYS.completions, KEYS.myReviews, KEYS.userId, KEYS.shownNudges, KEYS.rollSyncMeta]);
   },
 
   // ── Supabase sync ──────────────────────────────────────────────────────────
@@ -1432,6 +1490,21 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
         }
       }
 
+      // Projects: the newer copy of each wins; ones only on this device are uploaded.
+      const projectsRes = await supabase.from("projects").select("*").eq("user_id", userId);
+      if (!projectsRes.error) {
+        const { projects, upload } = mergeProjects(get().projects, (projectsRes.data ?? []).map(dbToProject), new Date().toISOString());
+        set({ projects });
+        get().persist();
+        if (upload.length > 0) {
+          supabase.from("projects").upsert(upload.map((p) => projectRow(p, userId)))
+            .then(({ error }) => {
+              if (error) { console.warn("Uploading projects failed:", error.message); return; }
+              upload.forEach((p) => markProjectSynced(p.id));
+            });
+        }
+      }
+
       if (camerasRes.error || stocksRes.error) {
         console.error("syncFromSupabase query error:", camerasRes.error ?? stocksRes.error);
         return;
@@ -1587,6 +1660,7 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
         AsyncStorage.getItem(KEYS.rollSyncMeta),
       ]);
       const lensesRaw = await AsyncStorage.getItem(KEYS.lenses);
+      const projectsRaw = await AsyncStorage.getItem(KEYS.projects);
       const syncSaved = syncRaw ? JSON.parse(syncRaw) as { owner: string | null; meta: SyncMeta } : null;
       const preferences = preferencesRaw ? JSON.parse(preferencesRaw) as Partial<{ temperatureUnit: TemperatureUnit; distanceUnit: DistanceUnit; appearance: unknown }> : {};
       set({
@@ -1598,6 +1672,7 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
         // Built-ins always come from the code (so renames apply); stored copies are ignored.
         cameras: [...DEFAULT_CAMERAS, ...(camerasRaw ? (JSON.parse(camerasRaw) as Camera[]).filter((c) => c.isCustom) : [])],
         lenses: lensesRaw ? JSON.parse(lensesRaw) as Lens[] : [],
+        projects: projectsRaw ? JSON.parse(projectsRaw) as Project[] : [],
         filmStocks: stocksRaw ? withDefaultProcesses(JSON.parse(stocksRaw)) : DEFAULT_FILM_STOCKS,
         journals: journalsRaw ? JSON.parse(journalsRaw) : [],
         personalWalks: walksRaw ? JSON.parse(walksRaw) : [],
@@ -1619,7 +1694,7 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
   },
 
   persist: async () => {
-    const { rolls, purchases, dropoffs, chemSets, batches, cameras, lenses, filmStocks, journals, personalWalks, completions, myReviews, shownProgressNudges, temperatureUnit, distanceUnit, appearance } = get();
+    const { rolls, purchases, dropoffs, chemSets, batches, cameras, lenses, projects, filmStocks, journals, personalWalks, completions, myReviews, shownProgressNudges, temperatureUnit, distanceUnit, appearance } = get();
     try {
       await Promise.all([
         AsyncStorage.setItem(KEYS.rolls, JSON.stringify(rolls)),
@@ -1629,6 +1704,7 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
         AsyncStorage.setItem(KEYS.purchases, JSON.stringify(purchases)),
         AsyncStorage.setItem(KEYS.cameras, JSON.stringify(cameras)),
         AsyncStorage.setItem(KEYS.lenses, JSON.stringify(lenses)),
+        AsyncStorage.setItem(KEYS.projects, JSON.stringify(projects)),
         AsyncStorage.setItem(KEYS.filmStocks, JSON.stringify(filmStocks)),
         AsyncStorage.setItem(KEYS.journals, JSON.stringify(journals)),
         AsyncStorage.setItem(KEYS.personalWalks, JSON.stringify(personalWalks)),

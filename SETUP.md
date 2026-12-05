@@ -68,6 +68,7 @@ Run everything below in Supabase Dashboard → SQL Editor, **in this order**:
 21. [`supabase/22_lenses.sql`](supabase/22_lenses.sql): a lens list in Gear and a lens on rolls and frames (until it runs, lenses stay on the device, and rolls or frames with a lens wait there too); `supabase/tests/lenses.sql` checks lenses are private to their owner
 22. [`supabase/23_lens_cameras.sql`](supabase/23_lens_cameras.sql): the cameras a lens is used with, and a camera's usual or built-in lens (until it runs, these details stay on the device)
 23. [`supabase/24_account_deletion.sql`](supabase/24_account_deletion.sql): makes rolls, frames, cameras and film stocks follow a deleted user (`ON DELETE CASCADE`), so deleting a user in the dashboard works
+24. [`supabase/25_projects.sql`](supabase/25_projects.sql): projects, private collections of frames (until it runs, projects stay on the device and upload at the next sync); `supabase/tests/projects.sql` checks they're private to their owner.
 
 ### Account deletion (Edge Function)
 
