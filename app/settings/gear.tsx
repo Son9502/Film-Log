@@ -6,6 +6,8 @@ import {
 import { useFilmLogStore } from "@/store";
 import { COLORS, FONTS, RADIUS } from "@/constants";
 import { uid, pickableCameras } from "@/utils";
+import Dropdown from "@/components/Dropdown";
+import { lensChoices, lensName } from "@/utils/lens";
 import { Camera, DevProcess, FilmStock, Lens } from "@/types";
 import { DEV_PROCESSES, matchFilm } from "@/utils/filmMatch";
 import { themedStyles } from "@/theme/themedStyles";
@@ -15,19 +17,22 @@ import { themedStyles } from "@/theme/themedStyles";
 function CameraModal({
   visible,
   initial,
+  lenses,
   onSave,
   onClose,
 }: {
   visible: boolean;
   initial?: Camera;
+  lenses: Lens[];
   onSave: (c: Camera) => void;
   onClose: () => void;
 }) {
   const [name, setName] = useState(initial?.name ?? "");
+  const [lensId, setLensId] = useState<string | undefined>(initial?.lensId);
 
   function handleSave() {
     if (!name.trim()) return;
-    onSave({ id: initial?.id ?? uid(), name: name.trim(), isCustom: true });
+    onSave({ id: initial?.id ?? uid(), name: name.trim(), isCustom: true, lensId });
     onClose();
   }
 
@@ -45,6 +50,17 @@ function CameraModal({
             placeholderTextColor={COLORS.textDim}
             autoFocus
           />
+          {lenses.length > 0 && (
+            <>
+              <Text style={m.label}>Usual or built-in lens</Text>
+              <Dropdown
+                items={[{ id: "none", label: "No usual lens" }, ...lensChoices(lenses, initial?.id)]}
+                selectedId={lensId ?? "none"}
+                onSelect={(i) => setLensId(i.id === "none" ? undefined : i.id)}
+              />
+              <Text style={m.hint}>New rolls on this camera start with this lens. Useful for fixed-lens cameras.</Text>
+            </>
+          )}
           <View style={m.actions}>
             <TouchableOpacity style={m.btnSecondary} onPress={onClose}>
               <Text style={m.btnSecondaryText}>Cancel</Text>
@@ -64,19 +80,25 @@ function CameraModal({
 function LensModal({
   visible,
   initial,
+  cameras,
   onSave,
   onClose,
 }: {
   visible: boolean;
   initial?: Lens;
+  /** Cameras to offer under "Used with". */
+  cameras: Camera[];
   onSave: (l: Lens) => void;
   onClose: () => void;
 }) {
   const [name, setName] = useState(initial?.name ?? "");
+  const [cameraIds, setCameraIds] = useState<string[]>(initial?.cameraIds ?? []);
+  const toggleCamera = (id: string) =>
+    setCameraIds((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
 
   function handleSave() {
     if (!name.trim()) return;
-    onSave({ id: initial?.id ?? uid(), name: name.trim() });
+    onSave({ id: initial?.id ?? uid(), name: name.trim(), cameraIds: cameraIds.length ? cameraIds : undefined });
     onClose();
   }
 
@@ -95,6 +117,28 @@ function LensModal({
             autoFocus
             onSubmitEditing={handleSave}
           />
+          {cameras.length > 0 && (
+            <>
+              <Text style={m.label}>Used with (optional)</Text>
+              <View style={m.chips}>
+                {cameras.map((c) => {
+                  const on = cameraIds.includes(c.id);
+                  return (
+                    <TouchableOpacity
+                      key={c.id}
+                      style={[m.chip, on && m.chipOn]}
+                      onPress={() => toggleCamera(c.id)}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: on }}
+                    >
+                      <Text style={[m.chipText, on && m.chipTextOn]}>{c.name}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+              <Text style={m.hint}>Shown first when you pick a lens for a roll on these cameras. Leave empty for any camera.</Text>
+            </>
+          )}
           <View style={m.actions}>
             <TouchableOpacity style={m.btnSecondary} onPress={onClose}>
               <Text style={m.btnSecondaryText}>Cancel</Text>
@@ -205,7 +249,10 @@ export default function GearScreen() {
       {cameraChoices.length === 0 && <Text style={s.rowLabel}>No cameras yet. Add the ones you shoot with.</Text>}
       {cameraChoices.map((c) => (
         <View key={c.id} style={s.row}>
-          <Text style={s.rowLabel}>{c.name}</Text>
+          <View style={s.rowText}>
+            <Text style={s.rowLabel}>{c.name}</Text>
+            {lensName(lenses, c.lensId) && <Text style={s.rowSub}>Lens: {lensName(lenses, c.lensId)}</Text>}
+          </View>
           {c.isCustom ? (
             confirmDelete?.type === "camera" && confirmDelete.id === c.id ? (
               <View style={s.rowActions}>
@@ -243,7 +290,14 @@ export default function GearScreen() {
       )}
       {lenses.map((l) => (
         <View key={l.id} style={s.row}>
-          <Text style={s.rowLabel}>{l.name}</Text>
+          <View style={s.rowText}>
+            <Text style={s.rowLabel}>{l.name}</Text>
+            {l.cameraIds && l.cameraIds.length > 0 && (
+              <Text style={s.rowSub}>
+                Used with {l.cameraIds.map((id) => cameras.find((c) => c.id === id)?.name ?? "a deleted camera").join(", ")}
+              </Text>
+            )}
+          </View>
           {confirmDelete?.type === "lens" && confirmDelete.id === l.id ? (
             <View style={s.rowActions}>
               <Text style={s.confirmText}>Delete?</Text>
@@ -313,6 +367,7 @@ export default function GearScreen() {
         key={`camera-${cameraModal.open ? cameraModal.target?.id ?? "new" : "closed"}`}
         visible={cameraModal.open}
         initial={cameraModal.target}
+        lenses={lenses}
         onSave={(c) => cameraModal.target ? updateCamera(c) : addCamera(c)}
         onClose={() => setCameraModal({ open: false })}
       />
@@ -320,6 +375,7 @@ export default function GearScreen() {
         key={`lens-${lensModal.open ? lensModal.target?.id ?? "new" : "closed"}`}
         visible={lensModal.open}
         initial={lensModal.target}
+        cameras={cameraChoices}
         onSave={(l) => lensModal.target ? updateLens(l) : addLens(l)}
         onClose={() => setLensModal({ open: false })}
       />
@@ -350,6 +406,7 @@ const s = themedStyles(() => ({
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
     paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: COLORS.borderSubtle,
   },
+  rowText: { flex: 1, minWidth: 0, paddingRight: 8 },
   rowLabel: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.sans },
   rowSub: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 2 },
   rowActions: { flexDirection: "row", gap: 12 },

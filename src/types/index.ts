@@ -12,12 +12,16 @@ export interface Camera {
   id: string;
   name: string;        // e.g. "Nikon FE"
   isCustom: boolean;
+  /** The camera's built-in or usual lens: new rolls on it start with this lens. */
+  lensId?: string;
 }
 
 /** A lens from Gear. Rolls have a default lens; a frame can name another (a mid-roll swap). */
 export interface Lens {
   id: string;
   name: string;        // e.g. "Nikkor 50mm f/1.4"
+  /** Cameras it's used with; empty or missing means any camera. */
+  cameraIds?: string[];
 }
 
 export interface FilmStock {

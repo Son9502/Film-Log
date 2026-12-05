@@ -64,7 +64,7 @@ async function loadMissingGear(userId: string): Promise<void> {
     useFilmLogStore.setState((cur) => ({
       cameras: [...cur.cameras, ...((cams?.data ?? []) as any[])
         .filter((c) => !cur.cameras.some((x) => x.id === c.id))
-        .map((c) => ({ id: c.id, name: c.name, isCustom: true }))],
+        .map(dbToCamera)],
       filmStocks: [...cur.filmStocks, ...((stocks?.data ?? []) as any[])
         .filter((f) => !cur.filmStocks.some((x) => x.id === f.id))
         .map(dbToFilmStock)],
@@ -89,6 +89,30 @@ async function saveFilmStocks(mode: "insert" | "upsert", stocks: FilmStock[], us
 }
 
 const dbToFilmStock = (r: any): FilmStock => ({ id: r.id, name: r.name, iso: r.iso, isCustom: true, process: r.process ?? undefined });
+
+// Cameras and lenses: rows, and their fields added by supabase/23 (a camera's usual lens,
+// the cameras a lens is used with).
+const cameraRow = (c: Camera, userId: string) => ({ id: c.id, user_id: userId, name: c.name, lens_id: c.lensId ?? null });
+const lensRow = (l: Lens, userId: string) => ({ id: l.id, user_id: userId, name: l.name, camera_ids: l.cameraIds ?? [] });
+const dbToCamera = (r: any): Camera => ({ id: r.id, name: r.name, isCustom: true, lensId: r.lens_id ?? undefined });
+const dbToLens = (r: any): Lens => ({ id: r.id, name: r.name, cameraIds: Array.isArray(r.camera_ids) && r.camera_ids.length ? r.camera_ids : undefined });
+const GEAR_OPTIONAL: Record<"cameras" | "lenses", string[]> = { cameras: ["lens_id"], lenses: ["camera_ids"] };
+
+/**
+ * Saves camera or lens rows. Before supabase/23 runs, the database rejects the new
+ * columns ("column not found"); the rows are then saved without them, and those details
+ * stay on this device until the script runs.
+ */
+async function saveGear(table: "cameras" | "lenses", op: "insert" | "upsert", rows: Record<string, unknown>[]) {
+  const run = (r: Record<string, unknown>[]) => (op === "insert" ? supabase.from(table).insert(r) : supabase.from(table).upsert(r));
+  const res = await run(rows);
+  if (res.error && (res.error.code === "PGRST204" || /column/i.test(res.error.message))) {
+    const optional = GEAR_OPTIONAL[table];
+    return run(rows.map((row) => Object.fromEntries(Object.entries(row).filter(([k]) => !optional.includes(k)))));
+  }
+  return res;
+}
+
 
 /** Stored copies of the default stocks predate `process`; fill it in from the defaults. */
 const withDefaultProcesses = (stocks: FilmStock[]): FilmStock[] =>
@@ -761,7 +785,7 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
       if (newShownKeys.length > 0) AsyncStorage.setItem(KEYS.shownNudges, JSON.stringify([...shownProgressNudges, ...newShownKeys]));
     }
     if (user) {
-      supabase.from("cameras").insert({ id: camera.id, user_id: user.id, name: camera.name })
+      saveGear("cameras", "insert", [cameraRow(camera, user.id)])
         .then(({ error }) => { if (error) console.error("addCamera sync:", error); });
     }
   },
@@ -771,7 +795,7 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
     get().persist();
     const { user } = get();
     if (user) {
-      supabase.from("cameras").upsert({ id: camera.id, user_id: user.id, name: camera.name })
+      saveGear("cameras", "upsert", [cameraRow(camera, user.id)])
         .then(({ error }) => { if (error) console.error("updateCamera sync:", error); });
     }
   },
@@ -793,7 +817,7 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
     get().persist();
     const { user } = get();
     if (user) {
-      supabase.from("lenses").insert({ id: lens.id, user_id: user.id, name: lens.name })
+      saveGear("lenses", "insert", [lensRow(lens, user.id)])
         .then(({ error }) => { if (error) console.warn("addLens sync (run supabase/22_lenses.sql?):", error.message); });
     }
   },
@@ -803,7 +827,7 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
     get().persist();
     const { user } = get();
     if (user) {
-      supabase.from("lenses").upsert({ id: lens.id, user_id: user.id, name: lens.name })
+      saveGear("lenses", "upsert", [lensRow(lens, user.id)])
         .then(({ error }) => { if (error) console.warn("updateLens sync:", error.message); });
     }
   },
@@ -1356,11 +1380,15 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
       // (before supabase/22 runs, the table is missing and the query fails; keep what's here).
       const lensesRes = await supabase.from("lenses").select("*").eq("user_id", userId);
       if (!lensesRes.error) {
-        const remote: Lens[] = (lensesRes.data ?? []).map((r: any) => ({ id: r.id, name: r.name }));
+        // Keep camera links made on this device if the cloud has no column for them yet (before supabase/23).
+        const remote: Lens[] = (lensesRes.data ?? []).map((r: any) => {
+          const l = dbToLens(r);
+          return "camera_ids" in r ? l : { ...l, cameraIds: get().lenses.find((x) => x.id === l.id)?.cameraIds };
+        });
         const localOnly = get().lenses.filter((l) => !remote.some((r) => r.id === l.id));
         set({ lenses: [...remote, ...localOnly] });
         if (localOnly.length > 0) {
-          supabase.from("lenses").upsert(localOnly.map((l) => ({ id: l.id, user_id: userId, name: l.name })))
+          saveGear("lenses", "upsert", localOnly.map((l) => lensRow(l, userId)))
             .then(({ error }) => { if (error) console.warn("Uploading lenses failed:", error.message); });
         }
       }
@@ -1370,9 +1398,11 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
         return;
       }
 
-      const customCameras: Camera[] = (camerasRes.data ?? []).map((r: any) => ({
-        id: r.id, name: r.name, isCustom: true,
-      }));
+      // Keep a camera's usual lens set on this device if the cloud has no column for it yet (before supabase/23).
+      const customCameras: Camera[] = (camerasRes.data ?? []).map((r: any) => {
+        const c = dbToCamera(r);
+        return "lens_id" in r ? c : { ...c, lensId: get().cameras.find((x) => x.id === c.id)?.lensId };
+      });
       const customStocks: FilmStock[] = (stocksRes.data ?? []).map(dbToFilmStock);
 
       let journals = get().journals;
@@ -1468,7 +1498,7 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
           ? supabase.from("dev_batches").upsert(batches.map((b) => batchToDb(b, userId)))
           : Promise.resolve(),
         customCameras.length > 0
-          ? supabase.from("cameras").upsert(customCameras.map((c) => ({ id: c.id, user_id: userId, name: c.name })))
+          ? saveGear("cameras", "upsert", customCameras.map((c) => cameraRow(c, userId)))
           : Promise.resolve(),
         customStocks.length > 0
           ? saveFilmStocks("upsert", customStocks, userId)
