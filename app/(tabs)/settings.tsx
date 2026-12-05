@@ -332,7 +332,7 @@ export default function SettingsScreen() {
       ) : (
         <View style={s.resetPanel}>
           <Text style={s.resetTitle}>This permanently deletes:</Text>
-          <Text style={s.resetLine}>• Your account ({user?.email}) and profile</Text>
+          <Text style={s.resetLine}>• Your account ({user?.email}), profile and profile photo</Text>
           {resetLines.map((l) => <Text key={l} style={s.resetLine}>• {l}</Text>)}
           <Text style={s.resetNote}>
             It can't be undone, and you'll be signed out. Export first with Export Data and Export Scans above if you want a copy.

@@ -68,6 +68,15 @@ Deno.serve(async (req) => {
     return json(500, { error: `Couldn't delete your scans: ${e instanceof Error ? e.message : String(e)}` });
   }
 
+  // Profile photo (public avatars bucket, avatars/<user id>/avatar.<ext>).
+  const avatars = admin.storage.from("avatars");
+  const { data: avatarFiles } = await avatars.list(user.id, { limit: 100 });
+  const avatarPaths = (avatarFiles ?? []).filter((f) => f.id).map((f) => `${user.id}/${f.name}`);
+  if (avatarPaths.length > 0) {
+    const { error } = await avatars.remove(avatarPaths);
+    if (error) return json(500, { error: `Couldn't delete your profile photo: ${error.message}` });
+  }
+
   // 2. Rows. Explicit, so it works even before supabase/24 adds ON DELETE CASCADE.
   for (const table of TABLES) {
     const { error } = await admin.from(table).delete().eq("user_id", user.id);
