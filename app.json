@@ -10,9 +10,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.sotieojo.filmlog",
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "Film Log uses your location to tag shoot locations on rolls and frames.",
-        "NSPhotoLibraryUsageDescription": "Film Log needs access to your photos to import scans.",
-        "NSCameraUsageDescription": "Film Log uses your camera to capture reference shots."
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
@@ -29,8 +27,24 @@
     },
     "plugins": [
       "expo-router",
-      "expo-location",
-      "expo-image-picker",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Film Log uses your location to tag shoot locations on rolls and frames.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "motionUsagePermission": false,
+          "locationFullAccuracyPermission": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Film Log needs access to your photos to import scans.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
       "expo-font",
       "expo-sharing",
       "expo-status-bar",

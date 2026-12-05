@@ -224,6 +224,9 @@ export default function RootLayout() {
         <Stack.Screen name="profile/[userId]" options={{ title: "Profile" }} />
         <Stack.Screen name="auth/login" options={{ title: "Account", headerShown: false }} />
         <Stack.Screen name="auth/signup" options={{ title: "Create Account", headerShown: false }} />
+        <Stack.Screen name="project/[id]" options={{ title: "Project" }} />
+        <Stack.Screen name="project/edit" options={{ title: "New Project", presentation: "modal" }} />
+        <Stack.Screen name="project/add" options={{ title: "Add Frames", presentation: "modal" }} />
         <Stack.Screen name="help" options={{ title: "Help & Feedback" }} />
         <Stack.Screen name="privacy" options={{ title: "Privacy Policy" }} />
         <Stack.Screen name="intro" options={{ title: "Welcome", headerShown: false, presentation: "fullScreenModal" }} />

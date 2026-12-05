@@ -13,6 +13,7 @@ import { filterRolls, RollFilters } from "@/utils/rollFilter";
 import Dropdown from "@/components/Dropdown";
 import { RollDetail } from "@/components/RollDetail";
 import { FrameSearch } from "@/components/FrameSearch";
+import { ProjectList } from "@/components/ProjectList";
 import { toggleSelected } from "@/utils/frameSelection";
 import { deleteRollsConfirmText, pruneRollSelection } from "@/utils/rollSelection";
 import { useLayout } from "@/hooks/useLayout";
@@ -27,8 +28,8 @@ export default function RollsScreen() {
   // Wide windows show the list and the open roll side by side.
   const wide = useLayout() === "wide";
   const [chosenRollId, setChosenRollId] = useState<string | null>(null);
-  // Rolls, or one search across every frame on every roll.
-  const [mode, setMode] = useState<"rolls" | "frames">("rolls");
+  // Rolls, one search across every frame on every roll, or projects (collections of frames).
+  const [mode, setMode] = useState<"rolls" | "frames" | "projects">("rolls");
   // A frame opened from frame search (wide windows open it beside the list).
   const [openFrameId, setOpenFrameId] = useState<string | null>(null);
   // Selecting rolls to delete several at once
@@ -169,9 +170,9 @@ export default function RollsScreen() {
         ))}
       </View>
 
-      {/* Rolls | Frames */}
+      {/* Rolls | Frames | Projects */}
       <View style={s.modeRow} accessibilityRole="tablist">
-        {(["rolls", "frames"] as const).map((m) => (
+        {(["rolls", "frames", "projects"] as const).map((m) => (
           <TouchableOpacity
             key={m}
             style={[s.modeBtn, mode === m && s.modeBtnOn]}
@@ -179,12 +180,14 @@ export default function RollsScreen() {
             accessibilityRole="tab"
             accessibilityState={{ selected: mode === m }}
           >
-            <Text style={[s.modeText, mode === m && s.modeTextOn]}>{m === "rolls" ? "Rolls" : "Frames"}</Text>
+            <Text style={[s.modeText, mode === m && s.modeTextOn]}>{m === "rolls" ? "Rolls" : m === "frames" ? "Frames" : "Projects"}</Text>
           </TouchableOpacity>
         ))}
       </View>
 
-      {mode === "frames" ? (
+      {mode === "projects" ? (
+        <ProjectList />
+      ) : mode === "frames" ? (
         <FrameSearch
           openFrameId={wide ? openFrameId : null}
           onOpen={({ roll, shot }) => {
@@ -345,7 +348,11 @@ export default function RollsScreen() {
     <View style={s.split}>
       {listPane}
       <View style={s.detailPane}>
-        {openRollId ? (
+        {mode === "projects" ? (
+          <View style={s.center}>
+            <Text style={s.emptyText}>Open a project to see its frames.</Text>
+          </View>
+        ) : openRollId ? (
           // key: a fresh roll page (scroll, selection, open editors) for each roll
           <RollDetail
             key={`${openRollId}:${openFrameId ?? ""}`}
