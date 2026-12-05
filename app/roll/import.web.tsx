@@ -10,6 +10,8 @@ import { unzip } from "fflate";
 import { useFilmLogStore } from "@/store";
 import { COLORS, FONTS, RADIUS } from "@/constants";
 import { uploadScanData } from "@/services/supabase";
+import { makeScanPreview } from "@/services/scanPreview";
+import { needsPreview } from "@/utils/scanPreview";
 import { ScanFileError, checkScanFile, checkZipSize, friendlyUploadError, logUploadError } from "@/utils/scanUploadSafety";
 import ScanUploadProgress from "@/components/ScanUploadProgress";
 import { backOrReplace } from "@/utils/navigation";
@@ -29,6 +31,11 @@ async function uploadRaw(
   data: Uint8Array, ext: string,
 ): Promise<string> {
   const kind = checkScanFile({ size: data.length, head: data.subarray(0, 16) });
+  // The cloud keeps a preview, not the full-resolution original (which stays with you).
+  if (needsPreview(kind, data.length)) {
+    const preview = await makeScanPreview({ data });
+    if (preview && "data" in preview) return uploadScanData(userId, rollId, shotId, preview.data, "jpg", "jpeg", preview.data.length);
+  }
   return uploadScanData(userId, rollId, shotId, data, ext, kind, data.length);
 }
 
@@ -272,7 +279,7 @@ export default function ImportScansScreen() {
         <Text style={s.instructions}>
           Choose where your scans are. Lab and scanner frame numbers in the file names
           (R1-07, frame-007, 000123450007) put each scan on its frame; otherwise files are
-          matched in file-name order. You can reassign them before uploading.
+          matched in file-name order. You can reassign them before uploading. Film Log keeps a preview (about 2,000 px) of each scan; keep your full-size originals.
         </Text>
         {error && <Text style={s.error}>{error}</Text>}
         <TouchableOpacity

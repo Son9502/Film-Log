@@ -4,6 +4,8 @@ import {
 } from "@/utils/scanUploadSafety";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
+import { makeScanPreview } from "@/services/scanPreview";
+import { needsPreview } from "@/utils/scanPreview";
 
 // ── Supabase project values come from .env (see .env.example) ────────────────
 // Found in: Supabase Dashboard → Project Settings → API
@@ -75,7 +77,19 @@ export async function uploadScan(
   const response = await fetch(localUri);
   if (!response.ok) throw new ScanFileError(`Could not read the file (HTTP ${response.status}).`);
   const blob = await response.blob();
+  // Checks (size, really an image) run on the original, before any preview is made.
   const kind = checkScanFile({ size: blob.size, head: await readHead(blob) });
+  // The cloud keeps a preview, not the full-resolution original (which stays with you).
+  if (needsPreview(kind, blob.size)) {
+    const preview = await makeScanPreview({ uri: localUri, data: blob });
+    if (preview && "uri" in preview) {
+      const small = await (await fetch(preview.uri)).blob();
+      return uploadScanData(userId, rollId, shotId, small, "jpg", "jpeg", small.size);
+    }
+    if (preview && "data" in preview) {
+      return uploadScanData(userId, rollId, shotId, preview.data, "jpg", "jpeg", preview.data.length);
+    }
+  }
   return uploadScanData(userId, rollId, shotId, blob, ext, kind, blob.size);
 }
 
