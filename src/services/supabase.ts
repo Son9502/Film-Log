@@ -6,6 +6,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
 import { makeScanPreview } from "@/services/scanPreview";
 import { needsPreview } from "@/utils/scanPreview";
+import { accountDeletionMessage } from "@/utils/accountDeletion";
 
 // ── Supabase project values come from .env (see .env.example) ────────────────
 // Found in: Supabase Dashboard → Project Settings → API
@@ -148,6 +149,20 @@ export async function deleteScan(path: string): Promise<void> {
  * frame points at any more. Storage rules only let a user list and delete their own folder.
  * Returns how many files were removed.
  */
+/**
+ * Deletes the signed-in user's account and all their data, through the delete-account
+ * Edge Function (it holds the service key the app never has). Throws with a plain message.
+ */
+export async function deleteMyAccount(): Promise<{ scans: number }> {
+  const { data, error } = await supabase.functions.invoke("delete-account", { body: { confirm: "DELETE" } });
+  if (!error) return data as { scans: number };
+  // FunctionsHttpError carries the response; read the function's own explanation from it.
+  const res = (error as { context?: Response }).context;
+  let serverMessage: string | undefined;
+  try { serverMessage = res ? (await res.json())?.error : undefined; } catch { /* not JSON */ }
+  throw new Error(accountDeletionMessage(res?.status, serverMessage));
+}
+
 export async function deleteAllScans(userId: string): Promise<number> {
   const bucket = supabase.storage.from("scans");
   const listAll = async (prefix: string) => {
