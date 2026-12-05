@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Platform, TextInp
 import { useRouter } from "expo-router";
 import { COLORS, SOCIAL_ENABLED, FONTS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
-import { signOut } from "@/services/supabase";
+import { signOut, deleteMyAccount } from "@/services/supabase";
 import { buildXlsx } from "@/utils/exportXlsx";
 import { saveBinaryFile, saveZipFile, XLSX_MIME } from "@/utils/exportFiles";
 import { todayISO } from "@/utils";
@@ -13,6 +13,7 @@ import SyncPanel from "@/components/SyncPanel";
 import { themedStyles } from "@/theme/themedStyles";
 import { ACCENTS, FONT_CHOICES, TEXT_SIZES, fontStacks } from "@/theme/appearance";
 import { RESET_WORD, resetConfirmed, resetSummary, resetSummaryLines } from "@/utils/factoryReset";
+import { DELETE_WORD, deleteConfirmed } from "@/utils/accountDeletion";
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -31,6 +32,25 @@ export default function SettingsScreen() {
   const [resetting, setResetting] = useState(false);
   const [resetMsg, setResetMsg] = useState("");
   const resetLines = resetSummaryLines(resetSummary({ rolls, purchases, dropoffs, chemSets, batches, journals, lenses: allLenses, cameras, filmStocks }));
+  // Account deletion
+  const clearAllData = useFilmLogStore((st) => st.clearAllData);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteTyped, setDeleteTyped] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [deleteMsg, setDeleteMsg] = useState("");
+  const runDeleteAccount = async () => {
+    setDeleting(true);
+    setDeleteMsg("Deleting your account…");
+    try {
+      await deleteMyAccount();
+      // The account is gone: clear this device and return to sign-in.
+      clearAllData();
+      await signOut().catch(() => {});
+    } catch (e) {
+      setDeleteMsg(e instanceof Error ? e.message : String(e));
+      setDeleting(false);
+    }
+  };
   const runReset = async () => {
     setResetting(true);
     setResetMsg("Deleting…");
@@ -303,6 +323,50 @@ export default function SettingsScreen() {
               disabled={!resetConfirmed(resetTyped) || resetting}
             >
               <Text style={s.resetGoText}>{resetting ? "Deleting…" : "Delete everything"}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
+
+      <Text style={[s.sectionLabel, { marginTop: 32 }]}>Delete account</Text>
+      {!deleteOpen ? (
+        <>
+          <TouchableOpacity style={s.resetBtn} onPress={() => { setDeleteOpen(true); setDeleteMsg(""); }} accessibilityRole="button">
+            <Text style={s.resetBtnText}>Delete my account…</Text>
+          </TouchableOpacity>
+          <Text style={s.resetNote}>Deletes your account and everything in it. To keep the account and start over, use Reset above.</Text>
+        </>
+      ) : (
+        <View style={s.resetPanel}>
+          <Text style={s.resetTitle}>This permanently deletes:</Text>
+          <Text style={s.resetLine}>• Your account ({user?.email}), profile and profile photo</Text>
+          {resetLines.map((l) => <Text key={l} style={s.resetLine}>• {l}</Text>)}
+          <Text style={s.resetNote}>
+            It can't be undone, and you'll be signed out. Export first with Export Data and Export Scans above if you want a copy.
+            You can sign up again with the same email later, starting empty.
+          </Text>
+          <Text style={s.resetNote}>Type {DELETE_WORD} to confirm.</Text>
+          <TextInput
+            style={s.resetInput}
+            value={deleteTyped}
+            onChangeText={setDeleteTyped}
+            placeholder={DELETE_WORD}
+            placeholderTextColor={COLORS.textDim}
+            autoCapitalize="characters"
+            autoCorrect={false}
+            accessibilityLabel={`Type ${DELETE_WORD} to confirm`}
+          />
+          {!!deleteMsg && <Text style={[s.resetNote, { color: COLORS.dangerLight }]}>{deleteMsg}</Text>}
+          <View style={s.resetActions}>
+            <TouchableOpacity style={s.resetKeep} onPress={() => { setDeleteOpen(false); setDeleteTyped(""); setDeleteMsg(""); }} disabled={deleting}>
+              <Text style={s.resetKeepText}>Keep my account</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[s.resetGo, (!deleteConfirmed(deleteTyped) || deleting) && s.resetGoDisabled]}
+              onPress={runDeleteAccount}
+              disabled={!deleteConfirmed(deleteTyped) || deleting}
+            >
+              <Text style={s.resetGoText}>{deleting ? "Deleting…" : "Delete account"}</Text>
             </TouchableOpacity>
           </View>
         </View>
