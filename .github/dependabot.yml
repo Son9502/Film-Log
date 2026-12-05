@@ -1,0 +1,25 @@
+# Weekly pull requests for dependency updates. Expo pins most React Native packages to
+# its SDK version, so they're left for SDK upgrades (npx expo install --fix) rather than
+# bumped one by one here. Security fixes still arrive straight away as their own PRs.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "expo*"
+        update-types: [version-update:semver-major]
+      - dependency-name: "react-native*"
+      - dependency-name: "@react-native*"
+      - dependency-name: react
+      - dependency-name: react-dom
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

@@ -11,6 +11,7 @@ import { buildScanArchive } from "@/utils/exportZip";
 import { exportCurrentLocalSnapshot } from "@/utils/snapshotExport";
 import SyncPanel from "@/components/SyncPanel";
 import { ShrinkScansPanel } from "@/components/ShrinkScansPanel";
+import { TwoFactorPanel } from "@/components/TwoFactorPanel";
 import { themedStyles } from "@/theme/themedStyles";
 import { ACCENTS, FONT_CHOICES, TEXT_SIZES, fontStacks } from "@/theme/appearance";
 import { RESET_WORD, resetConfirmed, resetSummary, resetSummaryLines } from "@/utils/factoryReset";
@@ -274,6 +275,7 @@ export default function SettingsScreen() {
         <Text style={s.accountFieldLabel}>Signed in as</Text>
         <Text style={s.accountEmail}>{user?.email}</Text>
       </View>
+      <TwoFactorPanel />
       <TouchableOpacity
         style={s.signOutBtn}
         onPress={async () => {

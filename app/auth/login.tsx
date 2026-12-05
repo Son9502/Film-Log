@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, Platform } from "react-native";
 import { useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { signIn, signOut, resetPassword } from "@/services/supabase";
+import { signIn, signOut, resetPassword, supabase, twoFactorStatus, verifyTwoFactorCode } from "@/services/supabase";
+import { CODE_LENGTH, cleanCode, codeComplete, twoFactorErrorMessage } from "@/utils/twoFactor";
 import { useFilmLogStore } from "@/store";
 import { COLORS, FONTS, RADIUS } from "@/constants";
 import AuthScreen from "@/components/AuthScreen";
@@ -38,6 +39,21 @@ export default function LoginScreen() {
 
   const [forgotMode, setForgotMode] = useState(false);
   const [resetSent, setResetSent] = useState(false);
+  // Two-factor: the password was right, and this account also needs a code.
+  const [codeFactorId, setCodeFactorId] = useState<string | null>(null);
+  const [code, setCode] = useState("");
+
+  // Reopened part-way through (password done, code not yet): go straight to the code.
+  useEffect(() => {
+    if (user) return;
+    let cancelled = false;
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (cancelled || !data.session) return;
+      const status = await twoFactorStatus().catch(() => null);
+      if (!cancelled && status?.needsCode && status.factorId) setCodeFactorId(status.factorId);
+    });
+    return () => { cancelled = true; };
+  }, [user]);
 
   // ── Logged-in view ──────────────────────────────────────────────────────────
   if (user) {
@@ -137,7 +153,39 @@ export default function LoginScreen() {
     setLoading(true);
     try {
       const data = await signIn(email.trim(), password.trim());
-      const sbUser = data.user;
+      // Two-factor on: the password is right, but the app stays signed out until the code.
+      const status = await twoFactorStatus().catch(() => null);
+      if (status?.needsCode && status.factorId) {
+        setCodeFactorId(status.factorId);
+        return;
+      }
+      await finishSignIn(data.user);
+    } catch (e: any) {
+      setError(e.message ?? "Sign in failed. Check your credentials.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function submitCode() {
+    if (!codeFactorId || !codeComplete(code)) return;
+    setError(null);
+    setLoading(true);
+    try {
+      await verifyTwoFactorCode(codeFactorId, code);
+      const { data } = await supabase.auth.getUser();
+      setCodeFactorId(null);
+      setCode("");
+      await finishSignIn(data.user);
+    } catch (e) {
+      setError(twoFactorErrorMessage(e));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function finishSignIn(sbUser: { id: string; email?: string } | null) {
+    {
       if (sbUser) {
         const storedUserId = await AsyncStorage.getItem("filmlog:userId");
         if (isAccountSwitchBlocked(storedUserId, sbUser.id, useFilmLogStore.getState())) {
@@ -155,11 +203,45 @@ export default function LoginScreen() {
         await syncFromSupabase(sbUser.id);
       }
       router.replace("/(tabs)");
-    } catch (e: any) {
-      setError(e.message ?? "Sign in failed. Check your credentials.");
-    } finally {
-      setLoading(false);
     }
+  }
+
+  // ── Two-factor code ─────────────────────────────────────────────────────────
+  if (codeFactorId) {
+    return (
+      <AuthScreen>
+        <Text style={s.title}>Enter your code</Text>
+        <Text style={s.subtitle}>Open your authenticator app and enter the {CODE_LENGTH}-digit code for Film Log.</Text>
+        {error && <Text style={s.error}>{error}</Text>}
+        <Text style={s.label}>Code</Text>
+        <TextInput
+          style={[s.input, s.codeInput]}
+          value={code}
+          onChangeText={(v) => setCode(cleanCode(v))}
+          placeholder="123456"
+          placeholderTextColor={COLORS.textMuted}
+          keyboardType="number-pad"
+          textContentType="oneTimeCode"
+          autoComplete="one-time-code"
+          maxLength={CODE_LENGTH + 2}
+          autoFocus
+          onSubmitEditing={submitCode}
+          accessibilityLabel="Two-factor code"
+        />
+        <TouchableOpacity style={[s.primaryBtn, !codeComplete(code) && { opacity: 0.5 }]} onPress={submitCode} disabled={loading || !codeComplete(code)}>
+          {loading ? <ActivityIndicator color={COLORS.bg} /> : <Text style={s.primaryBtnText}>Verify</Text>}
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={s.linkBtn}
+          onPress={async () => { await signOut().catch(() => {}); setCodeFactorId(null); setCode(""); setError(null); }}
+        >
+          <Text style={s.linkText}>← Use a different account</Text>
+        </TouchableOpacity>
+        <Text style={[s.subtitle, { marginTop: 16, fontSize: 13 }]}>
+          Lost your authenticator? Ask the app's owner to remove two-factor from your account in Supabase (Authentication → Users).
+        </Text>
+      </AuthScreen>
+    );
   }
 
   return (
@@ -230,6 +312,7 @@ const s = themedStyles(() => ({
   input: { borderRadius: RADIUS.md, backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border, color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 16, minHeight: 48, paddingHorizontal: 12, paddingVertical: 10 },
   primaryBtn: { borderRadius: RADIUS.md, marginTop: 24, minHeight: 48, backgroundColor: COLORS.amber, paddingVertical: 12, alignItems: "center", justifyContent: "center" },
   primaryBtnText: { color: COLORS.bg, fontFamily: FONTS.sansBold, fontSize: 15 },
+  codeInput: { fontFamily: FONTS.mono, fontSize: 22, letterSpacing: 6, textAlign: "center" },
   linkBtn: { marginTop: 8, minHeight: 44, alignItems: "center", justifyContent: "center" },
   linkText: { fontSize: 15, color: COLORS.textSecondary, fontFamily: FONTS.sans },
   error: { fontSize: 14, color: "#ff9588", fontFamily: FONTS.sans, marginBottom: 8, lineHeight: 20 },
