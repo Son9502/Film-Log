@@ -70,6 +70,7 @@ Run everything below in Supabase Dashboard → SQL Editor, **in this order**:
 23. [`supabase/24_account_deletion.sql`](supabase/24_account_deletion.sql): makes rolls, frames, cameras and film stocks follow a deleted user (`ON DELETE CASCADE`), so deleting a user in the dashboard works
 24. [`supabase/25_projects.sql`](supabase/25_projects.sql): projects, private collections of frames (until it runs, projects stay on the device and upload at the next sync); `supabase/tests/projects.sql` checks they're private to their owner.
 25. [`supabase/26_advisor.sql`](supabase/26_advisor.sql): the film advisor's daily question count (only the server can add to it); `supabase/tests/advisor.sql` checks the limit and that users can't reset their own count.
+26. [`supabase/27_two_factor.sql`](supabase/27_two_factor.sql): optional two-factor sign-in. First switch on Authentication → Sign In / Providers → Multi-Factor Authentication → **TOTP** in the dashboard. Then for users who turn it on (Settings → Two-factor sign-in), a password-only session can't read or change their data, scans or account; `supabase/tests/two_factor.sql` checks it. If someone loses their authenticator, remove their factor in Authentication → Users → the user → MFA factors.
 
 ### Account deletion (Edge Function)
 

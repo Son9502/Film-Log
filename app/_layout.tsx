@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { DarkTheme, Stack, ThemeProvider, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { supabase } from "@/services/supabase";
+import { supabase, twoFactorStatus } from "@/services/supabase";
 import { useFilmLogStore } from "@/store";
 import { COLORS, SOCIAL_ENABLED, FONTS } from "@/constants";
 import * as SplashScreen from "expo-splash-screen";
@@ -83,6 +83,11 @@ export default function RootLayout() {
     async function init() {
       await hydration;
       const { data: { session } } = await supabase.auth.getSession();
+      // Password done but two-factor code still owed: stay signed out (the login screen asks).
+      if (session?.user && (await twoFactorStatus().catch(() => null))?.needsCode) {
+        setReady(true);
+        return;
+      }
       if (session?.user) {
         const storedUserId = await AsyncStorage.getItem("filmlog:userId");
         if (isAccountSwitchBlocked(storedUserId, session.user.id, useFilmLogStore.getState())) {
@@ -123,6 +128,9 @@ export default function RootLayout() {
       }
       // Skip if init() already handled this exact user — avoids double-sync on startup
       if (initHandledUserId === session.user.id) return;
+      // Two-factor on and the code not entered yet: not signed in until it is
+      // (MFA_CHALLENGE_VERIFIED comes through here once it is).
+      if ((await twoFactorStatus().catch(() => null))?.needsCode) return;
       // Mid-session sign-in (e.g. user switched accounts without a page reload)
       const storedUserId = await AsyncStorage.getItem("filmlog:userId");
       if (isAccountSwitchBlocked(storedUserId, session.user.id, useFilmLogStore.getState())) {

@@ -36,3 +36,8 @@ jobs:
 
       - name: Tests
         run: npx jest --ci
+
+      # Fails on critical known vulnerabilities in what the app uses. Lower levels are
+      # reported by Dependabot instead, since many are in build tools that never ship.
+      - name: Dependency audit
+        run: npm audit --omit=dev --audit-level=critical

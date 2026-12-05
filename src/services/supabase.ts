@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import type { ShrinkItem, StoredScan } from "@/utils/shrinkScans";
 import { createSignedUrlCache } from "@/utils/signedUrlCache";
+import { cleanCode, needsTwoFactorCode } from "@/utils/twoFactor";
 import { advisorErrorMessage, type AdvisorChoice, type AdvisorTurn } from "@/utils/advisor";
 import {
   ImageKind, ScanFileError, checkScanFile, scanContentType, uploadTimeoutMs, withRetry, withTimeout,
@@ -44,6 +45,43 @@ export async function signIn(email: string, password: string) {
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) throw error;
   return data;
+}
+
+// ── Two-factor sign-in (TOTP authenticator apps) ─────────────────────────────
+
+/** Whether two-factor is on for this account, and whether this session still needs a code. */
+export async function twoFactorStatus(): Promise<{ enabled: boolean; factorId?: string; needsCode: boolean }> {
+  const [{ data: factors, error: listError }, { data: aal, error: aalError }] = await Promise.all([
+    supabase.auth.mfa.listFactors(),
+    supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
+  ]);
+  if (listError) throw listError;
+  if (aalError) throw aalError;
+  const verified = factors?.all.find((f) => f.factor_type === "totp" && f.status === "verified");
+  return { enabled: !!verified, factorId: verified?.id, needsCode: needsTwoFactorCode(aal) };
+}
+
+/** Checks a code from the authenticator app; on success the session is upgraded. */
+export async function verifyTwoFactorCode(factorId: string, code: string): Promise<void> {
+  const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code: cleanCode(code) });
+  if (error) throw error;
+}
+
+/** Starts setup: a new authenticator entry (QR code, key and otpauth link). Unfinished attempts are cleared first. */
+export async function startTwoFactorSetup(): Promise<{ factorId: string; qrCode: string; secret: string; uri: string }> {
+  const { data: factors } = await supabase.auth.mfa.listFactors();
+  for (const f of factors?.all ?? []) {
+    if (f.status !== "verified") await supabase.auth.mfa.unenroll({ factorId: f.id });
+  }
+  const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `Film Log ${new Date().toISOString().slice(0, 10)}` });
+  if (error) throw error;
+  return { factorId: data.id, qrCode: data.totp.qr_code, secret: data.totp.secret, uri: data.totp.uri };
+}
+
+/** Turns two-factor off (needs a session that passed it). */
+export async function turnOffTwoFactor(factorId: string): Promise<void> {
+  const { error } = await supabase.auth.mfa.unenroll({ factorId });
+  if (error) throw error;
 }
 
 export async function signOut() {

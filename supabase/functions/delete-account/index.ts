@@ -35,6 +35,10 @@ Deno.serve(async (req) => {
   const asUser = createClient(url, anonKey, { global: { headers: { Authorization: authHeader } } });
   const { data: { user }, error: userError } = await asUser.auth.getUser();
   if (userError || !user) return json(401, { error: "Sign in first." });
+  // With two-factor on, a password-only session can't delete the account (supabase/27).
+  // Before that script runs there's no mfa_ok function; carry on as before then.
+  const { data: mfaOk, error: mfaError } = await asUser.rpc("mfa_ok");
+  if (!mfaError && mfaOk === false) return json(401, { error: "Enter your two-factor code first: sign out and sign in again." });
 
   const body = await req.json().catch(() => ({}));
   if (body?.confirm !== "DELETE") return json(400, { error: "Confirmation missing." });
