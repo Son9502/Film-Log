@@ -37,3 +37,18 @@ export async function previewFromUrl(url: string): Promise<PreviewResult> {
     try { if (temp.exists) temp.delete(); } catch { /* cache is cleared by the system anyway */ }
   }
 }
+
+/** Phones: a stored scan as JPEG bytes (JPEGs as they are; other formats turned into a preview). */
+export async function storedScanAsJpeg(url: string): Promise<Uint8Array> {
+  const temp = new File(Paths.cache, `share_${Date.now()}_${Math.random().toString(36).slice(2)}`);
+  try {
+    const downloaded = await File.downloadFileAsync(url, temp);
+    const bytes = await downloaded.bytes();
+    if (bytes[0] === 0xff && bytes[1] === 0xd8) return bytes;
+    const preview = await makeScanPreview({ uri: downloaded.uri });
+    if (!preview || !("uri" in preview)) throw new Error("this phone can't open this scan's format");
+    return await new File(preview.uri).bytes();
+  } finally {
+    try { if (temp.exists) temp.delete(); } catch { /* the system clears the cache anyway */ }
+  }
+}

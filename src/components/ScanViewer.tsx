@@ -6,6 +6,7 @@ import {
 import { COLORS, FONTS } from "@/constants";
 import { fitContain } from "@/utils/layout";
 import { ScanThumb } from "@/components/ScanThumb";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { themedStyles } from "@/theme/themedStyles";
 
 export interface ViewerFrame {
@@ -24,11 +25,13 @@ const CHROME_HEIGHT = 190;
  * tap or click anywhere outside the photo to close. Tapping the photo itself does nothing.
  * Controlled: the parent owns `index`, so its keyboard shortcuts keep working.
  */
-export function ScanViewer({ frames, index, onIndexChange, onClose }: {
+export function ScanViewer({ frames, index, onIndexChange, onClose, onShare }: {
   frames: ViewerFrame[];
   index: number;
   onIndexChange: (index: number) => void;
   onClose: () => void;
+  /** Shows a share button for the frame on screen. */
+  onShare?: (index: number) => void;
 }) {
   const { width, height } = useWindowDimensions();
   const listRef = useRef<FlatList<ViewerFrame>>(null);
@@ -107,6 +110,11 @@ export function ScanViewer({ frames, index, onIndexChange, onClose }: {
           <Text style={st.close}>✕</Text>
         </TouchableOpacity>
         {frames.length > 1 && <Text style={st.counter}>{index + 1} / {frames.length}</Text>}
+        {onShare ? (
+          <TouchableOpacity onPress={() => onShare(index)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Share this scan" style={st.share}>
+            <MaterialCommunityIcons name="export-variant" size={22} color={COLORS.textPrimary} />
+          </TouchableOpacity>
+        ) : <View style={st.share} />}
       </View>
 
       {showArrows && index > 0 && (
@@ -143,6 +151,7 @@ const st = themedStyles(() => ({
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
   },
   close: { fontSize: 22, color: COLORS.textPrimary, padding: 4 },
+  share: { padding: 4, minWidth: 30 },
   counter: { fontFamily: FONTS.mono, fontSize: 13, color: COLORS.textSecondary },
   arrow: { position: "absolute", top: "50%", marginTop: -32, width: 56, height: 64, alignItems: "center", justifyContent: "center" },
   arrowLeft: { left: 8 },

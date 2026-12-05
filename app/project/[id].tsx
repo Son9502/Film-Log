@@ -9,6 +9,7 @@ import { useFilmLogStore } from "@/store";
 import { themedStyles } from "@/theme/themedStyles";
 import { ScanThumb } from "@/components/ScanThumb";
 import { ScanViewer } from "@/components/ScanViewer";
+import { ShareSheet } from "@/components/ShareSheet";
 import { lensName } from "@/utils/lens";
 import type { FrameHit } from "@/utils/frameSearch";
 import { moveFrame, projectCover, projectFrames, projectSummary, smartDescription } from "@/utils/projects";
@@ -24,6 +25,7 @@ export default function ProjectScreen() {
   const [arranging, setArranging] = useState(false);
   const [viewing, setViewing] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [sharing, setSharing] = useState<FrameHit[] | null>(null);
 
   const names = useMemo(() => ({
     film: (fid: string) => filmStocks.find((f) => f.id === fid)?.name ?? fid,
@@ -119,6 +121,11 @@ export default function ProjectScreen() {
               <Text style={st.btnText}>Slideshow</Text>
             </TouchableOpacity>
           )}
+          {scanned.length > 0 && !arranging && (
+            <TouchableOpacity style={st.btn} onPress={() => setSharing(scanned)} accessibilityRole="button">
+              <Text style={st.btnText}>Share</Text>
+            </TouchableOpacity>
+          )}
         </View>
 
         {arranging && (
@@ -207,9 +214,16 @@ export default function ProjectScreen() {
             index={viewerIndex}
             onIndexChange={(i) => setViewing(scanned[i]?.shot.id ?? null)}
             onClose={() => setViewing(null)}
+            onShare={(i) => {
+              const hit = scanned[i];
+              setViewing(null);
+              if (hit) setSharing([hit]);
+            }}
           />
         )}
       </Modal>
+
+      <ShareSheet frames={sharing} title={project.title} onClose={() => setSharing(null)} />
     </>
   );
 }

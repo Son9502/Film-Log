@@ -21,7 +21,7 @@ export const HELP = {
   uploads:
     "Each file must be a real JPEG, PNG, TIFF or HEIC, up to 50 MB (ZIPs up to 500 MB). A network problem is retried once automatically, and anything that still fails can be retried from the import screen. Keep the app open while it uploads.",
   privacy:
-    "Your rolls, frames and scans are private: only your account can read them, and scans open through links that expire after an hour. Sharing is off for now. Exported JPEGs include each frame's details, GPS too, so check before passing those files on.",
+    "Your rolls, frames and scans are private: only your account can read them, and scans open through links that expire after an hour. Share Scans (on a roll, a project or the photo viewer) sends copies with GPS taken out unless you switch location on, and never your notes. Exported JPEGs (Settings → Export Scans) include each frame's details, GPS too, so check before passing those files on.",
   offline:
     "Yes. Everything you log is saved on the device first and syncs when you're back online. If the same detail was changed differently on two devices, Settings → Sync asks which to keep.",
   backup:
