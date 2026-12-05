@@ -77,6 +77,7 @@ describe("buildScanArchive", () => {
       name: "Night walk",
       filmStockId: "film-2",
       cameraId: "camera-2",
+      lensId: "lens-50",
       iso: "800",
       frameCount: 36,
       status: "Archived",
@@ -97,12 +98,14 @@ describe("buildScanArchive", () => {
     const archive = await buildScanArchive([roll], {
       film: () => "Film 800",
       camera: () => "Camera Model",
+      lens: (id: string) => (id === "lens-50" ? "Nikkor 50mm f/1.4" : undefined),
     });
     const files = unzipSync(archive.bytes);
     const exportedBase64 = btoa(String.fromCharCode(...files["Night_walk-roll-2/frame-007.jpg"]));
     const exif = piexif.load(`data:image/jpeg;base64,${exportedBase64}`);
 
     expect(exif["0th"]?.[piexif.ImageIFD.Model]).toBe("Camera Model");
+    expect(exif.Exif?.[piexif.ExifIFD.LensModel]).toBe("Nikkor 50mm f/1.4");
     expect(exif["0th"]?.[piexif.ImageIFD.ImageDescription]).toBe("Film 800 - Night walk");
     expect(exif.Exif?.[piexif.ExifIFD.ISOSpeedRatings]).toBe(800);
     expect(exif.Exif?.[piexif.ExifIFD.DateTimeOriginal]).toBe("2026:01:02 12:30:00");

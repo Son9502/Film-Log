@@ -3,6 +3,7 @@ import { supabase } from "./supabase";
 import { dbToRoll, dbToShot, rollSyncFields, shotSyncFields } from "@/utils/rollRows";
 import type { RemoteSnapshot, SyncOp } from "@/utils/rollMerge";
 import type { SyncFields } from "@/utils/rollRows";
+import { ROLL_OPTIONAL, SHOT_OPTIONAL, missingFromRows, usedGroups, withoutGroups, type OptionalFields } from "@/utils/syncCompat";
 
 /** The database doesn't have the sync scripts (supabase/13–15) yet. */
 export class SyncSetupError extends Error {
@@ -46,6 +47,9 @@ export async function fetchRollSnapshot(userId: string): Promise<RemoteSnapshot>
     supabase.rpc("roll_sync_tombstones"),
   ]);
   check(tomb.error, "Could not read deletions");
+  // Which optional columns (later supabase/ scripts) this database has, read off the rows.
+  rollMissing = missingFromRows(rolls, ROLL_OPTIONAL) ?? rollMissing;
+  shotMissing = missingFromRows(shots, SHOT_OPTIONAL) ?? shotMissing;
   if (rolls.some((r) => typeof r.sync_revision !== "number")) throw new SyncSetupError("rolls.sync_revision is missing");
   return {
     rolls: rolls.map((row) => ({ id: row.id, revision: row.sync_revision, fields: rollSyncFields(dbToRoll(row)) })),
@@ -59,44 +63,54 @@ export type OpResult =
   | { status: "deleted" }
   | { status: "conflict" };
 
-/** Roll fields added by supabase/20; older databases reject them. */
-const EXPIRY_FIELDS = ["expires_at", "expiry_comp_stops"] as const;
-let expiryColumnsMissing = false;
+// Optional columns the database lacks: known from rows read back, or guessed from a
+// rejected write when there are no rows yet. Undefined means "not known yet".
+let rollMissing: OptionalFields[] | undefined;
+let shotMissing: OptionalFields[] | undefined;
 
-const withoutExpiry = (fields: SyncFields): SyncFields => {
-  const rest = { ...fields };
-  for (const k of EXPIRY_FIELDS) delete rest[k];
-  return rest;
-};
+type RpcResult = { data: unknown; error: { code?: string; message: string } | null };
 
 /**
- * Before supabase/20 runs, guarded_roll_write rejects the expiry fields. Rolls without
- * expiry details are saved without them; a roll with them stays on the device.
+ * Writes a roll or frame, leaving out optional fields the database doesn't have yet.
+ * A write that needs one of them (e.g. a roll with a lens before supabase/22) stops with a
+ * "run this script" message; everything else keeps syncing.
  */
-async function writeRoll(op: Extract<SyncOp, { type: "write-roll" }>) {
-  const hasExpiry = EXPIRY_FIELDS.some((k) => op.fields[k] != null);
-  const call = (fields: SyncFields) =>
-    supabase.rpc("guarded_roll_write", { p_id: op.id, p_expected_revision: op.expected, p_fields: fields });
-  if (expiryColumnsMissing && !hasExpiry) return call(withoutExpiry(op.fields));
-  const res = await call(op.fields);
-  if (res.error?.code === "22023" && /Invalid roll write arguments/.test(res.error.message)) {
-    if (hasExpiry) throw new SyncSetupError("a roll has film expiry details", "supabase/20_roll_expiry.sql");
-    const retry = await call(withoutExpiry(op.fields));
-    if (!retry.error) expiryColumnsMissing = true;
-    return retry;
+async function writeCompat(
+  kind: "roll" | "frame",
+  groups: OptionalFields[],
+  known: OptionalFields[] | undefined,
+  remember: (missing: OptionalFields[]) => void,
+  fields: SyncFields,
+  call: (fields: SyncFields) => PromiseLike<RpcResult>,
+): Promise<RpcResult> {
+  const used = usedGroups(fields, groups);
+  if (known) {
+    const blocked = used.find((g) => known.includes(g));
+    if (blocked) throw new SyncSetupError(blocked.reason, blocked.script);
+    return call(withoutGroups(fields, known));
   }
-  if (!res.error && hasExpiry) expiryColumnsMissing = false;
-  return res;
+  const invalid = (r: RpcResult) =>
+    r.error?.code === "22023" && new RegExp(`Invalid ${kind} write arguments`).test(r.error.message);
+  const res = await call(fields);
+  if (!invalid(res)) return res;
+  // Not known yet: retry without the optional fields this write leaves empty.
+  const unused = groups.filter((g) => !used.includes(g));
+  const retry = await call(withoutGroups(fields, unused));
+  if (invalid(retry) && used.length > 0) throw new SyncSetupError(used[0].reason, used[0].script);
+  if (!retry.error) remember(unused);
+  return retry;
 }
 
 export async function runSyncOp(op: SyncOp): Promise<OpResult> {
   let res;
   switch (op.type) {
     case "write-roll":
-      res = await writeRoll(op);
+      res = await writeCompat("roll", ROLL_OPTIONAL, rollMissing, (m) => { rollMissing = m; }, op.fields, (fields) =>
+        supabase.rpc("guarded_roll_write", { p_id: op.id, p_expected_revision: op.expected, p_fields: fields }));
       break;
     case "write-shot":
-      res = await supabase.rpc("guarded_shot_write", { p_id: op.id, p_roll_id: op.rollId, p_expected_revision: op.expected, p_fields: op.fields });
+      res = await writeCompat("frame", SHOT_OPTIONAL, shotMissing, (m) => { shotMissing = m; }, op.fields, (fields) =>
+        supabase.rpc("guarded_shot_write", { p_id: op.id, p_roll_id: op.rollId, p_expected_revision: op.expected, p_fields: fields }));
       break;
     case "delete-shot":
       res = await supabase.rpc("guarded_shot_delete", { p_id: op.id, p_roll_id: op.rollId, p_expected_revision: op.expected });

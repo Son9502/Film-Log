@@ -40,7 +40,8 @@ On a wide browser window, the tabs become a sidebar and the Rolls tab shows the 
 - **Scan preview orientation** — the frame editor sizes the preview using the loaded image's dimensions; portrait, square and landscape scans fit without cropping. Rotation controls are temporary preview adjustments and do not modify saved scans or exports.
 - **GPS & location** — auto-captures GPS coordinates when logging a frame (if permitted); manual text location with geocoding (address → lat/lng); Shot Map (a Map view on the Journal tab, in the phone app) pins all frames on a map
 - **Location journals** — every unique location label becomes a journal entry: write notes about the place, browse all frames shot there in a chronological timeline; serves as a living trip report
-- **Gear management** — manage cameras and film stocks; 17 stocks included. New accounts start with no cameras: add your own in Gear or while creating a roll
+- **Gear management** — manage cameras, lenses and film stocks; 17 stocks included. New accounts start with no cameras: add your own in Gear or while creating a roll
+- **Lenses** — give a roll its lens when you load it; a frame can name another for a mid-roll swap (the next frames carry it on). The lens appears on the roll and on swapped frames, in the spreadsheet export, and as EXIF LensModel in exported JPEGs
 - **Film inventory** — log film purchases (stock, quantity, price, expiry as YYYY-MM-DD or YYYY-MM), see what is expired, and load a roll straight from the inventory. Loading expired film suggests extra exposure (about +1 stop per decade, adjusted for storage, speed and slide film), and development treats that as box speed rather than a pull
 - **Lab drop-offs** — drop several rolls at a lab at once, choosing per roll whether the lab develops, scans or both; record cost and pick-up
 - **Development calculator** — times for B&W (38 developer/film recipes), C-41, E-6 and ECN-2, with push/pull, temperature compensation and a step-by-step process list; warns in red when a B&W temperature can damage the film or the time is a guess (too cold, too warm, under 5 minutes, or a push/pull past the reference data); save the result to a roll
@@ -137,6 +138,7 @@ Run everything below in Supabase Dashboard → SQL Editor, **in this order**:
 18. [`supabase/19_film_stock_process.sql`](supabase/19_film_stock_process.sql): development process (B&W, C-41, E-6, ECN-2) on custom film stocks
 19. [`supabase/20_roll_expiry.sql`](supabase/20_roll_expiry.sql): film expiry date and extra exposure for age on rolls (rolls with these details stay on the device until it runs)
 20. [`supabase/21_privacy_and_scans.sql`](supabase/21_privacy_and_scans.sql): turns off public reads of rolls, frames and journals until v2 (they exposed frame locations), keeps the `scans` bucket private with server-side limits (50 MB, images only), and adds the scan UPDATE policy that re-uploads need (required)
+21. [`supabase/22_lenses.sql`](supabase/22_lenses.sql): a lens list in Gear and a lens on rolls and frames (until it runs, lenses stay on the device, and rolls or frames with a lens wait there too); `supabase/tests/lenses.sql` checks lenses are private to their owner
 
 On a fresh project, skip the *Phase 8* walk block in **Migrations** and the walk policies in **RLS**: `01_walks.sql` replaces them with stricter policies. See [ARCHITECTURE.md §8](ARCHITECTURE.md#8-security-model--known-limitations).
 

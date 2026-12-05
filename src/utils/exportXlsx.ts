@@ -6,8 +6,9 @@
 import { strToU8, zipSync } from "fflate";
 import type { Roll, Shot } from "@/types";
 import { scanArchivePath } from "./scanPaths";
+import { frameLensId } from "@/utils/lens";
 
-type Names = { film: (id: string) => string; camera: (id: string) => string };
+type Names = { film: (id: string) => string; camera: (id: string) => string; lens?: (id: string) => string | undefined };
 type Value = string | number | boolean | null | undefined;
 
 /** A cell that links to another sheet. */
@@ -27,13 +28,13 @@ interface Sheet {
 // ── Columns ──────────────────────────────────────────────────────────────────
 
 const ROLL_HEADER = [
-  "Roll", "Film", "Camera", "ISO", "Frames", "Frames logged", "Status", "Loaded", "Developed",
+  "Roll", "Film", "Camera", "Lens", "ISO", "Frames", "Frames logged", "Status", "Loaded", "Developed",
   "Location", "Developer", "Dilution", "Dev time", "Dev temp", "Push/pull", "Fixer",
   "Film expires", "Extra exposure for age (stops)", "Notes", "Roll ID",
 ];
 
 const FRAME_HEADER = [
-  "Frame", "Shot at", "Shutter", "Aperture", "Lighting", "Subject", "Location", "Latitude",
+  "Frame", "Shot at", "Shutter", "Aperture", "Lens", "Lighting", "Subject", "Location", "Latitude",
   "Longitude", "Flash", "Filter", "Weather", "Rating", "Tags", "Notes", "Scan file",
 ];
 
@@ -41,15 +42,18 @@ const rollTitle = (r: Roll, names: Names) => r.name?.trim() || names.film(r.film
 
 function rollCells(r: Roll, names: Names, title: Cell): Cell[] {
   return [
-    title, names.film(r.filmStockId), names.camera(r.cameraId), num(r.iso), r.frameCount,
+    title, names.film(r.filmStockId), names.camera(r.cameraId), lensOf(names, r.lensId), num(r.iso), r.frameCount,
     r.shots.length, r.status, r.loadedAt, r.developedAt, r.locationLabel, r.developer, r.dilution,
     r.devTime, r.devTemp, r.pushPull, r.fixer, r.expiresAt, r.expiryCompStops, r.notes, r.id,
   ];
 }
 
-function frameCells(r: Roll, s: Shot): Cell[] {
+/** A lens's name; undefined when unset, deleted or no lens names were given. */
+const lensOf = (names: Names, id: string | undefined) => (id && names.lens ? names.lens(id) : undefined);
+
+function frameCells(r: Roll, s: Shot, names: Names): Cell[] {
   return [
-    s.frame, s.timestamp, s.shutter, s.aperture, s.lighting, s.subject, s.locationLabel ?? r.locationLabel,
+    s.frame, s.timestamp, s.shutter, s.aperture, lensOf(names, frameLensId(s, r)), s.lighting, s.subject, s.locationLabel ?? r.locationLabel,
     s.location?.latitude, s.location?.longitude, s.flash ? "yes" : "", s.filter, s.weather,
     s.rating, s.tags?.join("; "), s.notes, scanArchivePath(r, s),
   ];
@@ -61,6 +65,7 @@ function rollDetails(r: Roll, names: Names): Cell[][] {
   const pairs: [string, Value][] = [
     ["Film", names.film(r.filmStockId)],
     ["Camera", names.camera(r.cameraId)],
+    ["Lens", lensOf(names, r.lensId)],
     ["ISO", num(r.iso)],
     ["Status", r.status],
     ["Frames", `${r.shots.length} logged of ${r.frameCount}${scans ? ` · ${scans} scanned` : ""}`],
@@ -121,7 +126,7 @@ export function buildWorkbookSheets(rolls: Roll[], names: Names): Sheet[] {
       ["Roll", "Film", "Camera", ...FRAME_HEADER],
       ...rolls.flatMap((r) =>
         [...r.shots].sort((a, b) => a.frame - b.frame)
-          .map((s) => [link(r), names.film(r.filmStockId), names.camera(r.cameraId), ...frameCells(r, s)])),
+          .map((s) => [link(r), names.film(r.filmStockId), names.camera(r.cameraId), ...frameCells(r, s, names)])),
     ],
   };
 
@@ -132,7 +137,7 @@ export function buildWorkbookSheets(rolls: Roll[], names: Names): Sheet[] {
       ...rollDetails(r, names),
       [],
     ];
-    const frames = [...r.shots].sort((a, b) => a.frame - b.frame).map((s) => frameCells(r, s));
+    const frames = [...r.shots].sort((a, b) => a.frame - b.frame).map((s) => frameCells(r, s, names));
     return {
       name: sheetFor.get(r.id)!,
       frozenRows: 2, headerRow: top.length,

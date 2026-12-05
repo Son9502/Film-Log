@@ -29,9 +29,11 @@ import { filmStripScanLayout, fitScanPreview } from "@/utils/scanLayout";
 import { readScanImageSize } from "@/utils/scanImageSize";
 import { deleteConfirmText, pruneSelection, toggleSelected } from "@/utils/frameSelection";
 import { ScanThumb } from "@/components/ScanThumb";
+import Dropdown from "@/components/Dropdown";
 import { ScanViewer } from "@/components/ScanViewer";
 import { useLayout } from "@/hooks/useLayout";
 import { moreDetailsCount } from "@/utils/frameEditor";
+import { frameLensId, frameLensOverride, lensName } from "@/utils/lens";
 import { contactSheetColumns } from "@/utils/layout";
 import { themedStyles } from "@/theme/themedStyles";
 
@@ -64,14 +66,22 @@ async function geocodeLocationText(text: string): Promise<{ latitude: number; lo
 function LogFrameModal({
   visible,
   frameNumber,
+  rollLensId,
+  lastLensId,
   onSave,
   onClose,
 }: {
   visible: boolean;
   frameNumber: number;
+  /** The roll's default lens. */
+  rollLensId?: string;
+  /** The lens of the last frame logged, so a mid-roll swap carries on to the next frame. */
+  lastLensId?: string;
   onSave: (shot: Shot) => void;
   onClose: () => void;
 }) {
+  const { lenses } = useFilmLogStore();
+  const [lensPick, setLensPick] = useState<string | undefined>(lastLensId ?? rollLensId);
   const [shutter, setShutter] = useState("");
   const [aperture, setAperture] = useState("");
   const [lighting, setLighting] = useState("");
@@ -94,6 +104,7 @@ function LogFrameModal({
 
   useEffect(() => {
     if (visible) {
+      setLensPick(lastLensId ?? rollLensId);
       Location.requestForegroundPermissionsAsync().catch(() => {});
       setTimestamp(new Date().toISOString().slice(0, 16).replace("T", " "));
     } else {
@@ -143,6 +154,7 @@ function LogFrameModal({
       weather: weather || undefined,
       rating,
       tags: tags.length > 0 ? tags : undefined,
+      lensId: frameLensOverride(lensPick, { lensId: rollLensId }),
     });
     setShutter(""); setAperture(""); setLighting("");
     setSubject(""); setNotes(""); setLocationLabel("");
@@ -169,6 +181,20 @@ function LogFrameModal({
                 placeholder="f/2.8" placeholderTextColor={COLORS.textDim} />
             </View>
           </View>
+
+          {(lenses.length > 0 || !!lensPick) && (
+            <>
+              <Text style={m.label}>Lens</Text>
+              <Dropdown
+                items={[
+                  { id: "none", label: "No lens" },
+                  ...lenses.map((l) => ({ id: l.id, label: l.name, sub: l.id === rollLensId ? "This roll's lens" : undefined })),
+                ]}
+                selectedId={lensPick ?? "none"}
+                onSelect={(i) => setLensPick(i.id === "none" ? undefined : i.id)}
+              />
+            </>
+          )}
 
           <Text style={m.label}>Lighting</Text>
           <TouchableOpacity style={m.picker} onPress={() => setLightingOpen(true)}>
@@ -385,7 +411,10 @@ function EditShotModal({
   rollStatus: RollStatus;
   onClose: () => void;
 }) {
-  const { updateShot, deleteShot, user } = useFilmLogStore();
+  const { updateShot, deleteShot, user, rolls, lenses } = useFilmLogStore();
+  const roll = rolls.find((r) => r.id === rollId);
+  // Shows the lens actually used (the frame's own, else the roll's); saves only a swap.
+  const [lensPick, setLensPick] = useState<string | undefined>(shot ? frameLensId(shot, roll ?? {}) : undefined);
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   // Phones and narrow windows stack the scan above the fields; wide windows keep them side by side.
   const stacked = useLayout() !== "wide";
@@ -551,6 +580,7 @@ function EditShotModal({
       weather: weather || undefined,
       rating,
       tags: tags.length > 0 ? tags : undefined,
+      lensId: frameLensOverride(lensPick, roll ?? {}),
     });
     onClose();
   }
@@ -562,6 +592,7 @@ function EditShotModal({
 
   const moreCount = moreDetailsCount({
     notes, locationLabel, hasCoordinates: !!resolvedLocation, timestamp, flash, filter, weather, tags,
+    hasOwnLens: !!frameLensOverride(lensPick, roll ?? {}),
   });
   const CardScroll = stacked ? View : ScrollView;
   const cardScrollProps = stacked ? { style: m.cardScroll } : { horizontal: true, showsHorizontalScrollIndicator: false, style: m.cardScroll };
@@ -699,12 +730,30 @@ function EditShotModal({
                 )}
                 {stacked && (
                   <TouchableOpacity style={m.moreRow} onPress={() => setShowMore((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: showMore }}>
-                    <Text style={m.moreText}>Notes, location, flash, filter, weather, tags</Text>
+                    <Text style={m.moreText}>Lens, notes, location, flash, filter, weather, tags</Text>
                     <Text style={m.moreCount}>{moreCount > 0 ? `${moreCount} set ` : ""}{showMore ? "▴" : "▾"}</Text>
                   </TouchableOpacity>
                 )}
                 {(!stacked || showMore) && (
                   <>
+                    {(lenses.length > 0 || !!lensPick) && (
+                      <View style={m.fieldsRow}>
+                        <View style={[m.notesCell, stacked && m.cellFull]}>
+                          <Text style={m.label}>Lens</Text>
+                          <Dropdown
+                            items={[
+                              { id: "none", label: "No lens" },
+                              ...lenses.map((l) => ({
+                                id: l.id, label: l.name, sub: l.id === roll?.lensId ? "This roll's lens" : undefined,
+                              })),
+                              ...(lensPick && !lenses.some((l) => l.id === lensPick) ? [{ id: lensPick, label: "Deleted lens" }] : []),
+                            ]}
+                            selectedId={lensPick ?? "none"}
+                            onSelect={(i) => setLensPick(i.id === "none" ? undefined : i.id)}
+                          />
+                        </View>
+                      </View>
+                    )}
                     <View style={m.fieldsRow}>
                       <View style={[m.notesCell, stacked && m.cellFull]}>
                         <Text style={m.label}>Notes</Text>
@@ -1000,13 +1049,14 @@ function EditRollModal({
   rollId: string;
   onClose: () => void;
 }) {
-  const { rolls, cameras, filmStocks, updateRoll, temperatureUnit } = useFilmLogStore();
+  const { rolls, cameras, lenses, filmStocks, updateRoll, temperatureUnit } = useFilmLogStore();
   const roll = rolls.find((r) => r.id === rollId);
 
   const [name, setName] = useState(roll?.name ?? "");
   const [notes, setNotes] = useState(roll?.notes ?? "");
   const [locationLabel, setLocationLabel] = useState(roll?.locationLabel ?? "");
   const [cameraId, setCameraId] = useState(roll?.cameraId ?? "");
+  const [lensId, setLensId] = useState<string | undefined>(roll?.lensId);
   const [filmStockId, setFilmStockId] = useState(roll?.filmStockId ?? "");
   // Empty means box speed; only show a value when the roll was rated differently.
   const [shotIso, setShotIso] = useState(() => {
@@ -1086,6 +1136,7 @@ function EditRollModal({
       locationLabel: locationLabel.trim() || undefined,
       location: resolvedLocation ?? (locationLabel.trim() ? roll?.location : undefined),
       cameraId,
+      lensId,
       filmStockId,
       iso: parseInt(shotIso, 10) > 0 ? shotIso : selectedFilm?.iso.toString() ?? base.iso,
       frameCount: resolvedFrameCount,
@@ -1127,6 +1178,22 @@ function EditRollModal({
             <Text style={m.pickerText}>{selectedCamera?.name ?? "Select"}</Text>
             <Text style={m.pickerArrow}>›</Text>
           </TouchableOpacity>
+
+          {/* Lens: offered once there are lenses in Gear, or when the roll already has one */}
+          {(lenses.length > 0 || !!lensId) && (
+            <>
+              <Text style={m.label}>Lens</Text>
+              <Dropdown
+                items={[
+                  { id: "none", label: "No lens" },
+                  ...lenses.map((l) => ({ id: l.id, label: l.name })),
+                  ...(lensId && !lenses.some((l) => l.id === lensId) ? [{ id: lensId, label: "Deleted lens" }] : []),
+                ]}
+                selectedId={lensId ?? "none"}
+                onSelect={(i) => setLensId(i.id === "none" ? undefined : i.id)}
+              />
+            </>
+          )}
 
           <Text style={m.label}>Film Stock</Text>
           <TouchableOpacity style={m.picker} onPress={() => setFilmPickerOpen(true)}>
@@ -1619,7 +1686,7 @@ export interface RollDetailProps {
 /** A roll's page: details, status, development, scans and frames. */
 export function RollDetail({ rollId: id, embedded = false, onDeleted }: RollDetailProps) {
   const router = useRouter();
-  const { rolls, cameras, filmStocks, dropoffs, batches, chemSets, updateRoll, deleteRoll, addShot, deleteShots, addDropoff, updateDropoff, temperatureUnit } = useFilmLogStore();
+  const { rolls, cameras, lenses, filmStocks, dropoffs, batches, chemSets, updateRoll, deleteRoll, addShot, deleteShots, addDropoff, updateDropoff, temperatureUnit } = useFilmLogStore();
 
   const [dropoffOpen, setDropoffOpen] = useState(false);
   const [developedOpen, setDevelopedOpen] = useState(false);
@@ -1731,7 +1798,10 @@ export function RollDetail({ rollId: id, embedded = false, onDeleted }: RollDeta
         location = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
       }
     } catch {}
-    addShot(roll!.id, { id: uid(), frame: roll!.shots.length + 1, location });
+    // A mid-roll lens swap carries on from the last frame logged.
+    const last = shotsForNav[shotsForNav.length - 1];
+    const lensId = last ? frameLensOverride(frameLensId(last, roll!), roll!) : undefined;
+    addShot(roll!.id, { id: uid(), frame: roll!.shots.length + 1, location, lensId });
     setQuickLogging(false);
   }
 
@@ -1825,7 +1895,7 @@ export function RollDetail({ rollId: id, embedded = false, onDeleted }: RollDeta
   const renderTile = ({ item }: { item: Shot }) => {
     const isSelected = selected.has(item.id);
     const exposure = [item.shutter, item.aperture].filter(Boolean).join(" · ");
-    const place = item.locationLabel || item.subject || item.lighting;
+    const place = lensName(lenses, item.lensId) || item.locationLabel || item.subject || item.lighting;
     return (
       <TouchableOpacity
         style={[s.tile, { width: tileWidth }]}
@@ -1906,9 +1976,11 @@ export function RollDetail({ rollId: id, embedded = false, onDeleted }: RollDeta
             📍 {item.locationLabel || `${item.location!.latitude.toFixed(4)}, ${item.location!.longitude.toFixed(4)}`}
           </Text>
         )}
-        {(item.flash !== undefined || item.filter || item.weather || item.timestamp) && (
+        {(item.flash !== undefined || item.filter || item.weather || item.timestamp || !!lensName(lenses, item.lensId)) && (
           <Text style={s.shotMeta}>
             {[
+              // Only a lens swap is shown here; the roll's own lens is in the header.
+              lensName(lenses, item.lensId),
               item.flash === true ? "Flash On" : item.flash === false ? "Flash Off" : null,
               item.filter,
               item.weather,
@@ -1952,7 +2024,7 @@ export function RollDetail({ rollId: id, embedded = false, onDeleted }: RollDeta
                   <Text style={s.rollName}>{roll.name?.trim() || film?.name || roll.filmStockId}</Text>
                   {!!roll.name?.trim() && <Text style={s.filmName}>{film?.name ?? roll.filmStockId}</Text>}
                   <Text style={s.meta}>
-                    {camera?.name ?? roll.cameraId} · ISO {roll.iso}
+                    {camera?.name ?? roll.cameraId}{lensName(lenses, roll.lensId) ? ` · ${lensName(lenses, roll.lensId)}` : ""} · ISO {roll.iso}
                     {ratingSummary(roll, film?.iso)}
                   </Text>
                   {roll.expiresAt && (
@@ -2243,6 +2315,8 @@ export function RollDetail({ rollId: id, embedded = false, onDeleted }: RollDeta
       <LogFrameModal
         visible={logOpen}
         frameNumber={roll.shots.length + 1}
+        rollLensId={roll.lensId}
+        lastLensId={shotsForNav.length > 0 ? frameLensId(shotsForNav[shotsForNav.length - 1], roll) : undefined}
         onSave={(shot) => addShot(roll.id, shot)}
         onClose={() => setLogOpen(false)}
       />

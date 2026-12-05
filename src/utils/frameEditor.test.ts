@@ -16,5 +16,6 @@ describe("moreDetailsCount", () => {
     expect(moreDetailsCount({ ...empty, hasCoordinates: true })).toBe(1);
     expect(moreDetailsCount({ ...empty, locationLabel: "Atlanta", hasCoordinates: true })).toBe(1);
     expect(moreDetailsCount({ ...empty, flash: false })).toBe(1);
+    expect(moreDetailsCount({ ...empty, hasOwnLens: true })).toBe(1);
   });
 });

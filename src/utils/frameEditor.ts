@@ -8,6 +8,8 @@ export interface MoreDetails {
   filter: string;
   weather: string;
   tags: string[];
+  /** The frame was shot on a different lens from the roll's. */
+  hasOwnLens?: boolean;
 }
 
 /** How many of the folded details are filled in, shown on the "More details" row. */
@@ -20,5 +22,6 @@ export function moreDetailsCount(d: MoreDetails): number {
     d.filter !== "",
     d.weather !== "",
     d.tags.length > 0,
+    !!d.hasOwnLens,
   ].filter(Boolean).length;
 }

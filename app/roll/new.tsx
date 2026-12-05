@@ -71,7 +71,8 @@ function PickerModal<T extends { id: string; name: string }>({
 export default function NewRollScreen() {
   const router = useRouter();
   const { purchaseId } = useLocalSearchParams<{ purchaseId?: string }>();
-  const { rolls, cameras, filmStocks, purchases, addRoll, loadRollFromPurchase, addCamera } = useFilmLogStore();
+  const { rolls, cameras, lenses, filmStocks, purchases, addRoll, loadRollFromPurchase, addCamera } = useFilmLogStore();
+  const [lensId, setLensId] = useState<string | undefined>(undefined);
   const cameraChoices = pickableCameras(cameras, rolls);
   const available = purchases.filter((p) => rollsRemaining(p) > 0);
   const [selectedPurchaseId, setSelectedPurchaseId] = useState(
@@ -127,6 +128,7 @@ export default function NewRollScreen() {
       id: uid(),
       name: name.trim() || undefined,
       cameraId,
+      lensId,
       filmStockId,
       iso: (parseInt(shotIso, 10) > 0 ? shotIso : selectedFilm?.iso.toString()) ?? "400",
       notes: notes.trim() || undefined,
@@ -228,6 +230,19 @@ export default function NewRollScreen() {
       )}
       {cameraChoices.length === 0 && (
         <Text style={s.pickerSub}>Optional: without one, the roll is saved with an unknown camera.</Text>
+      )}
+
+      {/* Lens (optional) */}
+      <Text style={s.label}>Lens (optional)</Text>
+      {lenses.length > 0 ? (
+        <Dropdown
+          items={[{ id: "none", label: "No lens" }, ...lenses.map((l) => ({ id: l.id, label: l.name }))]}
+          selectedId={lensId ?? "none"}
+          onSelect={(i) => setLensId(i.id === "none" ? undefined : i.id)}
+          placeholder="No lens"
+        />
+      ) : (
+        <Text style={s.pickerSub}>Add your lenses in Settings → My Gear to record which one you used.</Text>
       )}
 
       {/* Film Stock */}

@@ -6,7 +6,7 @@ import {
 import { useFilmLogStore } from "@/store";
 import { COLORS, FONTS, RADIUS } from "@/constants";
 import { uid, pickableCameras } from "@/utils";
-import { Camera, DevProcess, FilmStock } from "@/types";
+import { Camera, DevProcess, FilmStock, Lens } from "@/types";
 import { DEV_PROCESSES, matchFilm } from "@/utils/filmMatch";
 import { themedStyles } from "@/theme/themedStyles";
 
@@ -44,6 +44,56 @@ function CameraModal({
             placeholder="e.g. Canon AE-1"
             placeholderTextColor={COLORS.textDim}
             autoFocus
+          />
+          <View style={m.actions}>
+            <TouchableOpacity style={m.btnSecondary} onPress={onClose}>
+              <Text style={m.btnSecondaryText}>Cancel</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={m.btnPrimary} onPress={handleSave}>
+              <Text style={m.btnPrimaryText}>Save</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+// ── Add/Edit Lens Modal ───────────────────────────────────────────────────────
+
+function LensModal({
+  visible,
+  initial,
+  onSave,
+  onClose,
+}: {
+  visible: boolean;
+  initial?: Lens;
+  onSave: (l: Lens) => void;
+  onClose: () => void;
+}) {
+  const [name, setName] = useState(initial?.name ?? "");
+
+  function handleSave() {
+    if (!name.trim()) return;
+    onSave({ id: initial?.id ?? uid(), name: name.trim() });
+    onClose();
+  }
+
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <View style={m.overlay}>
+        <View style={m.sheet}>
+          <Text style={m.title}>{initial ? "Edit Lens" : "Add Lens"}</Text>
+          <Text style={m.label}>Lens Name</Text>
+          <TextInput
+            style={m.input}
+            value={name}
+            onChangeText={setName}
+            placeholder="e.g. Nikkor 50mm f/1.4"
+            placeholderTextColor={COLORS.textDim}
+            autoFocus
+            onSubmitEditing={handleSave}
           />
           <View style={m.actions}>
             <TouchableOpacity style={m.btnSecondary} onPress={onClose}>
@@ -137,14 +187,15 @@ function FilmModal({
 // ── Main Screen ───────────────────────────────────────────────────────────────
 
 export default function GearScreen() {
-  const { rolls, cameras, filmStocks, addCamera, updateCamera, deleteCamera, addFilmStock, updateFilmStock, deleteFilmStock } =
+  const { rolls, cameras, lenses, filmStocks, addCamera, updateCamera, deleteCamera, addLens, updateLens, deleteLens, addFilmStock, updateFilmStock, deleteFilmStock } =
     useFilmLogStore();
   // Built-in cameras only appear once a roll uses them.
   const cameraChoices = pickableCameras(cameras, rolls);
 
   const [cameraModal, setCameraModal] = useState<{ open: boolean; target?: Camera }>({ open: false });
   const [filmModal, setFilmModal] = useState<{ open: boolean; target?: FilmStock }>({ open: false });
-  const [confirmDelete, setConfirmDelete] = useState<{ type: "camera" | "film"; id: string } | null>(null);
+  const [lensModal, setLensModal] = useState<{ open: boolean; target?: Lens }>({ open: false });
+  const [confirmDelete, setConfirmDelete] = useState<{ type: "camera" | "lens" | "film"; id: string } | null>(null);
 
   return (
     <ScrollView style={s.container} contentContainerStyle={s.content}>
@@ -183,6 +234,40 @@ export default function GearScreen() {
       ))}
       <TouchableOpacity style={s.addBtn} onPress={() => setCameraModal({ open: true })}>
         <Text style={s.addBtnText}>+ Add Camera</Text>
+      </TouchableOpacity>
+
+      {/* ── Lenses ── */}
+      <Text style={[s.sectionTitle, { marginTop: 32 }]}>Lenses</Text>
+      {lenses.length === 0 && (
+        <Text style={s.rowLabel}>No lenses yet. Add them to record which lens each roll, or frame, was shot with.</Text>
+      )}
+      {lenses.map((l) => (
+        <View key={l.id} style={s.row}>
+          <Text style={s.rowLabel}>{l.name}</Text>
+          {confirmDelete?.type === "lens" && confirmDelete.id === l.id ? (
+            <View style={s.rowActions}>
+              <Text style={s.confirmText}>Delete?</Text>
+              <TouchableOpacity onPress={() => { deleteLens(l.id); setConfirmDelete(null); }} style={s.actionBtn}>
+                <Text style={s.actionDelete}>Yes</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => setConfirmDelete(null)} style={s.actionBtn}>
+                <Text style={s.actionEdit}>No</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={s.rowActions}>
+              <TouchableOpacity onPress={() => setLensModal({ open: true, target: l })} style={s.actionBtn}>
+                <Text style={s.actionEdit}>Edit</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => setConfirmDelete({ type: "lens", id: l.id })} style={s.actionBtn}>
+                <Text style={s.actionDelete}>Delete</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+        </View>
+      ))}
+      <TouchableOpacity style={s.addBtn} onPress={() => setLensModal({ open: true })}>
+        <Text style={s.addBtnText}>+ Add Lens</Text>
       </TouchableOpacity>
 
       {/* ── Film Stocks ── */}
@@ -230,6 +315,13 @@ export default function GearScreen() {
         initial={cameraModal.target}
         onSave={(c) => cameraModal.target ? updateCamera(c) : addCamera(c)}
         onClose={() => setCameraModal({ open: false })}
+      />
+      <LensModal
+        key={`lens-${lensModal.open ? lensModal.target?.id ?? "new" : "closed"}`}
+        visible={lensModal.open}
+        initial={lensModal.target}
+        onSave={(l) => lensModal.target ? updateLens(l) : addLens(l)}
+        onClose={() => setLensModal({ open: false })}
       />
       <FilmModal
         key={`film-${filmModal.open ? filmModal.target?.id ?? "new" : "closed"}`}
