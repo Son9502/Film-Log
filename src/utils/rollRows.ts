@@ -37,6 +37,7 @@ export function rollToDb(roll: Roll, userId: string) {
     name: roll.name ?? null,
     film_stock_id: roll.filmStockId,
     camera_id: roll.cameraId,
+    lens_id: roll.lensId ?? null,
     iso: roll.iso,
     frame_count: roll.frameCount,
     status: roll.status,
@@ -69,6 +70,7 @@ export function dbToRoll(row: any): Roll {
     name: row.name ?? undefined,
     filmStockId: row.film_stock_id,
     cameraId: row.camera_id,
+    lensId: row.lens_id ?? undefined,
     iso: row.iso,
     frameCount: row.frame_count,
     status: normalizeStatus(row.status),
@@ -121,6 +123,7 @@ export function shotToDb(shot: Shot, rollId: string, userId: string) {
     weather: shot.weather ?? null,
     rating: shot.rating ?? null,
     tags: shot.tags ? JSON.stringify(shot.tags) : null,
+    lens_id: shot.lensId ?? null,
   };
 }
 
@@ -141,6 +144,7 @@ export function dbToShot(row: any): Shot {
     weather: row.weather ?? undefined,
     rating: row.rating ?? undefined,
     tags: (() => { try { return row.tags ? JSON.parse(row.tags) : undefined; } catch { return undefined; } })(),
+    lensId: row.lens_id ?? undefined,
     location: row.latitude != null && row.longitude != null ? {
       latitude: row.latitude,
       longitude: row.longitude,

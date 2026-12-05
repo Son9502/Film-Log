@@ -14,6 +14,12 @@ export interface Camera {
   isCustom: boolean;
 }
 
+/** A lens from Gear. Rolls have a default lens; a frame can name another (a mid-roll swap). */
+export interface Lens {
+  id: string;
+  name: string;        // e.g. "Nikkor 50mm f/1.4"
+}
+
 export interface FilmStock {
   id: string;
   name: string;        // e.g. "Kodak Portra 400"
@@ -45,6 +51,7 @@ export interface Shot {
   weather?: string;    // from WEATHER_CONDITIONS
   rating?: number;     // 1–5 stars
   tags?: string[];     // free-form labels e.g. ["portrait", "street"]
+  lensId?: string;     // only when it differs from the roll's lens
 }
 
 export interface FilmPurchase {
@@ -114,6 +121,7 @@ export interface Roll {
   name?: string;           // Custom name e.g. "Yosemite Trip"
   filmStockId: string;
   cameraId: string;
+  lensId?: string;         // the lens used for most of the roll (Gear → Lenses)
   iso: string;
   frameCount: number;
   status: RollStatus;

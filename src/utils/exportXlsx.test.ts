@@ -54,6 +54,22 @@ describe("buildWorkbookSheets", () => {
     const sheet = sheets[3];
     expect(sheet.rows[sheet.headerRow + 1]).toEqual(["No frames logged yet."]);
   });
+  it("adds the roll's lens and each frame's lens, a swap winning over the roll's", () => {
+    const lensNames = { ...names, lens: (id: string) => ({ l50: "Nikkor 50mm", l28: "Nikkor 28mm" } as Record<string, string>)[id] };
+    const withLens = buildWorkbookSheets([roll({
+      id: "r5", name: "Swap", lensId: "l50", shots: [{ id: "a", frame: 1 }, { id: "b", frame: 2, lensId: "l28" }] as any,
+    })], lensNames);
+    const rollsSheet = withLens[0];
+    expect(rollsSheet.rows[1][rollsSheet.rows[0].indexOf("Lens")]).toBe("Nikkor 50mm");
+    const sheet = withLens[2];
+    expect(sheet.rows).toContainEqual(["Lens", "Nikkor 50mm"]);
+    const col = sheet.rows[sheet.headerRow].indexOf("Lens");
+    expect(sheet.rows.slice(sheet.headerRow + 1).map((r) => r[col])).toEqual(["Nikkor 50mm", "Nikkor 28mm"]);
+  });
+  it("leaves the lens out when none is set", () => {
+    const sheet = buildWorkbookSheets([roll({ id: "r6", name: "Plain" })], names)[2];
+    expect(sheet.rows.some((r) => r[0] === "Lens")).toBe(false);
+  });
   it("names each scan as it appears in the scan ZIP", () => {
     const withScan = buildWorkbookSheets([roll({ id: "r9", name: "Lisbon", shots: [{ id: "s", frame: 7, scanUri: "u/r9/abc.TIF" }] as any })], names);
     const sheet = withScan[2];

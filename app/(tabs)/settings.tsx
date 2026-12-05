@@ -16,7 +16,7 @@ import { ACCENTS, FONT_CHOICES, TEXT_SIZES, fontStacks } from "@/theme/appearanc
 export default function SettingsScreen() {
   const router = useRouter();
   const {
-    user, clearUserData, rolls, cameras, filmStocks,
+    user, clearUserData, rolls, cameras, lenses, filmStocks,
     temperatureUnit, distanceUnit, setTemperatureUnit, setDistanceUnit,
     appearance, setAppearance,
   } = useFilmLogStore();
@@ -28,6 +28,7 @@ export default function SettingsScreen() {
     const names = {
       film: (id: string) => filmStocks.find((f) => f.id === id)?.name ?? id,
       camera: (id: string) => cameras.find((c) => c.id === id)?.name ?? id,
+      lens: (id: string) => lenses.find((l) => l.id === id)?.name,
     };
     try {
       await saveBinaryFile(`filmlog-${todayISO()}.xlsx`, buildXlsx(rolls, names), XLSX_MIME);
@@ -41,6 +42,7 @@ export default function SettingsScreen() {
     const names = {
       film: (id: string) => filmStocks.find((f) => f.id === id)?.name ?? id,
       camera: (id: string) => cameras.find((c) => c.id === id)?.name ?? id,
+      lens: (id: string) => lenses.find((l) => l.id === id)?.name,
     };
     try {
       setScanExportMsg("Preparing archive…");
@@ -71,7 +73,7 @@ export default function SettingsScreen() {
       <TouchableOpacity style={s.row} onPress={() => router.push("/settings/gear")}>
         <View>
           <Text style={s.rowLabel}>My Gear</Text>
-          <Text style={s.rowSub}>Cameras &amp; film stocks</Text>
+          <Text style={s.rowSub}>Cameras, lenses &amp; film stocks</Text>
         </View>
         <Text style={s.arrow}>›</Text>
       </TouchableOpacity>
