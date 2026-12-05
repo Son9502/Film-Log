@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppState } from "react-native";
-import { supabase, deleteScan } from "@/services/supabase";
+import { supabase, deleteScan, deleteAllScans } from "@/services/supabase";
 import { fetchRollSnapshot, runSyncOp, SyncSetupError } from "@/services/rollSyncApi";
 import { Roll, Camera, Lens, FilmStock, User, Shot, LocationJournal, Walk, WalkStop, WalkCompletion, WalkReview, UserProfile, FilmPurchase, LabDropoff, ChemicalSet, DevBatch } from "@/types";
 import { applyBatchToRolls, fillMissingFromBatches } from "@/utils/chemistry";
@@ -443,6 +443,14 @@ interface FilmLogState {
   addRoll: (roll: Roll) => void;
   updateRoll: (roll: Roll) => void;
   deleteRoll: (id: string) => void;
+  /** Deletes several rolls; their frames and scans go too, and other devices learn of it through sync. */
+  deleteRolls: (ids: string[]) => void;
+  /**
+   * Factory reset: deletes every roll, frame and scan, the stash, lab drop-offs, chemistry,
+   * batches, journals and your own gear, here and in the cloud. Keeps the account, profile
+   * and preferences. Resolves with anything that couldn't be deleted in the cloud.
+   */
+  resetAllData: () => Promise<string[]>;
 
   addPurchase: (purchase: FilmPurchase) => void;
   updatePurchase: (purchase: FilmPurchase) => void;
@@ -570,8 +578,39 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
   },
 
   // The cloud copy (and its scans) are removed by the next sync, guarded by revision.
-  deleteRoll: (id) => {
-    set((s) => ({ rolls: s.rolls.filter((r) => r.id !== id) }));
+  deleteRoll: (id) => get().deleteRolls([id]),
+
+  resetAllData: async () => {
+    const { user } = get();
+    // On this device: rolls go through sync (frames, scans and other devices follow);
+    // everything else is cleared outright.
+    set({
+      rolls: [], purchases: [], dropoffs: [], chemSets: [], batches: [], journals: [], lenses: [],
+      cameras: DEFAULT_CAMERAS, filmStocks: DEFAULT_FILM_STOCKS, syncNotices: [],
+    });
+    await get().persist();
+    if (!user) return [];
+    const problems: string[] = [];
+    // Batches before the chemical sets they used; a missing table (script not run) is fine.
+    for (const table of ["dev_batches", "chemical_sets", "lab_dropoffs", "film_purchases", "location_journals", "lenses", "cameras", "film_stocks"]) {
+      const { error } = await supabase.from(table).delete().eq("user_id", user.id);
+      if (error && !/schema cache|does not exist/i.test(error.message)) problems.push(`${table}: ${error.message}`);
+    }
+    await get().runRollSync();
+    try {
+      // Anything left in your Storage folder, including files no frame points at any more.
+      await deleteAllScans(user.id);
+    } catch (e) {
+      problems.push(`scans: ${e instanceof Error ? e.message : String(e)}`);
+    }
+    if (get().rollSync.state === "error") problems.push(`rolls: ${get().rollSync.error ?? "sync failed"}`);
+    return problems;
+  },
+
+  deleteRolls: (ids) => {
+    if (ids.length === 0) return;
+    const gone = new Set(ids);
+    set((s) => ({ rolls: s.rolls.filter((r) => !gone.has(r.id)) }));
     get().persist();
     get().scheduleRollSync();
   },

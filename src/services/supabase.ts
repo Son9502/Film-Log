@@ -129,6 +129,35 @@ export async function deleteScan(path: string): Promise<void> {
   if (error) throw error;
 }
 
+/**
+ * Removes every scan file in this user's own folder (factory reset), including files no
+ * frame points at any more. Storage rules only let a user list and delete their own folder.
+ * Returns how many files were removed.
+ */
+export async function deleteAllScans(userId: string): Promise<number> {
+  const bucket = supabase.storage.from("scans");
+  const listAll = async (prefix: string) => {
+    const entries: { name: string; id: string | null }[] = [];
+    for (let offset = 0; ; offset += 1000) {
+      const { data, error } = await bucket.list(prefix, { limit: 1000, offset });
+      if (error) throw error;
+      entries.push(...(data ?? []));
+      if (!data || data.length < 1000) return entries;
+    }
+  };
+  const paths: string[] = [];
+  for (const entry of await listAll(userId)) {
+    // Folders (one per roll) have no id; files do.
+    if (entry.id) paths.push(`${userId}/${entry.name}`);
+    else for (const file of await listAll(`${userId}/${entry.name}`)) if (file.id) paths.push(`${userId}/${entry.name}/${file.name}`);
+  }
+  for (let i = 0; i < paths.length; i += 100) {
+    const { error } = await bucket.remove(paths.slice(i, i + 100));
+    if (error) throw error;
+  }
+  return paths.length;
+}
+
 // Checks whether each stored scan responds to a HEAD request; this does not verify its contents.
 export async function verifyScans(
   paths: string[],

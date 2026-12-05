@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   View, Text, SectionList, TouchableOpacity, TextInput,
   StyleSheet, ActivityIndicator,
@@ -13,13 +13,15 @@ import { filterRolls, RollFilters } from "@/utils/rollFilter";
 import Dropdown from "@/components/Dropdown";
 import { RollDetail } from "@/components/RollDetail";
 import { FrameSearch } from "@/components/FrameSearch";
+import { toggleSelected } from "@/utils/frameSelection";
+import { deleteRollsConfirmText, pruneRollSelection } from "@/utils/rollSelection";
 import { useLayout } from "@/hooks/useLayout";
 import { ROLL_LIST_WIDTH, pickOpenRoll } from "@/utils/layout";
 import { themedStyles } from "@/theme/themedStyles";
 
 export default function RollsScreen() {
   const router = useRouter();
-  const { rolls, cameras, filmStocks, hydrated, user, rollSync, syncConflicts, syncNotices, dismissSyncNotices } = useFilmLogStore();
+  const { rolls, cameras, filmStocks, hydrated, user, rollSync, syncConflicts, syncNotices, dismissSyncNotices, deleteRolls } = useFilmLogStore();
   const [filters, setFilters] = useState<RollFilters>({});
   const [showFilters, setShowFilters] = useState(false);
   // Wide windows show the list and the open roll side by side.
@@ -29,6 +31,16 @@ export default function RollsScreen() {
   const [mode, setMode] = useState<"rolls" | "frames">("rolls");
   // A frame opened from frame search (wide windows open it beside the list).
   const [openFrameId, setOpenFrameId] = useState<string | null>(null);
+  // Selecting rolls to delete several at once
+  const [selecting, setSelecting] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(() => new Set());
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  useEffect(() => {
+    if (selected.size === 0) return;
+    const pruned = pruneRollSelection(selected, rolls);
+    if (pruned.size !== selected.size) setSelected(pruned);
+  }, [rolls, selected]);
+  const stopSelecting = () => { setSelecting(false); setSelected(new Set()); setConfirmingDelete(false); };
 
   const visible = useMemo(
     () =>
@@ -71,13 +83,24 @@ export default function RollsScreen() {
     const filmName = getFilmName(item.filmStockId);
     const cameraName = getCameraName(item.cameraId);
 
+    const isSelected = selected.has(item.id);
     return (
       <TouchableOpacity
-        style={[s.card, item.id === openRollId && s.cardOpen]}
-        onPress={() => { if (wide) { setChosenRollId(item.id); setOpenFrameId(null); } else router.push(`/roll/${item.id}`); }}
-        accessibilityState={wide ? { selected: item.id === openRollId } : undefined}
+        style={[s.card, selecting && s.cardSelecting, !selecting && item.id === openRollId && s.cardOpen, isSelected && s.cardSelected]}
+        onPress={() => {
+          if (selecting) { setConfirmingDelete(false); setSelected((cur) => toggleSelected(cur, item.id)); }
+          else if (wide) { setChosenRollId(item.id); setOpenFrameId(null); }
+          else router.push(`/roll/${item.id}`);
+        }}
+        accessibilityRole={selecting ? "checkbox" : "button"}
+        accessibilityState={selecting ? { checked: isSelected } : wide ? { selected: item.id === openRollId } : undefined}
         activeOpacity={0.75}
       >
+        {selecting && (
+          <View style={[s.checkbox, isSelected && s.checkboxOn]}>
+            {isSelected && <Text style={s.checkboxMark}>✓</Text>}
+          </View>
+        )}
         <View style={s.cardHeader}>
           <View style={s.cardLeft}>
             <Text style={s.rollName}>{item.name?.trim() || filmName}</Text>
@@ -241,6 +264,14 @@ export default function RollsScreen() {
 
         {/* Separates search and filters from the list, like the line under the stats */}
         <View style={s.listDivider} />
+        {rolls.length > 0 && (
+          <View style={s.selectRow}>
+            <Text style={s.selectHint}>{selecting ? "Tap rolls to select them." : ""}</Text>
+            <TouchableOpacity onPress={() => (selecting ? stopSelecting() : setSelecting(true))} hitSlop={8} accessibilityRole="button">
+              <Text style={s.selectToggle}>{selecting ? "Done" : "Select"}</Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
         <SectionList
           sections={sections}
@@ -250,7 +281,8 @@ export default function RollsScreen() {
             <Text style={s.sectionHeading}>{section.title} ({section.data.length})</Text>
           )}
           stickySectionHeadersEnabled={false}
-          contentContainerStyle={s.list}
+          contentContainerStyle={[s.list, selecting && s.listSelecting]}
+          extraData={[selecting, selected]}
           ListEmptyComponent={
             <View style={s.empty}>
               <Text style={s.emptyIcon}>🎞</Text>
@@ -261,10 +293,48 @@ export default function RollsScreen() {
           }
         />
 
-        {/* FAB */}
-        <TouchableOpacity style={s.fab} onPress={() => router.push("/roll/new")}>
-          <Text style={s.fabText}>+</Text>
-        </TouchableOpacity>
+        {selecting ? (
+          <View style={s.selectBar}>
+            {confirmingDelete ? (
+              <>
+                <Text style={s.selectConfirmText}>{deleteRollsConfirmText(rolls, selected)}</Text>
+                <View style={s.selectBarRow}>
+                  <TouchableOpacity style={s.selectBtnGhost} onPress={() => setConfirmingDelete(false)}>
+                    <Text style={s.selectBtnGhostText}>Keep</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={s.selectBtnDanger} onPress={() => { deleteRolls([...selected]); stopSelecting(); }}>
+                    <Text style={s.selectBtnDangerText}>Delete {selected.size}</Text>
+                  </TouchableOpacity>
+                </View>
+              </>
+            ) : (
+              <View style={s.selectBarRow}>
+                <TouchableOpacity
+                  onPress={() => {
+                    const ids = visible.map((r) => r.id);
+                    setSelected(ids.every((id) => selected.has(id)) ? new Set() : new Set(ids));
+                  }}
+                  hitSlop={8}
+                >
+                  <Text style={s.selectToggle}>{visible.length > 0 && visible.every((r) => selected.has(r.id)) ? "Clear" : "Select all"}</Text>
+                </TouchableOpacity>
+                <Text style={s.selectCount}>{selected.size} selected</Text>
+                <TouchableOpacity
+                  style={[s.selectBtnDanger, selected.size === 0 && s.selectBtnDisabled]}
+                  onPress={() => setConfirmingDelete(true)}
+                  disabled={selected.size === 0}
+                >
+                  <Text style={s.selectBtnDangerText}>Delete</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
+        ) : (
+          /* FAB */
+          <TouchableOpacity style={s.fab} onPress={() => router.push("/roll/new")}>
+            <Text style={s.fabText}>+</Text>
+          </TouchableOpacity>
+        )}
         </>
       )}
     </View>
@@ -337,6 +407,31 @@ const s = themedStyles(() => ({
   filterPanel: { padding: 12, paddingBottom: 0 },
   clearText: { fontSize: 14, color: COLORS.amberLight, fontFamily: FONTS.sans, letterSpacing: 1 },
   list: { padding: 16, paddingBottom: 100 },
+  selectRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 16, paddingTop: 10 },
+  selectHint: { fontFamily: FONTS.sans, fontSize: 13, color: COLORS.textMuted },
+  selectToggle: { fontFamily: FONTS.mono, fontSize: 13, color: COLORS.amberLight, letterSpacing: 1, textTransform: "uppercase" },
+  listSelecting: { paddingBottom: 190 },
+  cardSelected: { backgroundColor: COLORS.dangerBg },
+  cardSelecting: { paddingLeft: 48 },
+  checkbox: {
+    position: "absolute", left: 14, top: "50%", marginTop: -11, zIndex: 2, width: 22, height: 22, borderRadius: 4,
+    borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bg, alignItems: "center", justifyContent: "center",
+  },
+  checkboxOn: { borderColor: COLORS.dangerLight, backgroundColor: COLORS.danger },
+  checkboxMark: { fontSize: 14, color: COLORS.textPrimary },
+  selectBar: {
+    position: "absolute", left: 0, right: 0, bottom: 0, gap: 10,
+    backgroundColor: COLORS.bgElevated, borderTopWidth: 1, borderTopColor: COLORS.border,
+    paddingHorizontal: 16, paddingTop: 12, paddingBottom: 20,
+  },
+  selectBarRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  selectCount: { flex: 1, textAlign: "center", fontSize: 13, color: COLORS.textSecondary, fontFamily: FONTS.sans },
+  selectConfirmText: { fontSize: 14, color: COLORS.dangerLight, fontFamily: FONTS.sans, lineHeight: 20 },
+  selectBtnDanger: { borderRadius: RADIUS.md, backgroundColor: COLORS.danger, borderWidth: 1, borderColor: COLORS.dangerLight, paddingVertical: 10, paddingHorizontal: 18 },
+  selectBtnDangerText: { fontSize: 14, color: COLORS.textPrimary, fontFamily: FONTS.sansBold },
+  selectBtnDisabled: { opacity: 0.4 },
+  selectBtnGhost: { borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.border, paddingVertical: 10, paddingHorizontal: 18 },
+  selectBtnGhostText: { fontSize: 14, color: COLORS.textSecondary, fontFamily: FONTS.sansBold },
   sectionHeading: { fontSize: 16, color: COLORS.amberLight, fontFamily: FONTS.sans, marginBottom: 12, marginTop: 6 },
   card: { borderRadius: RADIUS.lg,
     backgroundColor: COLORS.bgCard,
