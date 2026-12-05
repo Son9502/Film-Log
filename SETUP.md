@@ -67,6 +67,19 @@ Run everything below in Supabase Dashboard → SQL Editor, **in this order**:
 20. [`supabase/21_privacy_and_scans.sql`](supabase/21_privacy_and_scans.sql): turns off public reads of rolls, frames and journals until v2 (they exposed frame locations), keeps the `scans` bucket private with server-side limits (50 MB, images only), and adds the scan UPDATE policy that re-uploads need (required)
 21. [`supabase/22_lenses.sql`](supabase/22_lenses.sql): a lens list in Gear and a lens on rolls and frames (until it runs, lenses stay on the device, and rolls or frames with a lens wait there too); `supabase/tests/lenses.sql` checks lenses are private to their owner
 22. [`supabase/23_lens_cameras.sql`](supabase/23_lens_cameras.sql): the cameras a lens is used with, and a camera's usual or built-in lens (until it runs, these details stay on the device)
+23. [`supabase/24_account_deletion.sql`](supabase/24_account_deletion.sql): makes rolls, frames, cameras and film stocks follow a deleted user (`ON DELETE CASCADE`), so deleting a user in the dashboard works
+
+### Account deletion (Edge Function)
+
+Settings → Delete my account calls the `delete-account` Edge Function, which deletes the user's scans, rows and account with the service role key (which never goes in the app). Deploy it once with the Supabase CLI (no install needed with `npx`):
+
+```bash
+npx supabase login                                   # opens the browser
+npx supabase link --project-ref <your-project-ref>   # Settings → General → Reference ID
+npx supabase functions deploy delete-account
+```
+
+Supabase provides `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` to the function automatically. Until it's deployed, the button explains that account deletion isn't set up and deletes nothing.
 
 On a fresh project, skip the *Phase 8* walk block in **Migrations** and the walk policies in **RLS**: `01_walks.sql` replaces them with stricter policies. See [ARCHITECTURE.md §8](ARCHITECTURE.md#8-security-model--known-limitations).
 
