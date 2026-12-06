@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { FlatList, Text, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
 import { COLORS, FONTS, RADIUS } from "@/constants";
@@ -13,7 +14,17 @@ import type { FrameHit } from "@/utils/frameSearch";
 /** Rolls tab → Projects: private collections of frames from any rolls. */
 export function ProjectList() {
   const router = useRouter();
-  const { projects, rolls, filmStocks, cameras, lenses } = useFilmLogStore();
+  const { projects, rolls, filmStocks, cameras, lenses, deleteProject } = useFilmLogStore();
+  // Selecting projects to delete several at once.
+  const [selecting, setSelecting] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(() => new Set());
+  const [confirming, setConfirming] = useState(false);
+  const stopSelecting = () => { setSelecting(false); setSelected(new Set()); setConfirming(false); };
+  const toggle = (id: string) => setSelected((cur) => {
+    const next = new Set(cur);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
 
   const names = useMemo(() => ({
     film: (id: string) => filmStocks.find((f) => f.id === id)?.name ?? id,
@@ -30,11 +41,17 @@ export function ProjectList() {
     const { project, frames, cover } = item;
     return (
       <TouchableOpacity
-        style={st.card}
-        onPress={() => router.push({ pathname: "/project/[id]", params: { id: project.id } })}
-        accessibilityRole="button"
+        style={[st.card, selecting && selected.has(project.id) && st.cardSelected]}
+        onPress={() => (selecting ? toggle(project.id) : router.push({ pathname: "/project/[id]", params: { id: project.id } }))}
+        accessibilityRole={selecting ? "checkbox" : "button"}
+        accessibilityState={selecting ? { checked: selected.has(project.id) } : undefined}
         accessibilityLabel={`${project.title}, ${projectSummary(frames, names.film)}`}
       >
+        {selecting && (
+          <View style={[st.tick, selected.has(project.id) && st.tickOn]}>
+            {selected.has(project.id) && <MaterialCommunityIcons name="check" size={16} color={COLORS.bg} />}
+          </View>
+        )}
         {cover?.shot.scanUri ? (
           <ScanThumb path={cover.shot.scanUri} style={st.cover} resizeMode="cover" />
         ) : (
@@ -60,9 +77,18 @@ export function ProjectList() {
     <View style={st.container}>
       <View style={st.top}>
         <Text style={st.count}>{projects.length === 1 ? "1 project" : `${projects.length} projects`} · private</Text>
-        <TouchableOpacity style={st.newBtn} onPress={() => router.push("/project/edit")} accessibilityRole="button">
-          <Text style={st.newBtnText}>+ New project</Text>
-        </TouchableOpacity>
+        <View style={st.topActions}>
+          {projects.length > 0 && (
+            <TouchableOpacity style={st.selectBtn} onPress={() => (selecting ? stopSelecting() : setSelecting(true))} accessibilityRole="button">
+              <Text style={st.selectBtnText}>{selecting ? "Cancel" : "Select"}</Text>
+            </TouchableOpacity>
+          )}
+          {!selecting && (
+            <TouchableOpacity style={st.newBtn} onPress={() => router.push("/project/edit")} accessibilityRole="button">
+              <Text style={st.newBtnText}>+ New project</Text>
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
       <View style={st.divider} />
       <FlatList
@@ -77,6 +103,41 @@ export function ProjectList() {
           </Text>
         }
       />
+      {selecting && (
+        <View style={st.bottomBar}>
+          {confirming ? (
+            <>
+              <Text style={st.confirmText}>
+                Delete {selected.size === 1 ? "this project" : `${selected.size} projects`}? Their frames stay on their rolls.
+              </Text>
+              <View style={st.bottomBtns}>
+                <TouchableOpacity style={st.keepBtn} onPress={() => setConfirming(false)} accessibilityRole="button">
+                  <Text style={st.keepText}>Keep</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={st.deleteBtn}
+                  onPress={() => { selected.forEach((id) => deleteProject(id)); stopSelecting(); }}
+                  accessibilityRole="button"
+                >
+                  <Text style={st.deleteText}>Delete</Text>
+                </TouchableOpacity>
+              </View>
+            </>
+          ) : (
+            <View style={st.bottomBtns}>
+              <Text style={st.countText}>{selected.size} selected</Text>
+              <TouchableOpacity
+                style={[st.deleteBtn, selected.size === 0 && st.off]}
+                onPress={() => setConfirming(true)}
+                disabled={selected.size === 0}
+                accessibilityRole="button"
+              >
+                <Text style={st.deleteText}>Delete</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+        </View>
+      )}
     </View>
   );
 }
@@ -89,7 +150,25 @@ const st = themedStyles(() => ({
   newBtnText: { fontFamily: FONTS.sansBold, fontSize: 14, color: COLORS.bg },
   divider: { height: 1, backgroundColor: COLORS.border },
   list: { padding: 12, paddingBottom: 40, gap: 12 },
-  card: { backgroundColor: COLORS.bgCard, borderRadius: RADIUS.lg, overflow: "hidden" },
+  card: { backgroundColor: COLORS.bgCard, borderRadius: RADIUS.lg, overflow: "hidden", borderWidth: 2, borderColor: "transparent" },
+  cardSelected: { borderColor: COLORS.amberLight },
+  tick: {
+    position: "absolute", top: 10, right: 10, zIndex: 2, width: 26, height: 26, borderRadius: 13,
+    borderWidth: 2, borderColor: COLORS.textPrimary, backgroundColor: "rgba(16,24,32,0.6)", alignItems: "center", justifyContent: "center",
+  },
+  tickOn: { backgroundColor: COLORS.amberLight, borderColor: COLORS.amberLight },
+  topActions: { flexDirection: "row", gap: 8, alignItems: "center" },
+  selectBtn: { borderWidth: 1, borderColor: COLORS.border, borderRadius: RADIUS.md, paddingHorizontal: 14, minHeight: 40, justifyContent: "center" },
+  selectBtnText: { fontFamily: FONTS.sans, fontSize: 14, color: COLORS.textSecondary },
+  bottomBar: { borderTopWidth: 1, borderTopColor: COLORS.border, backgroundColor: COLORS.bgCard, padding: 12, gap: 10 },
+  bottomBtns: { flexDirection: "row", alignItems: "center", gap: 10 },
+  countText: { flex: 1, fontFamily: FONTS.sans, fontSize: 14, color: COLORS.textSecondary },
+  confirmText: { fontFamily: FONTS.sans, fontSize: 14, lineHeight: 20, color: COLORS.textPrimary },
+  keepBtn: { flex: 1, minHeight: 44, borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.border, alignItems: "center", justifyContent: "center" },
+  keepText: { fontFamily: FONTS.sansBold, fontSize: 14, color: COLORS.textSecondary },
+  deleteBtn: { flex: 1, minHeight: 44, borderRadius: RADIUS.md, backgroundColor: COLORS.danger, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 },
+  deleteText: { fontFamily: FONTS.sansBold, fontSize: 14, color: COLORS.textPrimary },
+  off: { opacity: 0.4 },
   cover: { width: "100%", aspectRatio: 2.2 },
   coverEmpty: { backgroundColor: COLORS.bgElevated, alignItems: "center", justifyContent: "center" },
   coverEmptyText: { fontFamily: FONTS.mono, fontSize: 12, color: COLORS.textMuted },

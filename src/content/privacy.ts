@@ -2,7 +2,7 @@
 // Keep the two in step: a test checks every heading here also appears in PRIVACY.md.
 
 /** Email for privacy questions and data requests. Fill in before publishing to an app store. */
-export const PRIVACY_CONTACT = "";
+export const PRIVACY_CONTACT = "sotout02@gmail.com";
 
 export const PRIVACY_UPDATED = "December 5, 2026";
 

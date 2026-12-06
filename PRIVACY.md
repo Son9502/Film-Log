@@ -59,4 +59,4 @@ If this policy changes, the new version will be posted here with a new date.
 
 ## Contact
 
-A contact email for privacy questions is being set up. Until then, you can delete or export your data yourself from Settings.
+Email sotout02@gmail.com with questions about this policy or your data.

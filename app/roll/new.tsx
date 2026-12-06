@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { STAGE_CHOICES, isValidLoadDate, newRollStage, type RollStage } from "@/utils/rollStage";
+import LabDropoffModal, { type DropoffInput } from "@/components/LabDropoffModal";
 import {
   View, Text, TextInput, TouchableOpacity,
   ScrollView, Modal, FlatList, StyleSheet, Switch,
@@ -73,7 +74,9 @@ function PickerModal<T extends { id: string; name: string }>({
 export default function NewRollScreen() {
   const router = useRouter();
   const { purchaseId } = useLocalSearchParams<{ purchaseId?: string }>();
-  const { rolls, cameras, lenses, filmStocks, purchases, addRoll, loadRollFromPurchase, addCamera } = useFilmLogStore();
+  const { rolls, cameras, lenses, filmStocks, purchases, dropoffs, addRoll, loadRollFromPurchase, addCamera, addDropoff } = useFilmLogStore();
+  // Adding a roll that's at a lab: the lab's details are asked for before it's saved.
+  const [labDetailsOpen, setLabDetailsOpen] = useState(false);
   const cameraChoices = pickableCameras(cameras, rolls);
   const available = purchases.filter((p) => rollsRemaining(p) > 0);
   const [selectedPurchaseId, setSelectedPurchaseId] = useState(
@@ -137,6 +140,12 @@ export default function NewRollScreen() {
     if (resolvedFrameCount <= 0) return;
     if (loadDateBad) return;
     if (!purchase && manualExpiry.trim() && !isValidExpiry(manualExpiry)) return;
+    if (stage === "In Lab") { setLabDetailsOpen(true); return; }
+    saveRoll();
+  }
+
+  /** Saves the roll; `lab` links it to a lab drop-off (new or one already open). */
+  function saveRoll(lab?: { dropoffId: string; droppedOffAt: string }) {
     const roll = {
       id: uid(),
       name: name.trim() || undefined,
@@ -149,6 +158,7 @@ export default function NewRollScreen() {
       expiryCompStops: compStops || undefined,
       frameCount: resolvedFrameCount,
       ...newRollStage(stage, loadDate.trim(), today),
+      ...(lab ? { labDropoffId: lab.dropoffId, labAt: lab.droppedOffAt } : {}),
       shots: [],
       isPublic: SOCIAL_ENABLED && isPublic,
       createdAt: new Date().toISOString(),
@@ -352,6 +362,7 @@ export default function NewRollScreen() {
             accessibilityLabel="Date the roll was loaded"
           />
           {loadDateBad && <Text style={s.nameWarning}>Use a date like {today}, not in the future.</Text>}
+          {stage === "In Lab" && <Text style={s.stageSub}>Next you'll add the lab's details: which lab, when you dropped it off, and what they're doing.</Text>}
         </>
       )}
 
@@ -388,6 +399,26 @@ export default function NewRollScreen() {
       <TouchableOpacity style={s.submitBtn} onPress={handleSubmit}>
         <Text style={s.submitText}>{purchase && stage === "Shooting" ? "Load Roll" : "Add Roll"}</Text>
       </TouchableOpacity>
+
+      <LabDropoffModal
+        visible={labDetailsOpen}
+        onClose={() => setLabDetailsOpen(false)}
+        onSubmit={(input: DropoffInput) => {
+          const now = new Date().toISOString();
+          const dropoffId = uid();
+          addDropoff({ id: dropoffId, ...input, createdAt: now, updatedAt: now });
+          setLabDetailsOpen(false);
+          saveRoll({ dropoffId, droppedOffAt: input.droppedOffAt });
+        }}
+        onReuse={(dropoffId) => {
+          const existing = dropoffs.find((d) => d.id === dropoffId);
+          if (!existing) return;
+          setLabDetailsOpen(false);
+          saveRoll({ dropoffId, droppedOffAt: existing.droppedOffAt });
+        }}
+        previousLabs={Array.from(new Set(dropoffs.map((d) => d.labName)))}
+        openDropoffs={dropoffs.filter((d) => !d.pickedUpAt)}
+      />
 
       {/* Pickers */}
       <PickerModal

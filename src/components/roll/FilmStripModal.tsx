@@ -46,12 +46,15 @@ export function FilmStripModal({
   filmStockName,
   onClose,
   onFramePress,
+  onShareFrame,
 }: {
   visible: boolean;
   roll: { id: string; name?: string; filmStockId: string; frameCount: number; shots: import("@/types").Shot[] };
   filmStockName: string;
   onClose: () => void;
   onFramePress: (shotId: string) => void;
+  /** Share button in the full-screen viewer. */
+  onShareFrame?: (shotId: string) => void;
 }) {
   const [focusedIdx, setFocusedIdx] = useState(-1);
   const [zoomedShotId, setZoomedShotId] = useState<string | null>(null);
@@ -204,6 +207,7 @@ export function FilmStripModal({
             index={zoomedLbIdx}
             onIndexChange={(i) => setZoomedShotId(scannedFrames[i]?.id ?? null)}
             onClose={() => setZoomedShotId(null)}
+            onShare={onShareFrame ? (i) => { const id = scannedFrames[i]?.id; if (id) onShareFrame(id); } : undefined}
           />
         )}
       </View>
