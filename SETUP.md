@@ -45,7 +45,7 @@ If you change `.env`, restart with a cleared cache: `npx expo start -c`.
 
 Run everything below in Supabase Dashboard → SQL Editor, **in this order**:
 
-1. **Database tables**, **RLS**, and **Storage bucket** sections below (base schema)
+1. [`supabase/00_base.sql`](supabase/00_base.sql): the base schema (the first five tables, their row-level security, and the private `scans` bucket with its policies)
 2. [`supabase/01_walks.sql`](supabase/01_walks.sql): walk tables, RLS, Realtime, counter RPCs
 3. [`supabase/02_realtime_creator_notifications.sql`](supabase/02_realtime_creator_notifications.sql)
 4. [`supabase/03_walk_edit_policies.sql`](supabase/03_walk_edit_policies.sql)
@@ -96,7 +96,7 @@ npx supabase functions deploy film-advisor
 
 Users choose **Quick** (Claude Haiku 5.5) or **Thorough** (Claude Opus 5.5); the function maps those two names to models and refuses anything else, so the app can't pick another model. Rough cost per question: under a cent on Quick, about 2¢ on Thorough. A failed answer doesn't count towards the limit. Until it's deployed, the advisor says it isn't set up.
 
-On a fresh project, skip the *Phase 8* walk block in **Migrations** and the walk policies in **RLS**: `01_walks.sql` replaces them with stricter policies. See [ARCHITECTURE.md §8](ARCHITECTURE.md#8-security-model--known-limitations).
+`01_walks.sql` creates the walk tables with their (stricter) policies; the walks feature stays hidden behind `SOCIAL_ENABLED`. See [ARCHITECTURE.md §8](ARCHITECTURE.md#8-security-model--known-limitations).
 
 ### Roll sync
 
@@ -110,236 +110,25 @@ The app keeps, per roll and frame, the cloud version it last synced. It pushes o
 
 SQL tests for 13–15 are in [`supabase/tests/`](supabase/tests/). They need a disposable project with two users and roll back their changes.
 
-### Database tables
+### Base schema and legacy migrations
 
-```sql
-create table rolls (
-  id text primary key,
-  user_id uuid references auth.users not null,
-  name text,
-  film_stock_id text not null,
-  camera_id text not null,
-  iso text not null,
-  frame_count integer not null,
-  status text not null,
-  loaded_at text not null,
-  lab_at text,
-  developed_at text,
-  notes text,
-  location_label text,
-  developer text,
-  dilution text,
-  dev_time text,
-  dev_temp text,
-  push_pull text,
-  fixer text,
-  photo_flo boolean,
-  created_at text not null,
-  updated_at text not null
-);
+The first tables, their row-level security and the `scans` bucket are in [`supabase/00_base.sql`](supabase/00_base.sql) (they used to be SQL blocks here). It only creates what's missing, so it's safe to run on an existing project too. Projects created before the numbered scripts may also need the old "Phase 5–8" column additions; every later script adds what it needs with `if not exists`.
 
-create table shots (
-  id text primary key,
-  roll_id text references rolls not null,
-  user_id uuid references auth.users not null,
-  frame integer not null,
-  shutter text,
-  aperture text,
-  lighting text,
-  subject text,
-  notes text,
-  location_label text,
-  latitude double precision,
-  longitude double precision,
-  scan_uri text,
-  timestamp text,
-  flash boolean,
-  filter text,
-  weather text,
-  rating integer,
-  tags text
-);
+### Database tests
 
-create table cameras (
-  id text primary key,
-  user_id uuid references auth.users not null,
-  name text not null
-);
+`supabase/tests/*.sql` check row-level security and the server functions. CI builds a database from nothing on every PR (job **Database tests**): it starts a local Supabase, applies `00` … `NN` in order, adds two fixture users and runs every test (`scripts/sql-tests.sh`). To run them yourself you need Docker:
 
-create table film_stocks (
-  id text primary key,
-  user_id uuid references auth.users not null,
-  name text not null,
-  iso integer not null
-);
-
-create table location_journals (
-  id text primary key,
-  user_id uuid references auth.users not null,
-  location_label text not null,
-  body text,
-  latitude double precision,
-  longitude double precision,
-  created_at text not null,
-  updated_at text not null
-);
+```bash
+npx supabase start          # local database, auth and storage (supabase/config.jsonc)
+scripts/sql-tests.sh        # applies the scripts and runs the tests
+npx supabase stop
 ```
 
-### Migrations (if tables already exist)
-
-```sql
--- Phase 5: frame metadata + dev details
-alter table shots add column if not exists timestamp text;
-alter table shots add column if not exists flash boolean;
-alter table shots add column if not exists filter text;
-alter table shots add column if not exists weather text;
-alter table rolls add column if not exists developer text;
-alter table rolls add column if not exists dilution text;
-alter table rolls add column if not exists dev_time text;
-alter table rolls add column if not exists dev_temp text;
-
--- Phase 5 additions: push/pull, fixer, Photo-Flo
-alter table rolls add column if not exists push_pull text;
-alter table rolls add column if not exists fixer text;
-alter table rolls add column if not exists photo_flo boolean;
-
--- Phase 6: location journals
-create table if not exists location_journals (
-  id text primary key,
-  user_id uuid references auth.users not null,
-  location_label text not null,
-  body text,
-  latitude double precision,
-  longitude double precision,
-  created_at text not null,
-  updated_at text not null
-);
-
--- Phase 7: star ratings + tags
-alter table shots add column if not exists rating integer;
-alter table shots add column if not exists tags text;
-
--- Phase 8: photo / art walks
-create table if not exists walks (
-  id text primary key,
-  title text not null,
-  description text,
-  city text,
-  tags text,
-  estimated_minutes integer,
-  distance_km double precision,
-  difficulty text,
-  is_public boolean not null default false,
-  is_featured boolean not null default false,
-  created_by_user_id uuid references auth.users,
-  completion_count integer not null default 0,
-  avg_rating double precision,
-  created_at text not null,
-  updated_at text not null
-);
-
-create table if not exists walk_stops (
-  id text primary key,
-  walk_id text references walks not null,
-  user_id uuid references auth.users not null,
-  order_index integer not null,
-  title text not null,
-  description text,
-  location_label text,
-  latitude double precision,
-  longitude double precision
-);
-
-create table if not exists walk_completions (
-  id text primary key,
-  walk_id text references walks not null,
-  user_id uuid references auth.users not null,
-  completed_at text not null
-);
-
-create table if not exists walk_reviews (
-  id text primary key,
-  walk_id text references walks not null,
-  user_id uuid references auth.users not null,
-  rating integer not null,
-  body text,
-  created_at text not null
-);
-
--- Helper RPCs used by the app to keep denormalized counts in sync
-create or replace function increment_walk_completion(walk_id text)
-returns void language sql as $$
-  update walks set completion_count = completion_count + 1 where id = walk_id;
-$$;
-
-create or replace function decrement_walk_completion(walk_id text)
-returns void language sql as $$
-  update walks set completion_count = greatest(0, completion_count - 1) where id = walk_id;
-$$;
-
-create or replace function refresh_walk_avg_rating(walk_id text)
-returns void language sql as $$
-  update walks set avg_rating = (
-    select avg(rating)::double precision from walk_reviews where walk_reviews.walk_id = walks.id
-  ) where id = walk_id;
-$$;
-```
-
-### Row Level Security (RLS)
-
-```sql
-alter table rolls             enable row level security;
-alter table shots             enable row level security;
-alter table cameras           enable row level security;
-alter table film_stocks       enable row level security;
-alter table location_journals enable row level security;
-alter table walks             enable row level security;
-alter table walk_stops        enable row level security;
-alter table walk_completions  enable row level security;
-alter table walk_reviews      enable row level security;
-
-create policy "own rows" on rolls             for all using (auth.uid() = user_id);
-create policy "own rows" on shots             for all using (auth.uid() = user_id);
-create policy "own rows" on cameras          for all using (auth.uid() = user_id);
-create policy "own rows" on film_stocks      for all using (auth.uid() = user_id);
-create policy "own rows" on location_journals for all using (auth.uid() = user_id);
-
--- Walks: owners can do anything; anyone can read public walks
-create policy "own walks"    on walks for all    using (auth.uid() = created_by_user_id);
-create policy "read public"  on walks for select using (is_public = true);
-create policy "own stops"    on walk_stops for all    using (auth.uid() = user_id);
-create policy "read pub stops" on walk_stops for select using (
-  exists (select 1 from walks where walks.id = walk_stops.walk_id and walks.is_public = true)
-);
-create policy "own completions" on walk_completions for all using (auth.uid() = user_id);
-create policy "own reviews"     on walk_reviews for all    using (auth.uid() = user_id);
-create policy "read reviews"    on walk_reviews for select using (true);
-```
+Never run the tests against the hosted project: they create fixture users and change the request identity.
 
 ### Storage bucket
 
-Create the bucket here, then run `supabase/21_privacy_and_scans.sql`, which sets its limits and replaces the policies below with the full set (including UPDATE, which re-uploading a scan needs).
-
-1. Supabase Dashboard → Storage → New bucket
-2. Name: `scans`, set to **Private**
-3. Add RLS policies:
-
-```sql
-create policy "upload own scans" on storage.objects
-  for insert with check (
-    bucket_id = 'scans' and auth.uid()::text = (storage.foldername(name))[1]
-  );
-
-create policy "read own scans" on storage.objects
-  for select using (
-    bucket_id = 'scans' and auth.uid()::text = (storage.foldername(name))[1]
-  );
-
-create policy "delete own scans" on storage.objects
-  for delete using (
-    bucket_id = 'scans' and auth.uid()::text = (storage.foldername(name))[1]
-  );
-```
+`00_base.sql` creates the private `scans` bucket and its first policies; `supabase/21_privacy_and_scans.sql` then sets its limits and the full policy set (including UPDATE, which re-uploading a scan needs).
 
 Scans are stored at `{userId}/{rollId}/{shotId}.{ext}` and served via signed URLs (1-hour expiry).
 

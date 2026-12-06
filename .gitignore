@@ -25,3 +25,7 @@ yarn-error.*
 .vscode/
 .idea/
 *.tsbuildinfo
+
+# Local Supabase (npx supabase start)
+supabase/.temp/
+supabase/.branches/
