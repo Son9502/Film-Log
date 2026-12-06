@@ -16,13 +16,14 @@ import { themedStyles } from "@/theme/themedStyles";
 import { ACCENTS, FONT_CHOICES, TEXT_SIZES, fontStacks } from "@/theme/appearance";
 import { RESET_WORD, resetConfirmed, resetSummary, resetSummaryLines } from "@/utils/factoryReset";
 import { DELETE_WORD, deleteConfirmed } from "@/utils/accountDeletion";
+import { ROLL_CARD_STYLES } from "@/utils/rollCover";
 
 export default function SettingsScreen() {
   const router = useRouter();
   const {
     user, clearUserData, rolls, cameras, lenses, filmStocks,
     temperatureUnit, distanceUnit, setTemperatureUnit, setDistanceUnit,
-    appearance, setAppearance, advisor, setAdvisor,
+    appearance, setAppearance, advisor, setAdvisor, rollCardStyle, setRollCardStyle, autoLocation, setAutoLocation,
   } = useFilmLogStore();
   const [exportMsg, setExportMsg] = useState("");
   const [scanExportMsg, setScanExportMsg] = useState("");
@@ -253,6 +254,40 @@ export default function SettingsScreen() {
         </View>
       </View>
 
+      <View style={s.appRow}>
+        <Text style={s.rowLabel}>Roll cards</Text>
+        <View style={s.appChoices}>
+          {ROLL_CARD_STYLES.map((c) => {
+            const on = rollCardStyle === c.id;
+            return (
+              <TouchableOpacity
+                key={c.id}
+                style={[s.appChoice, s.fontChoice, on && s.appChoiceOn]}
+                onPress={() => setRollCardStyle(c.id)}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: on }}
+                accessibilityLabel={`Roll cards: ${c.label}`}
+              >
+                <Text style={[s.appChoiceText, on && s.appChoiceTextOn]}>{c.label}</Text>
+                <Text style={s.fontNote}>{c.note}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </View>
+
+      {/* Preview: the styles below follow the choices above, as every screen does. */}
+      <View style={s.preview} accessibilityLabel="Preview of the chosen text size, font and colour">
+        <Text style={s.previewLabel}>PREVIEW</Text>
+        <Text style={s.previewTitle}>Walking in Monochrome</Text>
+        <Text style={s.previewMono}>HP5+ · ISO 1600 · 10 / 36</Text>
+        <Text style={s.previewBody}>Overcast afternoon by the river. Pushed two stops, so develop for 1600.</Text>
+        <View style={s.previewRow}>
+          <View style={s.previewBtn}><Text style={s.previewBtnText}>Log Frame</Text></View>
+          <Text style={s.previewSmall}>Loaded Nov 27, 2026</Text>
+        </View>
+      </View>
+
       <Text style={[s.sectionLabel, { marginTop: 28 }]}>Units</Text>
       <View style={s.unitRow}>
         <Text style={s.rowLabel}>Temperature</Text>
@@ -281,6 +316,25 @@ export default function SettingsScreen() {
             </TouchableOpacity>
           ))}
         </View>
+      </View>
+
+      <Text style={[s.sectionLabel, { marginTop: 28 }]}>Location</Text>
+      <View style={s.row}>
+        <View style={{ flex: 1 }}>
+          <Text style={s.rowLabel}>Tag new frames with your location</Text>
+          <Text style={s.rowSub}>
+            {autoLocation
+              ? "On: each logged frame gets your phone's position (when you've allowed location). It's never shared unless you choose to."
+              : "Off: frames get no position. You can still type a place, or use \"Use my location\" on a roll."}
+          </Text>
+        </View>
+        <Switch
+          value={autoLocation}
+          onValueChange={setAutoLocation}
+          accessibilityLabel="Tag new frames with your location"
+          trackColor={{ false: COLORS.borderSubtle, true: COLORS.amberDim }}
+          thumbColor={autoLocation ? COLORS.amberLight : COLORS.textMuted}
+        />
       </View>
 
       <Text style={[s.sectionLabel, { marginTop: 28 }]}>Account</Text>
@@ -412,6 +466,15 @@ const s = themedStyles(() => ({
   rowLabel: { fontSize: 15, color: COLORS.textPrimary, fontFamily: FONTS.sans },
   rowSub: { fontSize: 13, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 2, flexShrink: 1 },
   arrow: { fontSize: 20, color: COLORS.textDim },
+  preview: { marginTop: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.bgCard, padding: 14, gap: 6, borderWidth: 1, borderColor: COLORS.borderSubtle },
+  previewLabel: { fontFamily: FONTS.mono, fontSize: 11, letterSpacing: 2, color: COLORS.textMuted },
+  previewTitle: { fontFamily: FONTS.sansBold, fontSize: 18, color: COLORS.textPrimary },
+  previewMono: { fontFamily: FONTS.mono, fontSize: 13, color: COLORS.amberLight },
+  previewBody: { fontFamily: FONTS.sans, fontSize: 14, lineHeight: 20, color: COLORS.textSecondary },
+  previewRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 4 },
+  previewBtn: { backgroundColor: COLORS.amber, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 8 },
+  previewBtnText: { fontFamily: FONTS.sansBold, fontSize: 14, color: COLORS.bg },
+  previewSmall: { fontFamily: FONTS.sans, fontSize: 12, color: COLORS.textMuted },
   unitRow: {
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
     paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: COLORS.borderSubtle,

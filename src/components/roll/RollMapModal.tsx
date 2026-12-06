@@ -3,6 +3,7 @@ import MapView, { Marker } from "react-native-maps";
 import { COLORS, FONTS } from "@/constants";
 import { Shot } from "@/types";
 import { themedStyles } from "@/theme/themedStyles";
+import { WebMap } from "@/components/WebMap";
 
 // ── Roll Map Modal ────────────────────────────────────────────────────────────
 
@@ -50,8 +51,16 @@ export function RollMapModal({
             <Text style={mp.emptyText}>No GPS data yet.{"\n"}Log frames while location is enabled to tag shots.</Text>
           </View>
         ) : Platform.OS === "web" ? (
-          // Web: react-native-maps is stubbed — show a coordinate list instead
-          <ScrollView style={mp.list}>
+          // Web: a Leaflet map (react-native-maps is phone-only), with the frames listed below.
+          <View style={mp.webBody}>
+          <WebMap
+            points={geoShots.map((s) => ({
+              id: s.id, latitude: s.location!.latitude, longitude: s.location!.longitude,
+              label: String(s.frame).padStart(2, "0"), title: `Frame ${s.frame}${s.subject ? ` · ${s.subject}` : ""}`,
+            }))}
+            onPress={(id) => { onClose(); onMarkerPress(id); }}
+          />
+          <ScrollView style={mp.webList}>
             {geoShots.map((s) => (
               <TouchableOpacity key={s.id} style={mp.listRow} onPress={() => { onClose(); onMarkerPress(s.id); }}>
                 <Text style={mp.listFrame}>Frame {String(s.frame).padStart(2, "0")}</Text>
@@ -59,6 +68,7 @@ export function RollMapModal({
               </TouchableOpacity>
             ))}
           </ScrollView>
+          </View>
         ) : (
           region && (
             <MapView style={mp.map} initialRegion={region}>
@@ -101,6 +111,8 @@ const mp = themedStyles(() => ({
   empty: { flex: 1, justifyContent: "center", alignItems: "center", padding: 40 },
   emptyText: { fontSize: 12, color: COLORS.textDim, fontFamily: FONTS.sans, textAlign: "center", lineHeight: 20 },
   list: { flex: 1 },
+  webBody: { flex: 1, padding: 12, gap: 8 },
+  webList: { flexGrow: 0, maxHeight: 180 },
   listRow: {
     paddingHorizontal: 20, paddingVertical: 14,
     borderBottomWidth: 1, borderBottomColor: COLORS.borderSubtle,

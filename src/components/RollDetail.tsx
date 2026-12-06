@@ -20,6 +20,7 @@ import { deleteConfirmText, pruneSelection, toggleSelected } from "@/utils/frame
 import { ScanThumb } from "@/components/ScanThumb";
 import { ScanViewer } from "@/components/ScanViewer";
 import { ShareSheet } from "@/components/ShareSheet";
+import { afterModalCloses } from "@/utils/afterModalCloses";
 import type { FrameHit } from "@/utils/frameSearch";
 import { frameLensId, frameLensOverride, lensName } from "@/utils/lens";
 import { orderFrames } from "@/utils/frameSearch";
@@ -154,7 +155,7 @@ export function RollDetail({ rollId: id, embedded = false, onDeleted, initialFra
     setQuickLogging(true);
     let location: Shot["location"] | undefined;
     try {
-      const { status } = await Location.getForegroundPermissionsAsync();
+      const { status } = useFilmLogStore.getState().autoLocation ? await Location.getForegroundPermissionsAsync() : { status: "off" };
       if (status === "granted") {
         const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
         location = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
@@ -702,6 +703,11 @@ export function RollDetail({ rollId: id, embedded = false, onDeleted, initialFra
           filmStockName={filmStocks.find((f) => f.id === roll.filmStockId)?.name ?? roll.filmStockId}
           onClose={() => setFilmStripOpen(false)}
           onFramePress={(shotId) => { setFilmStripOpen(false); setEditingShotId(shotId); }}
+          onShareFrame={(shotId) => {
+            const shot = roll.shots.find((x) => x.id === shotId);
+            setFilmStripOpen(false);
+            if (shot) afterModalCloses(() => setSharing([{ roll, shot }]));
+          }}
         />
       )}
       <RollMapModal
@@ -755,7 +761,7 @@ export function RollDetail({ rollId: id, embedded = false, onDeleted, initialFra
             onShare={(i) => {
               const shot = scannedShots[i];
               setLightboxShotId(null);
-              if (shot) setSharing([{ roll, shot }]);
+              if (shot) afterModalCloses(() => setSharing([{ roll, shot }]));
             }}
           />
         )}
