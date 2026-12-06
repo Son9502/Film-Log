@@ -22,7 +22,8 @@ export default function JournalScreen() {
   const { rolls, journals } = useFilmLogStore();
   const [mode, setMode] = useState<ViewMode>("list");
   // The map is stubbed on web, so the toggle only appears on native.
-  const showToggle = Platform.OS !== "web";
+  // Phones use react-native-maps, the website a Leaflet map (ShotMap.web.tsx).
+  const showToggle = true;
 
   const entries = useMemo((): LocationEntry[] => {
     const map = new Map<string, {
