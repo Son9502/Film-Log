@@ -1,5 +1,5 @@
 /** Where people learn to run their own copy (shown when a site isn't taking new accounts). */
-export const SELF_HOSTING_URL = "https://github.com/Son9502/Film-Log/blob/main/docs/SELF_HOSTING.md";
+export const SELF_HOSTING_URL = "https://github.com/Son9502/Film-Log/blob/main/docs/documents/SELF_HOSTING.md";
 
 /**
  * Whether this site offers sign-up. Set EXPO_PUBLIC_SIGNUPS=closed for a personal site; the

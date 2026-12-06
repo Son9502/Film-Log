@@ -2,7 +2,7 @@
 const { readFileSync } = require("fs") as { readFileSync: (path: string, encoding: "utf8") => string };
 import { PRIVACY_SECTIONS, PRIVACY_UPDATED, privacyContactLine } from "./privacy";
 
-const markdown = readFileSync("PRIVACY.md", "utf8");
+const markdown = readFileSync("docs/documents/PRIVACY.md", "utf8");
 
 describe("privacy policy", () => {
   it("matches PRIVACY.md, heading by heading and line by line", () => {

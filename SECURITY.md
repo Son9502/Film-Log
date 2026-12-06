@@ -31,7 +31,7 @@ Out of scope: problems in Supabase, Vercel or Anthropic themselves (report those
 
 ## Testing rules
 
-- Only test against **accounts you own**, ideally on **your own Supabase project** set up from [SETUP.md](SETUP.md). Never access, change or delete other people's data, even to prove a point: stop at the smallest proof that the problem exists.
+- Only test against **accounts you own**, ideally on **your own Supabase project** set up from [SETUP.md](docs/documents/SETUP.md). Never access, change or delete other people's data, even to prove a point: stop at the smallest proof that the problem exists.
 - Don't run automated scanners or heavy traffic against the live site.
 - Give a reasonable time to fix the problem before talking about it publicly.
 

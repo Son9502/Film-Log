@@ -4,6 +4,8 @@ Film Log is free and open source. The site at filmlog-theta.vercel.app is the ma
 
 **What it costs:** nothing for one person or a household on the free plans of Supabase (database and storage) and Vercel (the website). Supabase's free plan includes about 1 GB of file storage (roughly 90 rolls of scan previews) and 5 GB of downloads a month; [check their pricing](https://supabase.com/pricing) for current limits. The optional film advisor costs a little per question on your own Anthropic account.
 
+(Changing the code rather than using it? The technical reference is [SETUP.md](SETUP.md).)
+
 **What you need:** a GitHub account, about an hour, and a computer with [Node.js](https://nodejs.org) (version 22) for one step. No programming.
 
 ---
@@ -19,7 +21,7 @@ On [github.com/Son9502/Film-Log](https://github.com/Son9502/Film-Log), press **F
 
 ## 3. Set up the database
 
-In your project: **SQL Editor → New query**. In your fork on GitHub, open the [`supabase/`](../supabase) folder and run each numbered script **in order**, starting with `00_base.sql`: open the file, copy all of it, paste it into the editor, press **Run**, check it says "Success", then the next one. Every script is safe to run again if you're unsure whether one ran.
+In your project: **SQL Editor → New query**. In your fork on GitHub, open the [`supabase/`](../../supabase) folder and run each numbered script **in order**, starting with `00_base.sql`: open the file, copy all of it, paste it into the editor, press **Run**, check it says "Success", then the next one. Every script is safe to run again if you're unsure whether one ran.
 
 Before `27_two_factor.sql`: **Authentication → Sign In / Providers → Multi-Factor Authentication** → make sure **TOTP** is enabled.
 
@@ -59,7 +61,7 @@ The **film advisor** is separate and needs an Anthropic API key (it costs per qu
    - Vercel → your project → **Settings → Environment Variables** → add `EXPO_PUBLIC_SIGNUPS` = `closed`, then **Redeploy**. The sign-in screen then hides "Create account".
 3. Letting someone in later (a partner, a friend): Supabase → **Authentication → Users → Add user** or **Invite user**.
 
-**On your phone:** open your site in the phone's browser and sign in with the same account; it syncs with your computer. Add it to the home screen (Share → *Add to Home Screen* on iPhone) to open it like an app. A standalone phone app is planned (see [ROADMAP.md](../ROADMAP.md), V4).
+**On your phone:** open your site in the phone's browser and sign in with the same account; it syncs with your computer. Add it to the home screen (Share → *Add to Home Screen* on iPhone) to open it like an app. A standalone phone app is planned (see [ROADMAP.md](ROADMAP.md), V4).
 
 ---
 
@@ -68,7 +70,7 @@ The **film advisor** is separate and needs an Anthropic API key (it costs per qu
 When Film Log gets new features or fixes, your copy doesn't change by itself. To update:
 
 1. **Sync your fork:** on your fork's GitHub page, press **Sync fork → Update branch**. Vercel notices and rebuilds your site within a few minutes. (On the command line instead: `git remote add upstream https://github.com/Son9502/Film-Log.git` once, then `git pull upstream main` and `git push` each time.)
-2. **Do the upgrade steps:** open [CHANGELOG.md](../CHANGELOG.md) and follow **Upgrade steps** for every entry since you last updated. Usually that's:
+2. **Do the upgrade steps:** open [CHANGELOG.md](../../CHANGELOG.md) and follow **Upgrade steps** for every entry since you last updated. Usually that's:
    - **new SQL scripts**: run any numbered `supabase/NN_*.sql` you haven't run yet, in order (they're all safe to run again);
    - **server functions**: redeploy the ones listed, with the same commands as §4;
    - **new settings**: add any new `EXPO_PUBLIC_*` variables to Vercel, then redeploy.
@@ -80,4 +82,4 @@ Updates never delete your data: scripts only add tables, columns and rules. If y
 
 ## Help
 
-Something not working? Open an issue on the original repository with the *Bug report* form (say you're self-hosting, and leave out keys and passwords). Full technical details: [SETUP.md](../SETUP.md).
+Something not working? Open an issue on the original repository with the *Bug report* form (say you're self-hosting, and leave out keys and passwords). Full technical details: [SETUP.md](SETUP.md).

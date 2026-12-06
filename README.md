@@ -6,7 +6,7 @@ frames, on your phone or the web, synced between them.
 
 ### ▶ [See it: filmlog-theta.vercel.app](https://filmlog-theta.vercel.app)
 
-That site is the maintainer's personal copy and isn't taking new accounts. **[Run your own Film Log](docs/SELF_HOSTING.md)**: it's free, about an hour, no programming, with your own private storage on the web and your phone.
+That site is the maintainer's personal copy and isn't taking new accounts. **[Run your own Film Log](docs/documents/SELF_HOSTING.md)**: it's free, about an hour, no programming, with your own private storage on the web and your phone.
 
 <p>
   <img src="docs/screenshots/rolls.png" width="250" alt="Rolls tab: rolls in different statuses with frame counts">
@@ -52,7 +52,15 @@ On a wide browser window, the tabs become a sidebar and the Rolls tab shows the 
 - **Stats, 28 badges and exports:** a spreadsheet of rolls and frames, scan ZIPs with EXIF.
   New here? Help & Feedback → **Try a sample roll**.
 
-Every feature in detail: [FEATURES.md](FEATURES.md). How it's built: [ARCHITECTURE.md](ARCHITECTURE.md).
+Every feature in detail: [FEATURES.md](docs/documents/FEATURES.md). How it's built: [ARCHITECTURE.md](docs/documents/ARCHITECTURE.md).
+
+## Documents
+
+| For | Document |
+|---|---|
+| Using Film Log | [Run your own](docs/documents/SELF_HOSTING.md) · [Film advisor setup](docs/documents/ADVISOR_SETUP.md) · [Every feature](docs/documents/FEATURES.md) · [Privacy policy](docs/documents/PRIVACY.md) · [Changelog](CHANGELOG.md) |
+| Working on the code | [Contributing](CONTRIBUTING.md) · [Setup and internals](docs/documents/SETUP.md) · [Architecture](docs/documents/ARCHITECTURE.md) · [Roadmap](docs/documents/ROADMAP.md) · [Manual tests](docs/documents/MANUAL_TESTS.md) |
+| Community | [Code of Conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md) |
 
 ## Contributing
 
@@ -74,7 +82,7 @@ Ideas, bug reports and recipe submissions are welcome. Read **[CONTRIBUTING.md](
 
 ## Running it
 
-To **use** Film Log, follow **[docs/SELF_HOSTING.md](docs/SELF_HOSTING.md)** (setup, then how to get updates; each version's upgrade steps are in [CHANGELOG.md](CHANGELOG.md)). To **work on the code**:
+To **use** Film Log, follow **[docs/SELF_HOSTING.md](docs/documents/SELF_HOSTING.md)** (setup, then how to get updates; each version's upgrade steps are in [CHANGELOG.md](CHANGELOG.md)). To **work on the code**:
 
 ```bash
 cd filmlog
@@ -86,8 +94,12 @@ npm run web               # or: npm start, then i / a for iOS / Android
 Only the **anon / publishable** key belongs in `.env`; row-level security is what protects
 the data, and the `service_role` key never goes in the app. Setting up your own Supabase
 project (the SQL to run, in order), deploying the web app, and the project's structure are
-in **[SETUP.md](SETUP.md)**. Unit tests: `npm test`.
+in **[SETUP.md](docs/documents/SETUP.md)**. Unit tests: `npm test`.
 
 ## Roadmap
 
-v1 (the darkroom workflow) is done and live; v2 (polish, the film advisor, projects, sharing and security) is nearly done; V3 brings scan editing and V4 the standalone phone app, voice logging and negative conversion. The plan, what's built and what's left: **[ROADMAP.md](ROADMAP.md)**.
+v1 (the darkroom workflow) is done and live; v2 (polish, the film advisor, projects, sharing and security) is nearly done; V3 brings scan editing and V4 the standalone phone app, voice logging and negative conversion. The plan, what's built and what's left: **[ROADMAP.md](docs/documents/ROADMAP.md)**.
+
+## License
+
+[MIT](LICENSE): free to use, change and share, including in your own copy of Film Log.

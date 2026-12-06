@@ -1,5 +1,5 @@
-// The privacy policy shown at /privacy (readable while signed out) and kept in PRIVACY.md.
-// Keep the two in step: a test checks every heading here also appears in PRIVACY.md.
+// The privacy policy shown at /privacy (readable while signed out) and kept in docs/documents/PRIVACY.md.
+// Keep the two in step: a test checks every heading here also appears in docs/documents/PRIVACY.md.
 
 /** Email for privacy questions and data requests. Fill in before publishing to an app store. */
 export const PRIVACY_CONTACT = "sotout02@gmail.com";

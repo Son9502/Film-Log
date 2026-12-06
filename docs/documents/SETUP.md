@@ -1,6 +1,8 @@
 # Film Log: setup and internals
 
-Everything needed to run your own copy, plus how the project is organised. The [README](README.md) is the overview.
+The technical reference, for people **working on the code**: running it locally, every database script and what it does, the server functions, how sync works, and how the project is organised. The [README](../../README.md) is the overview.
+
+**Just want to use Film Log?** Follow [Run your own Film Log](SELF_HOSTING.md) instead: the same setup as step-by-step instructions with no programming, plus how to get updates.
 
 ## Getting started in detail
 
@@ -45,33 +47,33 @@ If you change `.env`, restart with a cleared cache: `npx expo start -c`.
 
 Run everything below in Supabase Dashboard → SQL Editor, **in this order**:
 
-1. [`supabase/00_base.sql`](supabase/00_base.sql): the base schema (the first five tables, their row-level security, and the private `scans` bucket with its policies)
-2. [`supabase/01_walks.sql`](supabase/01_walks.sql): walk tables, RLS, Realtime, counter RPCs
-3. [`supabase/02_realtime_creator_notifications.sql`](supabase/02_realtime_creator_notifications.sql)
-4. [`supabase/03_walk_edit_policies.sql`](supabase/03_walk_edit_policies.sql)
-5. [`supabase/04_roll_visibility.sql`](supabase/04_roll_visibility.sql)
-6. [`supabase/05_profiles_avatars.sql`](supabase/05_profiles_avatars.sql): profiles table + public `avatars` bucket
-7. [`supabase/06_security_hardening.sql`](supabase/06_security_hardening.sql): private profiles, walk policy cleanup, counter triggers (required)
-8. [`supabase/07_film_purchases.sql`](supabase/07_film_purchases.sql): film inventory
-9. [`supabase/08_lab_dropoffs.sql`](supabase/08_lab_dropoffs.sql): lab drop-offs and roll status details
-10. [`supabase/09_scan_backup.sql`](supabase/09_scan_backup.sql): scan backup confirmation
-11. [`supabase/10_chemical_sets_batches.sql`](supabase/10_chemical_sets_batches.sql): chemical sets and development batches
-12. [`supabase/11_roll_realtime.sql`](supabase/11_roll_realtime.sql): Realtime notifications for new rolls
-13. [`supabase/12_shot_metadata_columns.sql`](supabase/12_shot_metadata_columns.sql): ensure optional frame metadata columns exist
-14. [`supabase/13_roll_revision_tracking.sql`](supabase/13_roll_revision_tracking.sql), [`14_guarded_roll_writes.sql`](supabase/14_guarded_roll_writes.sql) and [`15_guarded_deletions.sql`](supabase/15_guarded_deletions.sql): conflict-safe roll/frame sync (run all three, in order)
-15. [`supabase/16_location_journals.sql`](supabase/16_location_journals.sql): location journals table
-16. [`supabase/17_batch_details.sql`](supabase/17_batch_details.sql): fixer, wetting agent and solution volume on batches; minimum concentrate on chemical sets
-17. [`supabase/18_frame_realtime.sql`](supabase/18_frame_realtime.sql): live frame updates across devices
-18. [`supabase/19_film_stock_process.sql`](supabase/19_film_stock_process.sql): development process (B&W, C-41, E-6, ECN-2) on custom film stocks
-19. [`supabase/20_roll_expiry.sql`](supabase/20_roll_expiry.sql): film expiry date and extra exposure for age on rolls (rolls with these details stay on the device until it runs)
-20. [`supabase/21_privacy_and_scans.sql`](supabase/21_privacy_and_scans.sql): turns off public reads of rolls, frames and journals until v2 (they exposed frame locations), keeps the `scans` bucket private with server-side limits (50 MB, images only), and adds the scan UPDATE policy that re-uploads need (required)
-21. [`supabase/22_lenses.sql`](supabase/22_lenses.sql): a lens list in Gear and a lens on rolls and frames (until it runs, lenses stay on the device, and rolls or frames with a lens wait there too); `supabase/tests/lenses.sql` checks lenses are private to their owner
-22. [`supabase/23_lens_cameras.sql`](supabase/23_lens_cameras.sql): the cameras a lens is used with, and a camera's usual or built-in lens (until it runs, these details stay on the device)
-23. [`supabase/24_account_deletion.sql`](supabase/24_account_deletion.sql): makes rolls, frames, cameras and film stocks follow a deleted user (`ON DELETE CASCADE`), so deleting a user in the dashboard works
-24. [`supabase/25_projects.sql`](supabase/25_projects.sql): projects, private collections of frames (until it runs, projects stay on the device and upload at the next sync); `supabase/tests/projects.sql` checks they're private to their owner.
-25. [`supabase/26_advisor.sql`](supabase/26_advisor.sql): the film advisor's daily question count (only the server can add to it); `supabase/tests/advisor.sql` checks the limit and that users can't reset their own count.
-26. [`supabase/27_two_factor.sql`](supabase/27_two_factor.sql): optional two-factor sign-in. First switch on Authentication → Sign In / Providers → Multi-Factor Authentication → **TOTP** in the dashboard. Then for users who turn it on (Settings → Two-factor sign-in), a password-only session can't read or change their data, scans or account; `supabase/tests/two_factor.sql` checks it. If someone loses their authenticator, remove their factor in Authentication → Users → the user → MFA factors.
-27. [`supabase/28_public_pages.sql`](supabase/28_public_pages.sql): public project pages and visitor reports (owner-only; visitors read pages only through the `public-page` function). Then deploy that function so it works without signing in: `npx supabase functions deploy public-page --no-verify-jwt`. Reports land in the `page_reports` table; check it now and then. `supabase/tests/public_pages.sql`.
+1. [`supabase/00_base.sql`](../../supabase/00_base.sql): the base schema (the first five tables, their row-level security, and the private `scans` bucket with its policies)
+2. [`supabase/01_walks.sql`](../../supabase/01_walks.sql): walk tables, RLS, Realtime, counter RPCs
+3. [`supabase/02_realtime_creator_notifications.sql`](../../supabase/02_realtime_creator_notifications.sql)
+4. [`supabase/03_walk_edit_policies.sql`](../../supabase/03_walk_edit_policies.sql)
+5. [`supabase/04_roll_visibility.sql`](../../supabase/04_roll_visibility.sql)
+6. [`supabase/05_profiles_avatars.sql`](../../supabase/05_profiles_avatars.sql): profiles table + public `avatars` bucket
+7. [`supabase/06_security_hardening.sql`](../../supabase/06_security_hardening.sql): private profiles, walk policy cleanup, counter triggers (required)
+8. [`supabase/07_film_purchases.sql`](../../supabase/07_film_purchases.sql): film inventory
+9. [`supabase/08_lab_dropoffs.sql`](../../supabase/08_lab_dropoffs.sql): lab drop-offs and roll status details
+10. [`supabase/09_scan_backup.sql`](../../supabase/09_scan_backup.sql): scan backup confirmation
+11. [`supabase/10_chemical_sets_batches.sql`](../../supabase/10_chemical_sets_batches.sql): chemical sets and development batches
+12. [`supabase/11_roll_realtime.sql`](../../supabase/11_roll_realtime.sql): Realtime notifications for new rolls
+13. [`supabase/12_shot_metadata_columns.sql`](../../supabase/12_shot_metadata_columns.sql): ensure optional frame metadata columns exist
+14. [`supabase/13_roll_revision_tracking.sql`](../../supabase/13_roll_revision_tracking.sql), [`14_guarded_roll_writes.sql`](../../supabase/14_guarded_roll_writes.sql) and [`15_guarded_deletions.sql`](../../supabase/15_guarded_deletions.sql): conflict-safe roll/frame sync (run all three, in order)
+15. [`supabase/16_location_journals.sql`](../../supabase/16_location_journals.sql): location journals table
+16. [`supabase/17_batch_details.sql`](../../supabase/17_batch_details.sql): fixer, wetting agent and solution volume on batches; minimum concentrate on chemical sets
+17. [`supabase/18_frame_realtime.sql`](../../supabase/18_frame_realtime.sql): live frame updates across devices
+18. [`supabase/19_film_stock_process.sql`](../../supabase/19_film_stock_process.sql): development process (B&W, C-41, E-6, ECN-2) on custom film stocks
+19. [`supabase/20_roll_expiry.sql`](../../supabase/20_roll_expiry.sql): film expiry date and extra exposure for age on rolls (rolls with these details stay on the device until it runs)
+20. [`supabase/21_privacy_and_scans.sql`](../../supabase/21_privacy_and_scans.sql): turns off public reads of rolls, frames and journals until v2 (they exposed frame locations), keeps the `scans` bucket private with server-side limits (50 MB, images only), and adds the scan UPDATE policy that re-uploads need (required)
+21. [`supabase/22_lenses.sql`](../../supabase/22_lenses.sql): a lens list in Gear and a lens on rolls and frames (until it runs, lenses stay on the device, and rolls or frames with a lens wait there too); `supabase/tests/lenses.sql` checks lenses are private to their owner
+22. [`supabase/23_lens_cameras.sql`](../../supabase/23_lens_cameras.sql): the cameras a lens is used with, and a camera's usual or built-in lens (until it runs, these details stay on the device)
+23. [`supabase/24_account_deletion.sql`](../../supabase/24_account_deletion.sql): makes rolls, frames, cameras and film stocks follow a deleted user (`ON DELETE CASCADE`), so deleting a user in the dashboard works
+24. [`supabase/25_projects.sql`](../../supabase/25_projects.sql): projects, private collections of frames (until it runs, projects stay on the device and upload at the next sync); `supabase/tests/projects.sql` checks they're private to their owner.
+25. [`supabase/26_advisor.sql`](../../supabase/26_advisor.sql): the film advisor's daily question count (only the server can add to it); `supabase/tests/advisor.sql` checks the limit and that users can't reset their own count.
+26. [`supabase/27_two_factor.sql`](../../supabase/27_two_factor.sql): optional two-factor sign-in. First switch on Authentication → Sign In / Providers → Multi-Factor Authentication → **TOTP** in the dashboard. Then for users who turn it on (Settings → Two-factor sign-in), a password-only session can't read or change their data, scans or account; `supabase/tests/two_factor.sql` checks it. If someone loses their authenticator, remove their factor in Authentication → Users → the user → MFA factors.
+27. [`supabase/28_public_pages.sql`](../../supabase/28_public_pages.sql): public project pages and visitor reports (owner-only; visitors read pages only through the `public-page` function). Then deploy that function so it works without signing in: `npx supabase functions deploy public-page --no-verify-jwt`. Reports land in the `page_reports` table; check it now and then. `supabase/tests/public_pages.sql`.
 
 ### Account deletion (Edge Function)
 
@@ -87,7 +89,7 @@ Supabase provides `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE
 
 ### Film advisor (Edge Function)
 
-A step-by-step version for first-timers, with costs and troubleshooting, is in [docs/ADVISOR_SETUP.md](docs/ADVISOR_SETUP.md).
+A step-by-step version for first-timers, with costs and troubleshooting, is in [docs/ADVISOR_SETUP.md](ADVISOR_SETUP.md).
 
 The advisor calls Claude through the `film-advisor` Edge Function, which holds your Anthropic API key (never put it in `.env` or the app). Get a key at [console.anthropic.com](https://console.anthropic.com) → API Keys, and set a monthly spend limit there too. Then, after running `supabase/26_advisor.sql`:
 
@@ -111,11 +113,11 @@ Rolls and frames sync through revision-checked database functions instead of dir
 
 The app keeps, per roll and frame, the cloud version it last synced. It pushes only what changed locally and merges cloud changes field by field (see `src/utils/rollMerge.ts`). The first sync after upgrading compares each device's copy with the cloud: values missing on one side are filled from the other, and real differences appear in Settings → Sync for you to choose. Back up the database (or export a local snapshot on each device) before running 13–15.
 
-SQL tests for 13–15 are in [`supabase/tests/`](supabase/tests/). They need a disposable project with two users and roll back their changes.
+SQL tests for 13–15 are in [`supabase/tests/`](../../supabase/tests). They need a disposable project with two users and roll back their changes.
 
 ### Base schema and legacy migrations
 
-The first tables, their row-level security and the `scans` bucket are in [`supabase/00_base.sql`](supabase/00_base.sql) (they used to be SQL blocks here). It only creates what's missing, so it's safe to run on an existing project too. Projects created before the numbered scripts may also need the old "Phase 5–8" column additions; every later script adds what it needs with `if not exists`.
+The first tables, their row-level security and the `scans` bucket are in [`supabase/00_base.sql`](../../supabase/00_base.sql) (they used to be SQL blocks here). It only creates what's missing, so it's safe to run on an existing project too. Projects created before the numbered scripts may also need the old "Phase 5–8" column additions; every later script adds what it needs with `if not exists`.
 
 ### Database tests
 
@@ -142,7 +144,7 @@ The app rejects scans over 50 MB, which is Supabase's per-file limit on the free
 ## Deployment (web)
 
 1. Build the static site: `npx expo export --platform web`. The output goes to `dist/`.
-2. Host `dist/` on Vercel, Netlify or Cloudflare Pages. Set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` in the host's environment settings, because they're built into the bundle. For a personal site, also set `EXPO_PUBLIC_SIGNUPS=closed` and turn off **Allow new users to sign up** in Supabase → Authentication (step-by-step: [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md)).
+2. Host `dist/` on Vercel, Netlify or Cloudflare Pages. Set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` in the host's environment settings, because they're built into the bundle. For a personal site, also set `EXPO_PUBLIC_SIGNUPS=closed` and turn off **Allow new users to sign up** in Supabase → Authentication (step-by-step: [docs/SELF_HOSTING.md](SELF_HOSTING.md)).
 3. Send every path to `index.html` (a single-page-app rewrite) so links like `/roll/abc` work when opened or refreshed.
 4. In Supabase → Authentication → URL Configuration, set **Site URL** to the live address and add `https://<live address>/**` and `filmlog://**` to **Redirect URLs**, so sign-up and password-reset emails link to the live site and the phone app.
 
