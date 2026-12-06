@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { FlatList, Text, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
 import { COLORS, FONTS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
+import { listMyPublicPages } from "@/services/supabase";
 import { themedStyles } from "@/theme/themedStyles";
 import { ScanThumb } from "@/components/ScanThumb";
 import { lensName } from "@/utils/lens";
@@ -14,11 +15,22 @@ import type { FrameHit } from "@/utils/frameSearch";
 /** Rolls tab → Projects: private collections of frames from any rolls. */
 export function ProjectList() {
   const router = useRouter();
-  const { projects, rolls, filmStocks, cameras, lenses, deleteProject } = useFilmLogStore();
+  const { user, projects, rolls, filmStocks, cameras, lenses, deleteProject } = useFilmLogStore();
   // Selecting projects to delete several at once.
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const [confirming, setConfirming] = useState(false);
+  // Project ids that currently have a published public page.
+  const [liveProjectIds, setLiveProjectIds] = useState<Set<string>>(() => new Set());
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    listMyPublicPages()
+      .then((ids) => { if (!cancelled) setLiveProjectIds(ids); })
+      .catch(() => { /* leave badges off; the share section reports page errors */ });
+    return () => { cancelled = true; };
+  }, [user?.id]);
   const stopSelecting = () => { setSelecting(false); setSelected(new Set()); setConfirming(false); };
   const toggle = (id: string) => setSelected((cur) => {
     const next = new Set(cur);
@@ -63,6 +75,7 @@ export function ProjectList() {
           <View style={st.titleRow}>
             <Text style={st.title} numberOfLines={1}>{project.title}</Text>
             {project.smart && <Text style={st.badge}>SMART</Text>}
+            {liveProjectIds.has(project.id) && <Text style={st.badge}>LIVE</Text>}
           </View>
           <Text style={st.meta} numberOfLines={1}>{projectSummary(frames, names.film)}</Text>
           <Text style={st.blurb} numberOfLines={2}>
