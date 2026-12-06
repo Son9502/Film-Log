@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Modal, Platform, Pressable, Switch, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, Switch, Text, TouchableOpacity, View } from "react-native";
 import { COLORS, FONTS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
 import { getScanUrl } from "@/services/supabase";
@@ -7,6 +7,8 @@ import { storedScanAsJpeg } from "@/services/scanPreview";
 import { canShareFiles, shareFiles } from "@/services/shareFiles";
 import { themedStyles } from "@/theme/themedStyles";
 import { isMissingScanError } from "@/utils/scanErrors";
+import { PublicPageSection } from "@/components/PublicPageSection";
+import type { Project } from "@/types";
 import { lensName } from "@/utils/lens";
 import type { FrameHit } from "@/utils/frameSearch";
 import { DEFAULT_SHARE_OPTIONS, shareCaption, shareCopy, shareFileName, type ShareOptions } from "@/utils/shareCopies";
@@ -26,11 +28,13 @@ type Phase =
  * removed (a phone photo can carry its own GPS), then the frame's film details are written
  * back if wanted. Location stays out unless switched on. Notes never go.
  */
-export function ShareSheet({ frames, title, onClose }: {
+export function ShareSheet({ frames, title, onClose, project }: {
   /** The frames to share; ones without a scan are skipped. Null closes the sheet. */
   frames: FrameHit[] | null;
   title: string;
   onClose: () => void;
+  /** Sharing a project also offers its public page (link and QR code). */
+  project?: Project;
 }) {
   const { filmStocks, cameras, lenses } = useFilmLogStore();
   const [opts, setOpts] = useState<ShareOptions>(DEFAULT_SHARE_OPTIONS);
@@ -108,6 +112,7 @@ export function ShareSheet({ frames, title, onClose }: {
     <Modal visible={!!frames} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={st.backdrop} onPress={phase.kind === "preparing" ? undefined : onClose} accessibilityLabel="Close">
         <Pressable style={st.sheet} onPress={() => {}}>
+          <ScrollView contentContainerStyle={st.scroll} keyboardShouldPersistTaps="handled">
           <Text style={st.title} accessibilityRole="header" numberOfLines={2}>
             Share {scanned.length === 1 ? "this scan" : `${scanned.length} scans`}{several ? ` from “${title}”` : ""}
           </Text>
@@ -143,11 +148,19 @@ export function ShareSheet({ frames, title, onClose }: {
             <Text style={st.body}>{phase.message}</Text>
           )}
 
+          {project && phase.kind === "options" && (
+            <>
+              <Text style={st.section}>PUBLIC PAGE</Text>
+              <PublicPageSection project={project} />
+            </>
+          )}
+
           {phase.kind !== "preparing" && (
             <TouchableOpacity style={st.secondary} onPress={onClose} accessibilityRole="button">
-              <Text style={st.secondaryText}>{phase.kind === "finished" ? "Done" : "Cancel"}</Text>
+              <Text style={st.secondaryText}>{phase.kind === "finished" ? "Done" : "Close"}</Text>
             </TouchableOpacity>
           )}
+          </ScrollView>
         </Pressable>
       </Pressable>
     </Modal>
@@ -158,8 +171,10 @@ const st = themedStyles(() => ({
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "flex-end", alignItems: "center" },
   sheet: {
     width: "100%", maxWidth: 560, backgroundColor: COLORS.bgCard, borderTopLeftRadius: 12, borderTopRightRadius: 12,
-    padding: 18, paddingBottom: 28, gap: 12,
+    maxHeight: "92%",
   },
+  scroll: { padding: 18, paddingBottom: 28, gap: 12 },
+  section: { fontFamily: FONTS.mono, fontSize: 12, letterSpacing: 2, color: COLORS.amberLight, marginTop: 6 },
   title: { fontFamily: FONTS.sansBold, fontSize: 18, color: COLORS.textPrimary },
   body: { fontFamily: FONTS.sans, fontSize: 15, color: COLORS.textSecondary, lineHeight: 21 },
   note: { fontFamily: FONTS.sans, fontSize: 13, color: COLORS.textMuted, lineHeight: 19 },

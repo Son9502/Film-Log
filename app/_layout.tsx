@@ -191,7 +191,7 @@ export default function RootLayout() {
     // The reset link signs the user in, but they still need to set the new password.
     const settingNewPassword = inAuthGroup && (segments as string[])[1] === "reset-password";
     // The privacy policy is public: it's linked from the sign-in screen and app store listings.
-    const publicPage = segments[0] === "privacy";
+    const publicPage = segments[0] === "privacy" || segments[0] === "p"; // /p/<link>: public project pages
     if (!user && !inAuthGroup && !publicPage) {
       router.replace("/auth/login");
     } else if (user && inAuthGroup && !settingNewPassword) {
@@ -237,6 +237,7 @@ export default function RootLayout() {
         <Stack.Screen name="project/add" options={{ title: "Add Frames", presentation: "modal" }} />
         <Stack.Screen name="help" options={{ title: "Help & Feedback" }} />
         <Stack.Screen name="privacy" options={{ title: "Privacy Policy" }} />
+        <Stack.Screen name="p/[id]" options={{ headerShown: false, title: "Film Log" }} />
         <Stack.Screen name="advisor" options={{ title: "Film Advisor" }} />
         <Stack.Screen name="intro" options={{ title: "Welcome", headerShown: false, presentation: "fullScreenModal" }} />
         <Stack.Screen name="auth/reset-password" options={{ title: "Reset Password", headerShown: false }} />
