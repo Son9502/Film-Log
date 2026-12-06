@@ -1,6 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 import type { ShrinkItem, StoredScan } from "@/utils/shrinkScans";
 import { createSignedUrlCache } from "@/utils/signedUrlCache";
+import { getRandomBytes } from "expo-crypto";
+import { newPageId, type PublicFrame } from "@/utils/publicPage";
 import { cleanCode, needsTwoFactorCode } from "@/utils/twoFactor";
 import { advisorErrorMessage, type AdvisorChoice, type AdvisorTurn } from "@/utils/advisor";
 import {
@@ -221,6 +223,91 @@ export async function askAdvisor(input: { model: AdvisorChoice; messages: Adviso
   let serverMessage: string | undefined;
   try { serverMessage = res ? (await res.json())?.error : undefined; } catch { /* not JSON */ }
   throw new Error(advisorErrorMessage(res?.status, serverMessage));
+}
+
+// ── Public pages (supabase/28, functions/public-page) ─────────────────────────
+
+export interface MyPublicPage {
+  id: string;
+  projectId: string;
+  published: boolean;
+  allowDownloads: boolean;
+  updatedAt: string;
+}
+
+const toMyPage = (r: any): MyPublicPage => ({
+  id: r.id, projectId: r.project_id, published: r.published, allowDownloads: r.allow_downloads, updatedAt: r.updated_at,
+});
+
+/** This account's page for a project, if it has one. */
+export async function getMyPublicPage(projectId: string): Promise<MyPublicPage | null> {
+  const { data, error } = await supabase.from("public_pages").select("id, project_id, published, allow_downloads, updated_at").eq("project_id", projectId).maybeSingle();
+  if (error) throw error;
+  return data ? toMyPage(data) : null;
+}
+
+/**
+ * Publishes (or refreshes) a project's page with a snapshot of its public frames. A page
+ * that already exists keeps its link; `newLink` replaces the link (old ones stop working).
+ */
+export async function publishPublicPage(input: {
+  userId: string; projectId: string; title: string; blurb?: string; frames: PublicFrame[];
+  allowDownloads: boolean; existingId?: string; newLink?: boolean;
+}): Promise<MyPublicPage> {
+  const row = {
+    user_id: input.userId, project_id: input.projectId, title: input.title, blurb: input.blurb ?? null,
+    frames: input.frames, allow_downloads: input.allowDownloads, published: true, updated_at: new Date().toISOString(),
+  };
+  if (input.existingId && !input.newLink) {
+    const { data, error } = await supabase.from("public_pages").update(row).eq("id", input.existingId).select().single();
+    if (error) throw error;
+    return toMyPage(data);
+  }
+  if (input.existingId) {
+    const { error } = await supabase.from("public_pages").delete().eq("id", input.existingId);
+    if (error) throw error;
+  }
+  const id = newPageId((n) => getRandomBytes(n));
+  const { data, error } = await supabase.from("public_pages").insert({ id, ...row }).select().single();
+  if (error) throw error;
+  return toMyPage(data);
+}
+
+/** Turns a page off (its link then shows "no longer shared") or changes downloads. */
+export async function updatePublicPage(id: string, patch: { published?: boolean; allowDownloads?: boolean }): Promise<MyPublicPage> {
+  const update: Record<string, unknown> = { updated_at: new Date().toISOString() };
+  if (patch.published !== undefined) update.published = patch.published;
+  if (patch.allowDownloads !== undefined) update.allow_downloads = patch.allowDownloads;
+  const { data, error } = await supabase.from("public_pages").update(update).eq("id", id).select().single();
+  if (error) throw error;
+  return toMyPage(data);
+}
+
+export type VisitorPage =
+  | { status: "unshared" }
+  | { status: "published"; title: string; blurb?: string; updatedAt: string; allowDownloads: boolean;
+      frames: (Omit<PublicFrame, "scanPath"> & { image?: string; download?: string })[] };
+
+/** A page as visitors see it (works signed out). */
+export async function fetchPublicPage(id: string): Promise<VisitorPage> {
+  const { data, error } = await supabase.functions.invoke(`public-page?id=${encodeURIComponent(id)}`, { method: "GET" });
+  if (error) {
+    const res = (error as { context?: Response }).context;
+    if (res?.status === 404) throw new Error("Public pages aren't set up on the server yet.");
+    throw new Error("The page couldn't be loaded. Check your connection and try again.");
+  }
+  return data as VisitorPage;
+}
+
+/** "Report this page". */
+export async function reportPublicPage(id: string, reason: string): Promise<void> {
+  const { error } = await supabase.functions.invoke("public-page", { body: { action: "report", id, reason } });
+  if (error) {
+    const res = (error as { context?: Response }).context;
+    let msg: string | undefined;
+    try { msg = res ? (await res.json())?.error : undefined; } catch { /* not JSON */ }
+    throw new Error(msg ?? "Couldn't send the report. Try again later.");
+  }
 }
 
 type FileObject = NonNullable<Awaited<ReturnType<ReturnType<typeof supabase.storage.from>["list"]>>["data"]>[number];

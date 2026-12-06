@@ -39,6 +39,8 @@ Maps on the website are drawn from OpenStreetMap's map images. To show the area 
 
 Only the services above, and only to run Film Log for you. Film Log has no public profiles or sharing features in this version.
 
+Public pages (only if you publish one): a project you publish can be opened by anyone with its link or QR code. It shows the project's title and description, its scans, and each frame's film, camera, lens, ISO, shutter and aperture. Never GPS, notes, places, subjects, lab details or prices. You can turn a page off (the link then says it's no longer shared), make a new link, and choose whether visitors may download the photos. Reports sent from a page's Report link are kept with the reason only, nothing about who sent them.
+
 Feedback sent from Help & Feedback opens a GitHub issue, which is public. Please don't include personal details there.
 
 Film advisor (only if you turn it on): each question you ask, the conversation so far and a summary of your log are sent through Film Log's server to Anthropic, whose Claude AI model writes the answer. The summary covers your film stocks, gear, exposures, development and ratings, and your notes only if you allow it. It never includes scans, GPS, place names, roll names, subjects, prices or your email. Film Log's server doesn't keep the conversation; it keeps only a count of how many questions you asked each day, to apply the daily limit.
@@ -49,6 +51,7 @@ Film advisor (only if you turn it on): each question you ask, the conversation s
 - Factory reset: Settings → Reset removes all your rolls, frames, gear and scans, here and in the cloud, and keeps your account.
 - Delete account: Settings → Delete account removes your account and everything in it, including scans and your profile photo. It happens straight away and cannot be undone. Copies may remain in the service providers' backups for a limited time before they are overwritten.
 - Location: you can turn location access off at any time in your device settings.
+- Public pages: Share → Public page on a project turns its page on or off. Deleting the project's page or your account removes it.
 - Film advisor: off until you turn it on; Settings → Film Advisor turns it off again, and its note sharing is a separate switch.
 
 ## Children

@@ -33,7 +33,7 @@ export function advisorSummary(
   const camera = (id: string) => gear.cameras.find((c) => c.id === id)?.name ?? "unknown camera";
   const lens = (id?: string) => (id ? gear.lenses.find((l) => l.id === id)?.name : undefined);
   // Oldest first, numbered, so the advisor can refer to "Roll 12" without its name.
-  const ordered = [...rolls].sort((a, b) => (a.loadedAt ?? "").localeCompare(b.loadedAt ?? "") || a.createdAt.localeCompare(b.createdAt));
+  const ordered = rolls.filter((r) => !r.sample).sort((a, b) => (a.loadedAt ?? "").localeCompare(b.loadedAt ?? "") || a.createdAt.localeCompare(b.createdAt));
   const frames = ordered.flatMap((r) => r.shots);
   const rated = frames.filter((s) => s.rating);
 
