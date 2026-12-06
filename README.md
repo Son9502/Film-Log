@@ -4,7 +4,9 @@
 exposure as you shoot it, work out development times, and import your scans onto the right
 frames, on your phone or the web, synced between them.
 
-### ▶ [Try it: filmlog-theta.vercel.app](https://filmlog-theta.vercel.app)
+### ▶ [See it: filmlog-theta.vercel.app](https://filmlog-theta.vercel.app)
+
+That site is the maintainer's personal copy and isn't taking new accounts. **[Run your own Film Log](docs/SELF_HOSTING.md)**: it's free, about an hour, no programming, with your own private storage on the web and your phone.
 
 <p>
   <img src="docs/screenshots/rolls.png" width="250" alt="Rolls tab: rolls in different statuses with frame counts">
@@ -57,6 +59,8 @@ Every feature in detail: [FEATURES.md](FEATURES.md). How it's built: [ARCHITECTU
 | Hosting | Vercel (web) |
 
 ## Running it
+
+To **use** Film Log, follow **[docs/SELF_HOSTING.md](docs/SELF_HOSTING.md)** (setup, then how to get updates; each version's upgrade steps are in [CHANGELOG.md](CHANGELOG.md)). To **work on the code**:
 
 ```bash
 cd filmlog

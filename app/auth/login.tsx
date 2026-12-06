@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, Platform } from "react-native";
+import { Linking, View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, Platform } from "react-native";
 import { useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { SELF_HOSTING_URL, signupsOpen } from "@/utils/signups";
 import { signIn, signOut, resetPassword, supabase, twoFactorStatus, verifyTwoFactorCode } from "@/services/supabase";
 import { CODE_LENGTH, cleanCode, codeComplete, twoFactorErrorMessage } from "@/utils/twoFactor";
 import { useFilmLogStore } from "@/store";
@@ -297,9 +298,15 @@ export default function LoginScreen() {
         <Text style={s.linkText}>Forgot password?</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity style={s.linkBtn} onPress={() => router.push("/auth/signup")}>
-        <Text style={s.linkText}>No account? Create one →</Text>
-      </TouchableOpacity>
+      {signupsOpen(process.env.EXPO_PUBLIC_SIGNUPS) ? (
+        <TouchableOpacity style={s.linkBtn} onPress={() => router.push("/auth/signup")}>
+          <Text style={s.linkText}>No account? Create one →</Text>
+        </TouchableOpacity>
+      ) : (
+        <TouchableOpacity style={s.linkBtn} onPress={() => Linking.openURL(SELF_HOSTING_URL).catch(() => {})} accessibilityRole="link">
+          <Text style={s.linkText}>This is a personal Film Log. Run your own →</Text>
+        </TouchableOpacity>
+      )}
     </AuthScreen>
   );
 }
