@@ -34,13 +34,21 @@ On a wide browser window, the tabs become a sidebar and the Rolls tab shows the 
   needs.
 - **Frame search:** one search across every frame on every roll (`f/2.8`, `golden hour`, `#street`,
   a lens or a place), with **Keepers** (4★+) and best-first.
-- **Places:** a map of every shot (in the phone app) and a journal for each location.
+- **Places:** a map of every shot, on the phone and the website, and a journal for each location.
 - **Gear:** cameras, film stocks and **lenses**, with a lens per roll and mid-roll swaps per frame.
 - **Made to read:** IBM Plex type, and **Settings → Appearance** for text size, font and accent colour.
   On a computer, a sidebar and the roll list beside the open roll.
 - **Offline-first sync:** works without a connection; rolls and frames merge field by field
   across devices, and real conflicts wait for you to choose.
+- **Projects:** collections of frames from any rolls, hand-picked or filled by a saved search.
+- **Sharing:** send scans to other apps with location removed, or publish a project as a
+  public page with a **QR code** (only film, camera and exposure are shown, never GPS or notes).
+- **Film advisor:** ask about film, exposure and development; Claude answers from a summary of
+  your own log (opt-in, advice only, never sees scans or locations).
+- **Private and secure:** optional two-factor sign-in enforced by the database, account
+  deletion, a privacy policy, and scans kept as small private previews.
 - **Stats, 28 badges and exports:** a spreadsheet of rolls and frames, scan ZIPs with EXIF.
+  New here? Help & Feedback → **Try a sample roll**.
 
 Every feature in detail: [FEATURES.md](FEATURES.md). How it's built: [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -52,7 +60,9 @@ Every feature in detail: [FEATURES.md](FEATURES.md). How it's built: [ARCHITECTU
 | State | Zustand + AsyncStorage (offline-first) |
 | Backend | **Supabase**: auth, PostgreSQL with row-level security, private storage for scans |
 | Sync | Revision-checked database functions, field-by-field merge, tombstones for deletes |
-| Maps and places | react-native-maps, expo-location, Nominatim geocoding on the web |
+| Maps and places | react-native-maps (phone), Leaflet with OpenStreetMap tiles (web), expo-location, Nominatim geocoding |
+| Server functions | Supabase Edge Functions (Deno): account deletion, the film advisor (Claude API), public pages |
+| AI | Claude (Haiku for quick answers, Opus for thorough ones), called only from the server |
 | Zip import | fflate (web and native) |
 | Hosting | Vercel (web) |
 
@@ -72,21 +82,4 @@ in **[SETUP.md](SETUP.md)**. Unit tests: `npm test`.
 
 ## Roadmap
 
-> **v1 target:** see [MVP.md](MVP.md) for the v1 scope (development workflow, inventory, lab drop-offs, mobile), what is built so far, and the build order.
->
-> **v2:** see [V2.md](V2.md) for the plan: workflow first, then the AI helpers, then sharing, with a security track alongside.
-
-| Phase | Status | Description |
-|---|---|---|
-| 1 — Core UI | ✅ Done | Rolls, frames, gear, five-status workflow, navigation |
-| 2 — Auth & Sync | ✅ Done | Supabase auth, cloud sync, offline-first, forgot/reset password |
-| 3 — Scans | ✅ Done | Per-frame scan attachment, ZIP bulk import, film strip view |
-| 4 — GPS & Location | ✅ Done | Auto-GPS on frame log, per-roll Shot Map, manual location labels on rolls and frames, text-to-coords geocoding |
-| 5 — Frame Metadata | ✅ Done | Per-frame timestamp, flash, filter (UV/polarizer/ND/colour), weather condition; development details (developer, dilution, time, temperature, push/pull, fixer, Photo-Flo); quick-log ⚡ FAB |
-| 6 — Location Journals | ✅ Done | Location tab grouping all shot places; per-location notes editor; chronological frame timeline per location; full Supabase sync |
-| 7 — Gamification | ✅ Done | Star ratings (1–5) and free-form tags per frame; stats dashboard with 15 metrics; badge system with 28 achievements across volume, craft, darkroom, scanning, and rating categories |
-| 8 — Photo / Art Walks | ✅ Built, hidden in v1 | Curated walking routes for photographers: personal walks (private, saved to profile), community walks (public, discoverable by city), and recommended/featured walks; stop-by-stop waypoints with location description and shooting tips; completion tracking; star ratings and short reviews; Shot Map overlay showing the walk route; auto-link stops to Location Journals; 4 new walk-specific badges (First Walk, Walker ×5, Trail Blazer, Walk Critic) |
-| 9 — Public Profiles | 🚧 In progress | Opt-in public photographer profile. **Done:** handle, display name, bio, avatar upload, public/private toggle, public rolls, public walks (`supabase/04`, `05`). **Remaining:** badges and stats on the profile, completed walks, curated favourite shots, full technical cards per frame |
-| 10 — AI helpers | 🔜 Planned (v2) | **Film advisor:** advice only, using the user's roll history (which film for a situation, what to improve, shot ideas); it never edits data. **Voice logging:** speak a frame's settings; speech is recognised on the device and recordings are never stored or uploaded. **Frame order from file names:** match scans to frames using the scanner's naming convention |
-| 11 — Sharing & Export | 🚧 In progress | **Done:** spreadsheet export of rolls and frames; ZIP export of scans with JPEG EXIF metadata. **Remaining:** share journals, rolls and shots via share sheet |
-| Auth Polish | 🔜 Planned | Google/Yahoo OAuth, custom Supabase email templates |
+v1 (the darkroom workflow) is done and live; v2 (polish, the film advisor, projects, sharing and security) is nearly done; V3 brings scan editing and V4 the standalone phone app, voice logging and negative conversion. The plan, what's built and what's left: **[ROADMAP.md](ROADMAP.md)**.
