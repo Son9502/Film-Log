@@ -37,6 +37,7 @@ Use a **throwaway account** for anything that deletes data. Make one at sign-up 
 - [ ] **Arrange**: move a frame later, star another as cover, take one out → **Done**. → The order, cover and count update.
 - [ ] **Slideshow**. → Full-screen viewer; swipe or use the arrows; click outside to close.
 - [ ] Make a **Smart** project with search `#street` (or a tag you use). → It shows the matching frames, best first, with no Add frames button.
+- [ ] Publish a project's public page (share sheet → Public page → on). → On Rolls → Projects the card shows a **LIVE** badge next to the title; turning the page off removes it.
 - [ ] Sign in on another browser. → The projects are there (after `25_projects.sql`).
 - [ ] Delete the "Test" project. → It's gone, and its frames are still on their rolls.
 
