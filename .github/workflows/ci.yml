@@ -41,3 +41,27 @@ jobs:
       # reported by Dependabot instead, since many are in build tools that never ship.
       - name: Dependency audit
         run: npm audit --omit=dev --audit-level=critical
+
+  # Builds the database from nothing on a throwaway local Supabase (Docker on the runner),
+  # applies supabase/00 … NN in order, and runs every supabase/tests/*.sql: row-level
+  # security, the guarded sync functions, two-factor, projects, the advisor's limit, …
+  database:
+    name: Database tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+
+      - name: Start a local Supabase (database, auth, storage)
+        run: supabase start
+
+      - name: Apply the scripts and run the tests
+        run: scripts/sql-tests.sh
+
+      - name: Stop Supabase
+        if: always()
+        run: supabase stop --no-backup
