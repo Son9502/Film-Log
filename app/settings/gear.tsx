@@ -419,7 +419,7 @@ const s = themedStyles(() => ({
     marginTop: 12, paddingVertical: 10, borderWidth: 1,
     borderColor: COLORS.amberDim, borderStyle: "dashed", alignItems: "center",
   },
-  addBtnText: { fontSize: 11, color: COLORS.amber, fontFamily: FONTS.sans, letterSpacing: 1 },
+  addBtnText: { fontSize: 11, color: COLORS.amber, fontFamily: FONTS.sans },
 }));
 
 const m = themedStyles(() => ({

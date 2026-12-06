@@ -48,8 +48,6 @@ export function EditRollModal({
   const [frameError, setFrameError] = useState<string | null>(null);
   const [rollIsPublic, setRollIsPublic] = useState(roll?.isPublic ?? false);
 
-  const [cameraPickerOpen, setCameraPickerOpen] = useState(false);
-  const [filmPickerOpen, setFilmPickerOpen] = useState(false);
   const [developer, setDeveloper] = useState(roll?.developer ?? "");
   const [dilution, setDilution] = useState(roll?.dilution ?? "");
   const [devTime, setDevTime] = useState(roll?.devTime ?? "");
@@ -150,10 +148,12 @@ export function EditRollModal({
           )}
 
           <Text style={m.label}>Camera</Text>
-          <TouchableOpacity style={m.picker} onPress={() => setCameraPickerOpen(true)}>
-            <Text style={m.pickerText}>{selectedCamera?.name ?? "Select"}</Text>
-            <Text style={m.pickerArrow}>›</Text>
-          </TouchableOpacity>
+          <Dropdown
+            items={pickableCameras(cameras, rolls, roll.cameraId).map((c) => ({ id: c.id, label: c.name }))}
+            selectedId={cameraId}
+            onSelect={(i) => setCameraId(i.id)}
+            placeholder={selectedCamera?.name ?? "Select camera"}
+          />
 
           {/* Lens: offered once there are lenses in Gear, or when the roll already has one */}
           {(lenses.length > 0 || !!lensId) && (
@@ -172,10 +172,12 @@ export function EditRollModal({
           )}
 
           <Text style={m.label}>Film Stock</Text>
-          <TouchableOpacity style={m.picker} onPress={() => setFilmPickerOpen(true)}>
-            <Text style={m.pickerText}>{selectedFilm?.name ?? "Select"}</Text>
-            <Text style={m.pickerArrow}>›</Text>
-          </TouchableOpacity>
+          <Dropdown
+            items={filmStocks.map((f) => ({ id: f.id, label: f.name, sub: `ISO ${f.iso}` }))}
+            selectedId={filmStockId}
+            onSelect={(i) => { if (i.id !== filmStockId) setShotIso(""); setFilmStockId(i.id); }}
+            placeholder={selectedFilm?.name ?? "Select film stock"}
+          />
           <ExpiredFilmField
             boxIso={selectedFilm?.iso}
             process={stockProcess(selectedFilm)}
@@ -328,42 +330,6 @@ export function EditRollModal({
             </TouchableOpacity>
           </View>
 
-          <Modal visible={cameraPickerOpen} transparent animationType="slide"
-            onRequestClose={() => setCameraPickerOpen(false)}>
-            <View style={m.overlay}>
-              <View style={m.innerSheet}>
-                <Text style={m.title}>Camera</Text>
-                {pickableCameras(cameras, rolls, roll.cameraId).map((c) => (
-                  <TouchableOpacity key={c.id} style={[m.option, cameraId === c.id && m.optionActive]}
-                    onPress={() => { setCameraId(c.id); setCameraPickerOpen(false); }}>
-                    <Text style={[m.optionText, cameraId === c.id && m.optionTextActive]}>{c.name}</Text>
-                  </TouchableOpacity>
-                ))}
-                <TouchableOpacity style={m.cancelBtn} onPress={() => setCameraPickerOpen(false)}>
-                  <Text style={m.cancelText}>Cancel</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          </Modal>
-
-          <Modal visible={filmPickerOpen} transparent animationType="slide"
-            onRequestClose={() => setFilmPickerOpen(false)}>
-            <View style={m.overlay}>
-              <View style={m.innerSheet}>
-                <Text style={m.title}>Film Stock</Text>
-                {filmStocks.map((f) => (
-                  <TouchableOpacity key={f.id} style={[m.option, filmStockId === f.id && m.optionActive]}
-                    onPress={() => { if (f.id !== filmStockId) setShotIso(""); setFilmStockId(f.id); setFilmPickerOpen(false); }}>
-                    <Text style={[m.optionText, filmStockId === f.id && m.optionTextActive]}>{f.name}</Text>
-                    <Text style={m.optionSub}>ISO {f.iso}</Text>
-                  </TouchableOpacity>
-                ))}
-                <TouchableOpacity style={m.cancelBtn} onPress={() => setFilmPickerOpen(false)}>
-                  <Text style={m.cancelText}>Cancel</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          </Modal>
         </ScrollView>
       </View>
     </Modal>

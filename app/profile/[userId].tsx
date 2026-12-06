@@ -353,7 +353,7 @@ const s = themedStyles(() => ({
     borderWidth: 1, borderColor: COLORS.textDim,
     paddingHorizontal: 7, paddingVertical: 2,
   },
-  privatePillText: { fontSize: 8, color: COLORS.textDim, fontFamily: FONTS.sans, letterSpacing: 1 },
+  privatePillText: { fontSize: 8, color: COLORS.textDim, fontFamily: FONTS.sans },
   memberSince: { fontSize: 9, color: COLORS.textDim, fontFamily: FONTS.sans },
   bio: { fontSize: 12, color: COLORS.textSecondary, fontFamily: FONTS.sans, lineHeight: 18 },
 
@@ -378,7 +378,7 @@ const s = themedStyles(() => ({
   rollCardTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 4 },
   rollTitle: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.sansBold, flex: 1, marginRight: 8 },
   rollStatusBadge: { borderRadius: RADIUS.sm, borderWidth: 1, paddingHorizontal: 6, paddingVertical: 2 },
-  rollStatusText: { fontSize: 8, color: COLORS.textDim, fontFamily: FONTS.sans, letterSpacing: 1 },
+  rollStatusText: { fontSize: 8, color: COLORS.textDim, fontFamily: FONTS.sans },
   rollMeta: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans },
 
   walkCard: { borderRadius: RADIUS.lg,
@@ -404,5 +404,5 @@ const s = themedStyles(() => ({
   notFoundTitle: { fontSize: 14, color: COLORS.textMuted, fontFamily: FONTS.sans, marginBottom: 8, textAlign: "center" },
   notFoundSub: { fontSize: 11, color: COLORS.textDim, fontFamily: FONTS.sans, textAlign: "center", lineHeight: 16, marginBottom: 20 },
   ctaBtn: { borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.amber, paddingVertical: 12, paddingHorizontal: 24 },
-  ctaBtnText: { fontSize: 11, color: COLORS.amber, fontFamily: FONTS.sans, letterSpacing: 1 },
+  ctaBtnText: { fontSize: 11, color: COLORS.amber, fontFamily: FONTS.sans },
 }));
