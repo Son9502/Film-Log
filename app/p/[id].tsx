@@ -1,12 +1,12 @@
 // A public project page, as visitors see it (no account needed; the auth gate lets /p/ through).
 // Served by the public-page Edge Function: only published pages, only the public fields.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Image, Linking, Platform, ScrollView, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { COLORS, FONTS, RADIUS } from "@/constants";
 import { fetchPublicPage, reportPublicPage, type VisitorPage } from "@/services/supabase";
 import { themedStyles } from "@/theme/themedStyles";
-import { publicCaption } from "@/utils/publicPage";
+import { createInFlightGuard, publicCaption } from "@/utils/publicPage";
 
 export default function PublicPageScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -18,6 +18,7 @@ export default function PublicPageScreen() {
   const [reason, setReason] = useState("");
   const [reportState, setReportState] = useState<"idle" | "sending" | "sent">("idle");
   const [reportError, setReportError] = useState<string | null>(null);
+  const sendGuard = useRef(createInFlightGuard()).current;
 
   useEffect(() => {
     let cancelled = false;
@@ -30,12 +31,14 @@ export default function PublicPageScreen() {
 
   const imageWidth = Math.min(width, 900) - 32;
 
-  const sendReport = async () => {
+  // The guard, not just `disabled`, stops a double tap: both taps can land before the re-render.
+  const sendReport = () => sendGuard.run(async () => {
     if (!reason.trim()) return;
     setReportState("sending"); setReportError(null);
     try { await reportPublicPage(String(id), reason.trim()); setReportState("sent"); }
     catch (e) { setReportState("idle"); setReportError(e instanceof Error ? e.message : String(e)); }
-  };
+  });
+  const sending = reportState === "sending";
 
   const header = (
     <View style={st.top}>
@@ -129,16 +132,23 @@ export default function PublicPageScreen() {
                 maxLength={1000}
                 accessibilityLabel="Reason for reporting"
               />
-              {reportError && <Text style={st.error}>{reportError}</Text>}
+              {reportError && <Text style={st.error} accessibilityLiveRegion="polite">{reportError}</Text>}
               <View style={st.btnRow}>
-                <TouchableOpacity style={st.secondary} onPress={() => setReporting(false)}><Text style={st.secondaryText}>Cancel</Text></TouchableOpacity>
-                <TouchableOpacity style={[st.primary, !reason.trim() && st.off]} onPress={sendReport} disabled={!reason.trim() || reportState === "sending"}>
-                  <Text style={st.primaryText}>{reportState === "sending" ? "Sending…" : "Send report"}</Text>
+                <TouchableOpacity style={[st.secondary, sending && st.off]} onPress={() => setReporting(false)} disabled={sending} accessibilityRole="button" accessibilityLabel="Cancel report"><Text style={st.secondaryText}>Cancel</Text></TouchableOpacity>
+                <TouchableOpacity
+                  style={[st.primary, (!reason.trim() || sending) && st.off]}
+                  onPress={sendReport}
+                  disabled={!reason.trim() || sending}
+                  accessibilityRole="button"
+                  accessibilityLabel={reportError ? "Try sending the report again" : "Send report"}
+                  accessibilityState={{ disabled: !reason.trim() || sending, busy: sending }}
+                >
+                  <Text style={st.primaryText}>{sending ? "Sending…" : reportError ? "Try again" : "Send report"}</Text>
                 </TouchableOpacity>
               </View>
             </View>
           ) : (
-            <TouchableOpacity onPress={() => setReporting(true)} accessibilityRole="button">
+            <TouchableOpacity onPress={() => { setReportError(null); setReporting(true); }} accessibilityRole="button">
               <Text style={st.reportLink}>Report this page</Text>
             </TouchableOpacity>
           )}
@@ -173,9 +183,9 @@ const st = themedStyles(() => ({
     color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 14, padding: 10, textAlignVertical: "top",
   },
   btnRow: { flexDirection: "row", gap: 8 },
-  primary: { minHeight: 40, borderRadius: RADIUS.md, backgroundColor: COLORS.amber, alignItems: "center", justifyContent: "center", paddingHorizontal: 14 },
+  primary: { minHeight: 44, borderRadius: RADIUS.md, backgroundColor: COLORS.amber, alignItems: "center", justifyContent: "center", paddingHorizontal: 14 },
   primaryText: { fontFamily: FONTS.sansBold, fontSize: 14, color: COLORS.bg },
-  secondary: { minHeight: 40, borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.border, alignItems: "center", justifyContent: "center", paddingHorizontal: 14 },
+  secondary: { minHeight: 44, borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.border, alignItems: "center", justifyContent: "center", paddingHorizontal: 14 },
   secondaryText: { fontFamily: FONTS.sans, fontSize: 14, color: COLORS.textSecondary },
   off: { opacity: 0.5 },
   error: { fontFamily: FONTS.sans, fontSize: 13, color: COLORS.dangerLight },
