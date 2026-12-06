@@ -6,7 +6,7 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { COLORS, FONTS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
-import { themedStyles } from "@/theme/themedStyles";
+import { colorScheme, themedStyles } from "@/theme/themedStyles";
 import { ScanThumb } from "@/components/ScanThumb";
 import { lensName } from "@/utils/lens";
 import { KEEPER_RATING, searchFrames, type FrameHit, type FrameSort } from "@/utils/frameSearch";
@@ -171,7 +171,7 @@ const st = themedStyles(() => ({
   thumbAlready: { opacity: 0.45 },
   thumb: { width: "100%", aspectRatio: 3 / 2, backgroundColor: COLORS.bgElevated },
   thumbEmpty: { alignItems: "center", justifyContent: "center" },
-  thumbNum: { fontFamily: FONTS.mono, fontSize: 13, color: COLORS.amberDim },
+  thumbNum: { fontFamily: FONTS.mono, fontSize: 13, color: colorScheme() === "light" ? COLORS.border : COLORS.amberDim },
   tick: {
     position: "absolute", top: 4, right: 4, width: 22, height: 22, borderRadius: 11,
     backgroundColor: COLORS.amberLight, alignItems: "center", justifyContent: "center",

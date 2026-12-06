@@ -1,12 +1,19 @@
 import { Platform, StyleSheet } from "react-native";
 import { COLORS } from "@/constants";
 import {
-  DEFAULT_APPEARANCE, accentColors, adaptTextStyle, fontStacks, textScale, type Appearance,
+  DEFAULT_APPEARANCE, PALETTES, accentColors, adaptTextStyle, fontStacks, resolveScheme, textScale,
+  type Appearance, type Scheme,
 } from "./appearance";
 
 // The appearance every screen's styles are built for. Changed only by applyAppearance().
 let current: Appearance = DEFAULT_APPEARANCE;
+let scheme: Scheme = "dark";
 let version = 0;
+
+/** Light or dark, as shown right now (Auto already resolved). */
+export function colorScheme(): Scheme {
+  return scheme;
+}
 
 export function getAppearance(): Appearance {
   return current;
@@ -18,13 +25,21 @@ export function appearanceVersion(): number {
 }
 
 /**
- * Switches the app to a new appearance: accent shades go into COLORS (read at render time
- * everywhere), and every themedStyles() sheet rebuilds on its next use.
+ * Switches the app to a new appearance: the palette and accent shades go into COLORS (read
+ * at render time everywhere), and every themedStyles() sheet rebuilds on its next use.
+ * `system` is the device's own light/dark setting, used when the mode is Auto.
  */
-export function applyAppearance(next: Appearance): boolean {
-  if (next.textSize === current.textSize && next.font === current.font && next.accent === current.accent) return false;
+export function applyAppearance(next: Appearance, system?: string | null): boolean {
+  const nextScheme = resolveScheme(next.mode ?? "dark", system);
+  if (
+    nextScheme === scheme && next.textSize === current.textSize && next.font === current.font && next.accent === current.accent
+  ) {
+    current = next;
+    return false;
+  }
   current = next;
-  Object.assign(COLORS, accentColors(next.accent));
+  scheme = nextScheme;
+  Object.assign(COLORS, PALETTES[scheme], accentColors(next.accent, scheme));
   version++;
   return true;
 }

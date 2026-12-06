@@ -25,7 +25,7 @@ import type { FrameHit } from "@/utils/frameSearch";
 import { frameLensId, frameLensOverride, lensName } from "@/utils/lens";
 import { orderFrames } from "@/utils/frameSearch";
 import { contactSheetColumns } from "@/utils/layout";
-import { themedStyles } from "@/theme/themedStyles";
+import { colorScheme, themedStyles } from "@/theme/themedStyles";
 import { FilmStripModal } from "@/components/roll/FilmStripModal";
 import { RollMapModal } from "@/components/roll/RollMapModal";
 import { LogFrameModal } from "@/components/roll/LogFrameModal";
@@ -810,8 +810,8 @@ const s = themedStyles(() => ({
   badge: { borderRadius: RADIUS.sm, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 3 },
   badgeText: { fontSize: 12, letterSpacing: 0.5, textTransform: "uppercase", fontFamily: FONTS.mono },
   backupCard: { borderRadius: RADIUS.lg, marginTop: 12, marginBottom: 12, backgroundColor: COLORS.bgCard, padding: 12 },
-  backupOk: { fontSize: 14, color: "#87c987", fontFamily: FONTS.sans, marginBottom: 4 },
-  backupBad: { fontSize: 14, color: "#ff9588", fontFamily: FONTS.sans, lineHeight: 21 },
+  backupOk: { fontSize: 14, color: COLORS.successLight, fontFamily: FONTS.sans, marginBottom: 4 },
+  backupBad: { fontSize: 14, color: COLORS.dangerLight, fontFamily: FONTS.sans, lineHeight: 21 },
   backupLine: { fontSize: 14, color: COLORS.textMuted, fontFamily: FONTS.sans, lineHeight: 21 },
   backupBtn: { marginTop: 10, fontSize: 14, color: COLORS.amberLight, fontFamily: FONTS.mono, letterSpacing: 0.5, textTransform: "uppercase" },
   devPanel: { marginTop: 12, borderTopWidth: 1, borderTopColor: COLORS.borderSubtle, paddingTop: 10 },
@@ -828,7 +828,7 @@ const s = themedStyles(() => ({
   actionRow: { flexDirection: "row", flexWrap: "wrap", gap: 16, borderTopWidth: 1, borderTopColor: COLORS.borderSubtle, paddingTop: 12 },
   actionBtn: {},
   actionEdit: { fontSize: 14, color: COLORS.amberLight, fontFamily: FONTS.sans },
-  actionDelete: { fontSize: 14, color: "#ff9588", fontFamily: FONTS.sans },
+  actionDelete: { fontSize: 14, color: COLORS.dangerLight, fontFamily: FONTS.sans },
   confirmText: { fontSize: 14, color: COLORS.textMuted, fontFamily: FONTS.sans, marginRight: 8 },
 
   importBtn: { borderRadius: RADIUS.md,
@@ -874,7 +874,7 @@ const s = themedStyles(() => ({
   tileImageFill: { width: "100%", height: "100%" },
   tileNum: {
     position: "absolute", top: 6, left: 6, paddingHorizontal: 5, borderRadius: 3,
-    backgroundColor: "rgba(16,24,32,0.85)", color: COLORS.amberLight, fontFamily: FONTS.mono, fontSize: 11,
+    backgroundColor: COLORS.bg, color: COLORS.amberLight, opacity: 0.92, fontFamily: FONTS.mono, fontSize: 11,
   },
   tileCheck: { position: "absolute", top: 6, right: 6 },
   tileExposure: { fontFamily: FONTS.mono, fontSize: 12, color: COLORS.textPrimary },
@@ -915,7 +915,7 @@ const s = themedStyles(() => ({
     width: 72, height: 72,
     backgroundColor: COLORS.bgCard, alignItems: "center", justifyContent: "center",
   },
-  shotThumbNum: { fontSize: 16, color: COLORS.amberDim, fontFamily: FONTS.monoBold },
+  shotThumbNum: { fontSize: 16, color: colorScheme() === "light" ? COLORS.border : COLORS.amberDim, fontFamily: FONTS.monoBold },
   shotFields: { flex: 1, paddingTop: 2 },
   shotFieldsTop: { flexDirection: "row", alignItems: "baseline", gap: 8, marginBottom: 3 },
   shotFrameTag: { fontSize: 13, color: COLORS.amberLight, fontFamily: FONTS.mono, letterSpacing: 0.5 },
