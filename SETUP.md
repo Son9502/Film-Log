@@ -142,7 +142,7 @@ The app rejects scans over 50 MB, which is Supabase's per-file limit on the free
 ## Deployment (web)
 
 1. Build the static site: `npx expo export --platform web`. The output goes to `dist/`.
-2. Host `dist/` on Vercel, Netlify or Cloudflare Pages. Set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` in the host's environment settings, because they're built into the bundle.
+2. Host `dist/` on Vercel, Netlify or Cloudflare Pages. Set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` in the host's environment settings, because they're built into the bundle. For a personal site, also set `EXPO_PUBLIC_SIGNUPS=closed` and turn off **Allow new users to sign up** in Supabase → Authentication (step-by-step: [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md)).
 3. Send every path to `index.html` (a single-page-app rewrite) so links like `/roll/abc` work when opened or refreshed.
 4. In Supabase → Authentication → URL Configuration, set **Site URL** to the live address and add `https://<live address>/**` and `filmlog://**` to **Redirect URLs**, so sign-up and password-reset emails link to the live site and the phone app.
 

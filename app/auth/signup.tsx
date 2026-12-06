@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator } from "react-native";
+import { Linking, View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator } from "react-native";
 import { useRouter } from "expo-router";
 import { signOut, signUp } from "@/services/supabase";
+import { SELF_HOSTING_URL, signupErrorMessage, signupsOpen } from "@/utils/signups";
 import { useFilmLogStore } from "@/store";
 import { COLORS, FONTS, RADIUS } from "@/constants";
 import AuthScreen from "@/components/AuthScreen";
@@ -78,7 +79,7 @@ export default function SignupScreen() {
         setSuccess(true);
       }
     } catch (e: any) {
-      setError(e.message ?? "Sign up failed. Try again.");
+      setError(signupErrorMessage(e));
     } finally {
       setLoading(false);
     }
@@ -94,6 +95,25 @@ export default function SignupScreen() {
         </Text>
         <TouchableOpacity style={s.primaryBtn} onPress={() => router.replace("/auth/login")}>
           <Text style={s.primaryBtnText}>Go to Sign In</Text>
+        </TouchableOpacity>
+      </AuthScreen>
+    );
+  }
+
+  // A personal site (EXPO_PUBLIC_SIGNUPS=closed) points to running your own copy instead.
+  if (!signupsOpen(process.env.EXPO_PUBLIC_SIGNUPS)) {
+    return (
+      <AuthScreen>
+        <Text style={s.title}>Not taking new accounts</Text>
+        <Text style={s.subtitle}>
+          This Film Log is someone's personal copy. Film Log is free and open source: you can run your own,
+          with your own private storage, on the web and your phone.
+        </Text>
+        <TouchableOpacity style={s.primaryBtn} onPress={() => Linking.openURL(SELF_HOSTING_URL).catch(() => {})} accessibilityRole="link">
+          <Text style={s.primaryBtnText}>Run your own Film Log</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={s.linkBtn} onPress={() => router.replace("/auth/login")}>
+          <Text style={s.linkText}>Already have an account here? Sign in →</Text>
         </TouchableOpacity>
       </AuthScreen>
     );
