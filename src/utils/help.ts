@@ -26,6 +26,16 @@ export const HELP = {
     "Yes. Everything you log is saved on the device first and syncs when you're back online. If the same detail was changed differently on two devices, Settings → Sync asks which to keep.",
   backup:
     "Settings → Export Data saves a spreadsheet of every roll and frame, and Export Scans saves the original scans with their details. Open both files to check them before deleting anything from your phone or computer.",
+  projects:
+    "Rolls tab → Projects gathers frames from any rolls, like an album. Hand-picked: add frames with + Add frames (Keepers 4★+ and Has scan help pick), then Arrange: ‹ › move a frame, ★ makes it the cover (the photo on the project's card), ✕ takes it out after you confirm. Smart: give it a search like #street and it fills itself. Deleting a project never deletes frames.",
+  advisor:
+    "Rolls tab → Advisor answers questions about film, exposure and development from a summary of your own log. Quick is faster, Thorough more considered. It never sees scans, GPS, place or roll names; notes only if you switch them on. Turn it off in Settings → Film Advisor.",
+  sharing:
+    "Share Scans on a roll, Share on a project, or the share icon on a full-screen scan sends copies to other apps. Location is taken out unless you switch it on, and notes never go. On a computer, you can also drag scans, a folder or a ZIP onto Import Scans.",
+  location:
+    "When you log a frame, Film Log saves your phone's position if you've allowed location. Settings → Location turns that off; you can still type a place. Positions stay private, and shared copies leave them out unless you choose otherwise.",
+  twoFactor:
+    "Settings → Two-factor sign-in adds a code from an authenticator app (Google Authenticator, 1Password, Authy) to signing in, so a password alone can't open your log. If you lose the app, the app's owner can reset it.",
 } as const;
 
 export const FAQ: { q: string; a: string }[] = [
@@ -36,6 +46,11 @@ export const FAQ: { q: string; a: string }[] = [
   { q: "Why won't a batch take some rolls?", a: HELP.batches },
   { q: "How are scans matched to frames?", a: HELP.scanMatching },
   { q: "Why did a scan fail to upload?", a: HELP.uploads },
+  { q: "What are projects?", a: HELP.projects },
+  { q: "What does the film advisor see?", a: HELP.advisor },
+  { q: "How do I share photos?", a: HELP.sharing },
+  { q: "Can I stop frames recording my location?", a: HELP.location },
+  { q: "How do I turn on two-factor sign-in?", a: HELP.twoFactor },
   { q: "Is my data private?", a: HELP.privacy },
   { q: "Does it work offline?", a: HELP.offline },
   { q: "How do I back everything up?", a: HELP.backup },

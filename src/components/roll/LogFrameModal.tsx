@@ -57,7 +57,7 @@ export function LogFrameModal({
   useEffect(() => {
     if (visible) {
       setLensPick(lastLensId ?? rollLensId);
-      Location.requestForegroundPermissionsAsync().catch(() => {});
+      if (useFilmLogStore.getState().autoLocation) Location.requestForegroundPermissionsAsync().catch(() => {});
       setTimestamp(new Date().toISOString().slice(0, 16).replace("T", " "));
     } else {
       setResolvedLocation(null);
@@ -76,7 +76,7 @@ export function LogFrameModal({
     // If the user resolved a location text, use those coords.
     // Otherwise fall back to device GPS (only when no manual label was given).
     let location: Shot["location"] | undefined = resolvedLocation ?? undefined;
-    if (!location && !locationLabel.trim()) {
+    if (!location && !locationLabel.trim() && useFilmLogStore.getState().autoLocation) {
       try {
         setLocating(true);
         const { status } = await Location.getForegroundPermissionsAsync();
