@@ -13,6 +13,7 @@ export function computeBadgeStats(
   myReviews: WalkReview[],
   userId: string | undefined
 ): BadgeStats {
+  rolls = rolls.filter((r) => !r.sample); // sample rolls don't earn badges
   const allShots = rolls.flatMap((r) => r.shots);
   const locationLabels = new Set<string>();
   rolls.forEach((r) => {

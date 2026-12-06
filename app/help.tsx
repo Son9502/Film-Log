@@ -5,6 +5,7 @@ import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "r
 import { useRouter } from "expo-router";
 import { COLORS, FONTS, RADIUS } from "@/constants";
 import { FAQ, FEEDBACK_URL } from "@/utils/help";
+import { useFilmLogStore } from "@/store";
 import { themedStyles } from "@/theme/themedStyles";
 
 
@@ -12,6 +13,8 @@ export default function HelpScreen() {
   const router = useRouter();
   const [open, setOpen] = useState<number | null>(null);
   const [linkError, setLinkError] = useState(false);
+  const { rolls, addSampleRoll, removeSampleRolls } = useFilmLogStore();
+  const sample = rolls.find((r) => r.sample);
 
   function sendFeedback() {
     setLinkError(false);
@@ -28,6 +31,32 @@ export default function HelpScreen() {
         </View>
         <Text style={s.arrow}>›</Text>
       </TouchableOpacity>
+
+      {sample ? (
+        <>
+          <TouchableOpacity style={[s.row, s.rowGap]} onPress={() => router.push(`/roll/${sample.id}`)} accessibilityRole="button">
+            <View style={s.rowMain}>
+              <Text style={s.rowLabel}>Open the sample roll</Text>
+              <Text style={s.rowSub}>A roll of HP5 to try things on. It stays on this device</Text>
+            </View>
+            <Text style={s.arrow}>›</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[s.row, s.rowGap]} onPress={removeSampleRolls} accessibilityRole="button">
+            <View style={s.rowMain}>
+              <Text style={s.rowLabel}>Remove the sample roll</Text>
+              <Text style={s.rowSub}>Your own rolls aren't touched</Text>
+            </View>
+          </TouchableOpacity>
+        </>
+      ) : (
+        <TouchableOpacity style={[s.row, s.rowGap]} onPress={() => router.push(`/roll/${addSampleRoll()}`)} accessibilityRole="button">
+          <View style={s.rowMain}>
+            <Text style={s.rowLabel}>Try a sample roll</Text>
+            <Text style={s.rowSub}>A finished roll with frames, ratings and development to explore. Never synced; remove it any time</Text>
+          </View>
+          <Text style={s.arrow}>›</Text>
+        </TouchableOpacity>
+      )}
 
       <Text style={[s.sectionLabel, s.spaced]}>Questions</Text>
       {FAQ.map((item, i) => {
@@ -72,6 +101,7 @@ const s = themedStyles(() => ({
     padding: 14, minHeight: 56,
   },
   rowMain: { flex: 1 },
+  rowGap: { marginTop: 8 },
   rowLabel: { color: COLORS.textPrimary, fontSize: 15, fontFamily: FONTS.sans },
   rowSub: { color: COLORS.textDim, fontSize: 12, marginTop: 3 },
   arrow: { color: COLORS.textDim, fontSize: 20, marginLeft: 8 },

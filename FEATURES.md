@@ -6,6 +6,7 @@ The full list (the [README](README.md) has the highlights).
 
 - **Help** — Settings → Help & Feedback has the intro, answers to common questions and a feedback link; "?" buttons explain statuses, push/pull, developer temperature and expired film where they appear
 - **Privacy policy** — Settings → Privacy Policy, or the link on the sign-in screen (readable without an account); the same text is in [PRIVACY.md](PRIVACY.md)
+- **Sample roll** — Help & Feedback → **Try a sample roll** (or the button on an empty Rolls list) adds a finished roll of HP5 with exposures, lighting, ratings, places and development to explore. It stays on this device: never synced, not counted in badges or the film advisor, and scans can't be imported to it. Remove it from its banner or from Help
 - **First-run intro** — new accounts see seven short cards on how the app works (gear, loading a roll, logging frames, developing, importing scans, exporting); Settings → Help & Feedback opens them again
 - **Roll tracking** — log every roll from purchase through development across the statuses Shooting → To Develop → In Development / In Lab → In Scanning → Archived. A new roll can start at any stage (e.g. one already at the lab or already scanned), with the date it was loaded
 - **Roll names** — optional names are labels, not identifiers. The app warns about an existing name (ignoring case and surrounding spaces) when creating or editing a roll, but allows separate rolls to share it. The warning reflects rolls currently on the device; it is not a cloud-wide uniqueness guarantee.

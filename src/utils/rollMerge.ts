@@ -142,7 +142,10 @@ const rollLabel = (fields: SyncFields | undefined, fallback = "A roll") =>
  * Pull step: folds the cloud snapshot into local rolls and advances bases for
  * everything that merged cleanly. Synchronous so it can be applied atomically.
  */
-export function reconcile(local: Roll[], meta: SyncMeta, remote: RemoteSnapshot): ReconcileResult {
+export function reconcile(allLocal: Roll[], meta: SyncMeta, remote: RemoteSnapshot): ReconcileResult {
+  // Sample rolls (Help → Try a sample roll) live only on this device: never merged or uploaded.
+  const samples = allLocal.filter((r) => r.sample);
+  const local = allLocal.filter((r) => !r.sample);
   const nextMeta: SyncMeta = { rolls: { ...meta.rolls }, shots: { ...meta.shots } };
   const conflicts: SyncConflict[] = [];
   const notices: string[] = [];
@@ -233,7 +236,7 @@ export function reconcile(local: Roll[], meta: SyncMeta, remote: RemoteSnapshot)
     if (!outShotIds.has(id) && !remoteShotIds.has(id)) delete nextMeta.shots[id];
   }
 
-  return { rolls: out, meta: nextMeta, conflicts, notices };
+  return { rolls: [...out, ...samples], meta: nextMeta, conflicts, notices };
 }
 
 function mergeShots(
@@ -305,7 +308,8 @@ function mergeShots(
  * Push step: what this device needs to send, in a safe order (parents before
  * children on create, children before parents on delete). Records in conflict wait.
  */
-export function pendingOps(local: Roll[], meta: SyncMeta, conflicts: SyncConflict[] = []): SyncOp[] {
+export function pendingOps(allLocal: Roll[], meta: SyncMeta, conflicts: SyncConflict[] = []): SyncOp[] {
+  const local = allLocal.filter((r) => !r.sample); // sample rolls never sync
   const blocked = new Set(conflicts.map((c) => `${c.kind}:${c.id}`));
   const blockedRolls = new Set(conflicts.map((c) => c.rollId));
   const goneRolls = new Set(conflicts.filter((c) => c.kind === "roll" && c.reason === "deleted-elsewhere").map((c) => c.id));
