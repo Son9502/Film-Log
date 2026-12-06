@@ -16,13 +16,14 @@ import { themedStyles } from "@/theme/themedStyles";
 import { ACCENTS, FONT_CHOICES, TEXT_SIZES, fontStacks } from "@/theme/appearance";
 import { RESET_WORD, resetConfirmed, resetSummary, resetSummaryLines } from "@/utils/factoryReset";
 import { DELETE_WORD, deleteConfirmed } from "@/utils/accountDeletion";
+import { ROLL_CARD_STYLES } from "@/utils/rollCover";
 
 export default function SettingsScreen() {
   const router = useRouter();
   const {
     user, clearUserData, rolls, cameras, lenses, filmStocks,
     temperatureUnit, distanceUnit, setTemperatureUnit, setDistanceUnit,
-    appearance, setAppearance, advisor, setAdvisor, autoLocation, setAutoLocation,
+    appearance, setAppearance, advisor, setAdvisor, rollCardStyle, setRollCardStyle, autoLocation, setAutoLocation,
   } = useFilmLogStore();
   const [exportMsg, setExportMsg] = useState("");
   const [scanExportMsg, setScanExportMsg] = useState("");
@@ -247,6 +248,28 @@ export default function SettingsScreen() {
               >
                 <View style={[s.swatch, { backgroundColor: a.amberLight }]} />
                 <Text style={[s.appChoiceText, on && { color: a.amberLight }]}>{a.label}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </View>
+
+      <View style={s.appRow}>
+        <Text style={s.rowLabel}>Roll cards</Text>
+        <View style={s.appChoices}>
+          {ROLL_CARD_STYLES.map((c) => {
+            const on = rollCardStyle === c.id;
+            return (
+              <TouchableOpacity
+                key={c.id}
+                style={[s.appChoice, s.fontChoice, on && s.appChoiceOn]}
+                onPress={() => setRollCardStyle(c.id)}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: on }}
+                accessibilityLabel={`Roll cards: ${c.label}`}
+              >
+                <Text style={[s.appChoiceText, on && s.appChoiceTextOn]}>{c.label}</Text>
+                <Text style={s.fontNote}>{c.note}</Text>
               </TouchableOpacity>
             );
           })}
