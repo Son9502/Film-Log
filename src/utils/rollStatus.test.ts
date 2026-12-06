@@ -16,7 +16,7 @@ function walk(path: RollStatus[], dropoff?: Dropoff) {
   }
 }
 
-describe("the four paths through the status flow (MVP.md §2)", () => {
+describe("the four paths through the status flow (ROADMAP.md §2.2)", () => {
   it("develop and scan myself", () => {
     walk(["Shooting", "To Develop", "In Development", "In Scanning", "Archived"]);
   });
