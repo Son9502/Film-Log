@@ -34,7 +34,7 @@ The second version: workflow polish, projects, sharing and public pages, the fil
 - **Try a sample roll** (device-only) from Help & Feedback.
 - **Two-factor sign-in** (authenticator apps), enforced by the database.
 - **Account deletion**, a **privacy policy** page, and a Location switch.
-- Settings → Appearance: **Light, Dark or Auto** (follows your device), text size, font, colour, with a live preview.
+- Settings → Appearance: text size, font, colour, with a live preview.
 
 ### Changed
 

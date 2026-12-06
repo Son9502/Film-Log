@@ -322,9 +322,9 @@ const s = themedStyles(() => ({
   codeInput: { fontFamily: FONTS.mono, fontSize: 22, letterSpacing: 6, textAlign: "center" },
   linkBtn: { marginTop: 8, minHeight: 44, alignItems: "center", justifyContent: "center" },
   linkText: { fontSize: 15, color: COLORS.textSecondary, fontFamily: FONTS.sans },
-  error: { fontSize: 14, color: COLORS.dangerLight, fontFamily: FONTS.sans, marginBottom: 8, lineHeight: 20 },
+  error: { fontSize: 14, color: "#ff9588", fontFamily: FONTS.sans, marginBottom: 8, lineHeight: 20 },
   card: { borderRadius: RADIUS.lg, backgroundColor: COLORS.bgCard, padding: 16, marginBottom: 24 },
   email: { fontSize: 16, color: COLORS.textPrimary, fontFamily: FONTS.sans, marginTop: 4 },
   signOutBtn: { borderRadius: RADIUS.md, minHeight: 48, borderWidth: 1, borderColor: COLORS.danger, paddingVertical: 12, alignItems: "center", justifyContent: "center" },
-  signOutText: { fontSize: 15, color: COLORS.dangerLight, fontFamily: FONTS.sansBold },
+  signOutText: { fontSize: 15, color: "#ff9588", fontFamily: FONTS.sansBold },
 }));

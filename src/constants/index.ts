@@ -22,10 +22,8 @@ export const COLORS = {
   dangerLight: "#ff9588", // red text that stays readable on the dark backgrounds
   dangerBg: "#2a1a1c",
   success: "#4a8a4a",
-  successLight: "#87c987", // green text that stays readable on the backgrounds
   info: "#4a4a8a",
 };
-// These are the dark values; Settings → Appearance swaps in the light ones (src/theme/appearance.ts).
 
 // Corner radii. Cards are soft fills (no outline); inputs and buttons a little rounded; chips less.
 export const RADIUS = { sm: 4, md: 6, lg: 8 };

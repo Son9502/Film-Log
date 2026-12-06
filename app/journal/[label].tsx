@@ -8,7 +8,7 @@ import { useFilmLogStore } from "@/store";
 import { uid } from "@/utils";
 import { Shot } from "@/types";
 import { backOrReplace } from "@/utils/navigation";
-import { colorScheme, themedStyles } from "@/theme/themedStyles";
+import { themedStyles } from "@/theme/themedStyles";
 
 interface LocShot {
   shot: Shot;
@@ -310,7 +310,7 @@ const s = themedStyles(() => ({
     width: 38, height: 38, backgroundColor: COLORS.bgCard,
     alignItems: "center", justifyContent: "center",
   },
-  shotNumText: { fontSize: 12, color: colorScheme() === "light" ? COLORS.border : COLORS.amberDim, fontFamily: FONTS.sansBold },
+  shotNumText: { fontSize: 12, color: COLORS.amberDim, fontFamily: FONTS.sansBold },
   shotBody: { flex: 1, paddingTop: 2 },
   shotFilm: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans, marginBottom: 2 },
   shotExposure: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.mono },

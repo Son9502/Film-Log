@@ -1,4 +1,3 @@
-import { colorScheme } from "@/theme/themedStyles";
 // ── ID generation ─────────────────────────────────────────────────────────────
 export function uid(): string {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -76,17 +75,7 @@ export function rollProgress(shotCount: number, frameCount: number): number {
 }
 
 // ── Status color map ─────────────────────────────────────────────────────────
-const LIGHT_STATUS: Record<string, { bg: string; fg: string }> = {
-  Shooting:         { bg: "#f3e3bd", fg: "#6e4f05" },
-  "To Develop":     { bg: "#efe6c4", fg: "#665410" },
-  "In Development": { bg: "#f4d9d3", fg: "#8a2f20" },
-  "In Lab":         { bg: "#dfdff3", fg: "#3a3a8a" },
-  "In Scanning":    { bg: "#e4e4e4", fg: "#454545" },
-  Archived:         { bg: "#e7e3da", fg: "#4a4a4a" },
-};
-
 export function statusColors(status: string): { bg: string; fg: string } {
-  if (colorScheme() === "light") return LIGHT_STATUS[status] ?? LIGHT_STATUS.Archived;
   const map: Record<string, { bg: string; fg: string }> = {
     Shooting:         { bg: "#2a1a00", fg: "#b8860b" },
     "To Develop":     { bg: "#2a2410", fg: "#c9a227" },

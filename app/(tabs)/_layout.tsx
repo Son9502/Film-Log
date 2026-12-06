@@ -2,12 +2,12 @@ import type React from "react";
 import { Tabs, useRouter } from "expo-router";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Text, TouchableOpacity, View, useWindowDimensions, type ColorValue } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View, useWindowDimensions, type ColorValue } from "react-native";
 import { COLORS, SOCIAL_ENABLED, FONTS } from "@/constants";
 import { useLayout } from "@/hooks/useLayout";
 import { CONTENT_MAX_WIDTH, centeringPadding } from "@/utils/layout";
 import { Sidebar } from "@/components/Sidebar";
-import { getAppearance, themedStyles, themedText } from "@/theme/themedStyles";
+import { getAppearance, themedText } from "@/theme/themedStyles";
 import { textScale } from "@/theme/appearance";
 
 export default function TabLayout() {
@@ -153,8 +153,8 @@ function AdvisorButton() {
   );
 }
 
-const styles = themedStyles(() => ({
+const styles = StyleSheet.create({
   centred: { flex: 1 },
   advisor: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 14 },
   advisorText: { color: COLORS.textSecondary },
-}));
+});

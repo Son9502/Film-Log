@@ -12,8 +12,8 @@ import { exportCurrentLocalSnapshot } from "@/utils/snapshotExport";
 import SyncPanel from "@/components/SyncPanel";
 import { ShrinkScansPanel } from "@/components/ShrinkScansPanel";
 import { TwoFactorPanel } from "@/components/TwoFactorPanel";
-import { colorScheme, themedStyles } from "@/theme/themedStyles";
-import { ACCENTS, COLOR_MODES, FONT_CHOICES, TEXT_SIZES, fontStacks } from "@/theme/appearance";
+import { themedStyles } from "@/theme/themedStyles";
+import { ACCENTS, FONT_CHOICES, TEXT_SIZES, fontStacks } from "@/theme/appearance";
 import { RESET_WORD, resetConfirmed, resetSummary, resetSummaryLines } from "@/utils/factoryReset";
 import { DELETE_WORD, deleteConfirmed } from "@/utils/accountDeletion";
 import { ROLL_CARD_STYLES } from "@/utils/rollCover";
@@ -208,27 +208,6 @@ export default function SettingsScreen() {
 
       <Text style={[s.sectionLabel, { marginTop: 28 }]}>Appearance</Text>
       <View style={s.appRow}>
-        <Text style={s.rowLabel}>Mode</Text>
-        <View style={s.appChoices}>
-          {COLOR_MODES.map((m) => {
-            const on = (appearance.mode ?? "dark") === m.id;
-            return (
-              <TouchableOpacity
-                key={m.id}
-                style={[s.appChoice, on && s.appChoiceOn]}
-                onPress={() => setAppearance({ mode: m.id })}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: on }}
-                accessibilityLabel={`${m.label} mode${m.id === "auto" ? ", follows your device" : ""}`}
-              >
-                <Text style={[s.appChoiceText, on && s.appChoiceTextOn]}>{m.label}</Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-        {appearance.mode === "auto" && <Text style={s.appNote}>Follows your device's light or dark setting.</Text>}
-      </View>
-      <View style={s.appRow}>
         <Text style={s.rowLabel}>Text size</Text>
         <View style={s.appChoices}>
           {TEXT_SIZES.map((t) => {
@@ -280,14 +259,14 @@ export default function SettingsScreen() {
             return (
               <TouchableOpacity
                 key={a.id}
-                style={[s.appChoice, s.accentChoice, on && { borderColor: a[colorScheme()].amberLight }]}
+                style={[s.appChoice, s.accentChoice, on && { borderColor: a.amberLight }]}
                 onPress={() => setAppearance({ accent: a.id })}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: on }}
                 accessibilityLabel={`Accent ${a.label}`}
               >
-                <View style={[s.swatch, { backgroundColor: a[colorScheme()].amberLight }]} />
-                <Text style={[s.appChoiceText, on && { color: a[colorScheme()].amberLight }]}>{a.label}</Text>
+                <View style={[s.swatch, { backgroundColor: a.amberLight }]} />
+                <Text style={[s.appChoiceText, on && { color: a.amberLight }]}>{a.label}</Text>
               </TouchableOpacity>
             );
           })}
@@ -544,7 +523,6 @@ const s = themedStyles(() => ({
   appChoiceOn: { borderColor: COLORS.amberLight, backgroundColor: COLORS.bgCard },
   appChoiceText: { fontSize: 14, color: COLORS.textSecondary, fontFamily: FONTS.sans },
   appChoiceTextOn: { color: COLORS.amberLight },
-  appNote: { fontFamily: FONTS.sans, fontSize: 12, color: COLORS.textMuted, marginTop: 6 },
   fontChoice: { alignItems: "flex-start", minWidth: 150, flexGrow: 1 },
   fontNote: { fontSize: 12, color: COLORS.textMuted, marginTop: 2 },
   accentChoice: { flexDirection: "row", gap: 8 },

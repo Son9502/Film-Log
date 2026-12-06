@@ -3,7 +3,7 @@
 import { ScrollView, Text, View } from "react-native";
 import { COLORS, FONTS, RADIUS } from "@/constants";
 import { PRIVACY_SECTIONS, PRIVACY_UPDATED } from "@/content/privacy";
-import { colorScheme, themedStyles } from "@/theme/themedStyles";
+import { themedStyles } from "@/theme/themedStyles";
 
 export default function PrivacyScreen() {
   return (
@@ -35,6 +35,6 @@ const s = themedStyles(() => ({
   heading: { fontFamily: FONTS.mono, fontSize: 12, letterSpacing: 2, textTransform: "uppercase", color: COLORS.amberLight },
   body: { fontFamily: FONTS.sans, fontSize: 15, lineHeight: 23, color: COLORS.textSecondary },
   bulletRow: { flexDirection: "row", gap: 8 },
-  bulletDot: { fontSize: 15, lineHeight: 23, color: colorScheme() === "light" ? COLORS.border : COLORS.amberDim },
+  bulletDot: { fontSize: 15, lineHeight: 23, color: COLORS.amberDim },
   bulletText: { flex: 1 },
 }));

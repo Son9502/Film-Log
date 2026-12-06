@@ -184,7 +184,7 @@ const s = themedStyles(() => ({
     fontSize: 15,
   },
   error: {
-    fontSize: 14, color: COLORS.dangerLight, fontFamily: FONTS.sans,
+    fontSize: 14, color: "#ff9588", fontFamily: FONTS.sans,
     marginBottom: 8, lineHeight: 20,
   },
   waiting: {

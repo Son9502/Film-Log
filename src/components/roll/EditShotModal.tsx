@@ -523,7 +523,7 @@ export function EditShotModal({
             </View>
           </CardScroll>
 
-          {scanError && <Text style={{ color: COLORS.dangerLight, fontSize: 14, marginBottom: 8 }}>{scanError}</Text>}
+          {scanError && <Text style={{ color: "#ff9588", fontSize: 14, marginBottom: 8 }}>{scanError}</Text>}
           {scanUploading && <Text style={{ color: COLORS.textSecondary, fontSize: 14, marginBottom: 8 }}>Uploading scan…</Text>}
           {!stacked && actionButtons}
 

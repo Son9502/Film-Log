@@ -154,7 +154,7 @@ const st = themedStyles(() => ({
   cardSelected: { borderColor: COLORS.amberLight },
   tick: {
     position: "absolute", top: 10, right: 10, zIndex: 2, width: 26, height: 26, borderRadius: 13,
-    borderWidth: 2, borderColor: COLORS.textPrimary, backgroundColor: COLORS.bg, opacity: 0.9, alignItems: "center", justifyContent: "center",
+    borderWidth: 2, borderColor: COLORS.textPrimary, backgroundColor: "rgba(16,24,32,0.6)", alignItems: "center", justifyContent: "center",
   },
   tickOn: { backgroundColor: COLORS.amberLight, borderColor: COLORS.amberLight },
   topActions: { flexDirection: "row", gap: 8, alignItems: "center" },

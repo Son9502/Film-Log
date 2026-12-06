@@ -6,7 +6,7 @@ import { COLORS, FONTS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
 import { signOut } from "@/services/supabase";
 import { SIDEBAR_WIDTH } from "@/utils/layout";
-import { colorScheme, themedStyles } from "@/theme/themedStyles";
+import { themedStyles } from "@/theme/themedStyles";
 
 type TabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>["tabBar"]>>[0];
 
@@ -72,7 +72,7 @@ const st = themedStyles(() => ({
   items: { flex: 1, gap: 2, paddingHorizontal: 10 },
   item: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12, paddingVertical: 9, borderRadius: RADIUS.md },
   itemOn: { backgroundColor: COLORS.bgCard },
-  itemPressed: { backgroundColor: colorScheme() === "light" ? "rgba(255,251,243,0.6)" : "rgba(25,36,45,0.5)" },
+  itemPressed: { backgroundColor: "rgba(25,36,45,0.5)" },
   label: { fontFamily: FONTS.sans, fontSize: 14 },
   account: {
     flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: 10, paddingTop: 12, paddingHorizontal: 10,

@@ -1,12 +1,9 @@
-import { ACCENTS, DEFAULT_APPEARANCE, PALETTES, accentColors, adaptTextStyle, fontStacks, parseAppearance, resolveScheme, textScale } from "./appearance";
+import { DEFAULT_APPEARANCE, accentColors, adaptTextStyle, fontStacks, parseAppearance, textScale } from "./appearance";
 
 describe("parseAppearance", () => {
   it("keeps known values and defaults the rest", () => {
-    expect(parseAppearance({ mode: "light", textSize: "large", font: "typewriter", accent: "safelight" }))
-      .toEqual({ mode: "light", textSize: "large", font: "typewriter", accent: "safelight" });
-    // Saved before modes existed: stays dark.
-    expect(parseAppearance({ textSize: "large" }).mode).toBe("dark");
-    expect(parseAppearance({ mode: "sepia" }).mode).toBe("dark");
+    expect(parseAppearance({ textSize: "large", font: "typewriter", accent: "safelight" }))
+      .toEqual({ textSize: "large", font: "typewriter", accent: "safelight" });
     expect(parseAppearance({ textSize: "huge", accent: 3 })).toEqual(DEFAULT_APPEARANCE);
     expect(parseAppearance(null)).toEqual(DEFAULT_APPEARANCE);
   });
@@ -44,37 +41,5 @@ describe("adaptTextStyle", () => {
 describe("accentColors", () => {
   it("returns the three shades for an accent", () => {
     expect(accentColors("amber")).toEqual({ amber: "#b8860b", amberLight: "#d4a017", amberDim: "#7a5a08" });
-  });
-});
-
-describe("colour modes", () => {
-  it("resolves Auto from the device, dark when unknown", () => {
-    expect(resolveScheme("auto", "light")).toBe("light");
-    expect(resolveScheme("auto", "dark")).toBe("dark");
-    expect(resolveScheme("auto", null)).toBe("dark");
-    expect(resolveScheme("light", "dark")).toBe("light");
-    expect(resolveScheme("dark", "light")).toBe("dark");
-  });
-  it("gives each scheme the same colour names", () => {
-    expect(Object.keys(PALETTES.light).sort()).toEqual(Object.keys(PALETTES.dark).sort());
-  });
-  it("keeps text and accents readable on the page in both schemes", () => {
-    const lum = (hex: string) => {
-      const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-      return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-    };
-    const contrast = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-    for (const scheme of ["dark", "light"] as const) {
-      const p = PALETTES[scheme];
-      for (const bg of [p.bg, p.bgCard]) {
-        expect(contrast(p.textPrimary, bg)).toBeGreaterThanOrEqual(7);
-        expect(contrast(p.textMuted, bg)).toBeGreaterThanOrEqual(4.5);
-        expect(contrast(p.dangerLight, bg)).toBeGreaterThanOrEqual(4.5);
-        for (const a of ACCENTS) expect(contrast(accentColors(a.id, scheme).amberLight, bg)).toBeGreaterThanOrEqual(4.5);
-      }
-      // Button text (the page colour) on an accent button.
-      for (const a of ACCENTS) expect(contrast(p.bg, accentColors(a.id, scheme).amber)).toBeGreaterThanOrEqual(scheme === "light" ? 4.5 : 3);
-      expect(contrast(p.textPrimary, p.danger)).toBeGreaterThanOrEqual(scheme === "light" ? 4.5 : 3);
-    }
   });
 });
