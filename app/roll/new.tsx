@@ -18,57 +18,6 @@ import { backOrReplace } from "@/utils/navigation";
 import { themedStyles } from "@/theme/themedStyles";
 import { defaultLensFor, lensChoices } from "@/utils/lens";
 
-// ── Generic picker modal ──────────────────────────────────────────────────────
-
-function PickerModal<T extends { id: string; name: string }>({
-  visible,
-  title,
-  items,
-  selectedId,
-  onSelect,
-  onClose,
-  renderSub,
-}: {
-  visible: boolean;
-  title: string;
-  items: T[];
-  selectedId: string;
-  onSelect: (item: T) => void;
-  onClose: () => void;
-  renderSub?: (item: T) => string;
-}) {
-  return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={m.overlay}>
-        <View style={m.sheet}>
-          <Text style={m.sheetTitle}>{title}</Text>
-          <FlatList
-            data={items}
-            keyExtractor={(i) => i.id}
-            style={{ maxHeight: 340 }}
-            renderItem={({ item }) => (
-              <TouchableOpacity
-                style={[m.option, item.id === selectedId && m.optionSelected]}
-                onPress={() => { onSelect(item); onClose(); }}
-              >
-                <Text style={[m.optionText, item.id === selectedId && m.optionTextSelected]}>
-                  {item.name}
-                </Text>
-                {renderSub && (
-                  <Text style={m.optionSub}>{renderSub(item)}</Text>
-                )}
-              </TouchableOpacity>
-            )}
-          />
-          <TouchableOpacity style={m.cancelBtn} onPress={onClose}>
-            <Text style={m.cancelText}>Cancel</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    </Modal>
-  );
-}
-
 // ── New Roll Screen ───────────────────────────────────────────────────────────
 
 export default function NewRollScreen() {
@@ -129,7 +78,6 @@ export default function NewRollScreen() {
   const [loadDate, setLoadDate] = useState("");
   const today = todayISO();
   const loadDateBad = stage !== "Shooting" && loadDate.trim() !== "" && !isValidLoadDate(loadDate.trim(), today);
-  const [cameraPickerOpen, setCameraPickerOpen] = useState(false);
 
   const selectedCamera = cameras.find((c) => c.id === cameraId);
   const selectedFilm = filmStocks.find((f) => f.id === filmStockId);
@@ -226,10 +174,13 @@ export default function NewRollScreen() {
       {/* Camera */}
       <Text style={s.label}>Camera</Text>
       {cameraChoices.length > 0 && (
-        <TouchableOpacity style={s.picker} onPress={() => setCameraPickerOpen(true)}>
-          <Text style={s.pickerText}>{selectedCamera?.name ?? "Select camera"}</Text>
-          <Text style={s.pickerArrow}>›</Text>
-        </TouchableOpacity>
+        // Opens in place with its own scrollbar, like the other lists on this screen.
+        <Dropdown
+          items={cameraChoices.map((c) => ({ id: c.id, label: c.name }))}
+          selectedId={cameraId}
+          onSelect={(i) => setCameraId(i.id)}
+          placeholder="Select camera"
+        />
       )}
       {newCameraOpen ? (
         <View style={s.addCameraRow}>
@@ -420,15 +371,6 @@ export default function NewRollScreen() {
         openDropoffs={dropoffs.filter((d) => !d.pickedUpAt)}
       />
 
-      {/* Pickers */}
-      <PickerModal
-        visible={cameraPickerOpen}
-        title="Select Camera"
-        items={cameraChoices}
-        selectedId={cameraId}
-        onSelect={(c) => setCameraId(c.id)}
-        onClose={() => setCameraPickerOpen(false)}
-      />
 
     </ScrollView>
   );
@@ -486,7 +428,7 @@ const s = themedStyles(() => ({
   addCameraRow: { flexDirection: "row", gap: 8, marginTop: 8 },
   addCameraBtn: { borderRadius: RADIUS.md, backgroundColor: COLORS.amber, paddingHorizontal: 16, justifyContent: "center" },
   addCameraBtnText: { fontSize: 14, color: COLORS.bg, fontFamily: FONTS.sansBold },
-  skipText: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans, letterSpacing: 1, textDecorationLine: "underline" },
+  skipText: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans, textDecorationLine: "underline" },
   submitBtn: { borderRadius: RADIUS.md,
     marginTop: 32, backgroundColor: COLORS.amber,
     paddingVertical: 14, alignItems: "center",
@@ -494,26 +436,4 @@ const s = themedStyles(() => ({
   submitText: {
     fontSize: 14, color: COLORS.bg, fontFamily: FONTS.sansBold,
   },
-}));
-
-const m = themedStyles(() => ({
-  overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.7)", justifyContent: "flex-end" },
-  sheet: {
-    backgroundColor: COLORS.bgElevated, borderTopWidth: 1,
-    borderTopColor: COLORS.border, paddingTop: 20, paddingBottom: 32,
-  },
-  sheetTitle: {
-    fontSize: 9, color: COLORS.amber, letterSpacing: 3, textTransform: "uppercase",
-    fontFamily: FONTS.mono, paddingHorizontal: 20, marginBottom: 12,
-  },
-  option: {
-    paddingHorizontal: 20, paddingVertical: 12,
-    borderBottomWidth: 1, borderBottomColor: COLORS.borderSubtle,
-  },
-  optionSelected: { backgroundColor: COLORS.bgCard },
-  optionText: { fontSize: 13, color: COLORS.textSecondary, fontFamily: FONTS.sans },
-  optionTextSelected: { color: COLORS.amber },
-  optionSub: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 2 },
-  cancelBtn: { marginTop: 8, paddingVertical: 14, alignItems: "center" },
-  cancelText: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.sans, letterSpacing: 1 },
 }));
