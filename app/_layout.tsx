@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { DarkTheme, Stack, ThemeProvider, useRouter, useSegments } from "expo-router";
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter, useSegments } from "expo-router";
+import { useColorScheme } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { supabase, twoFactorStatus } from "@/services/supabase";
@@ -20,7 +21,7 @@ import { ACCOUNT_SWITCH_BLOCKED_MESSAGE, isAccountSwitchBlocked } from "@/utils/
 import { introAction, introSeenKey } from "@/utils/intro";
 import { useLayout } from "@/hooks/useLayout";
 import { CONTENT_MAX_WIDTH } from "@/utils/layout";
-import { appearanceVersion, applyAppearance, themedText } from "@/theme/themedStyles";
+import { appearanceVersion, applyAppearance, colorScheme, themedText } from "@/theme/themedStyles";
 
 export default function RootLayout() {
   // The keys must match the family names in FONTS (src/constants).
@@ -36,22 +37,28 @@ export default function RootLayout() {
 
   // Settings → Appearance. Applied before any screen draws; a change redraws the app
   // (the Stack is keyed on the appearance version) so every style sheet rebuilds.
+  // Auto follows the device's light/dark setting, and switches when it changes.
   const appearance = useFilmLogStore((st) => st.appearance);
-  applyAppearance(appearance);
+  const systemScheme = useColorScheme();
+  applyAppearance(appearance, systemScheme);
+  const scheme = colorScheme();
   const appearanceKey = appearanceVersion();
   // Navigation chrome in the app's colours. Without it, areas the screens don't cover
   // (beside a width-capped screen on a wide window) show the default light grey.
-  const navTheme = useMemo(() => ({
-    ...DarkTheme,
+  const navTheme = useMemo(() => {
+    const base = scheme === "light" ? DefaultTheme : DarkTheme;
+    return {
+    ...base,
     colors: {
-      ...DarkTheme.colors,
+      ...base.colors,
       background: COLORS.bg,
       card: COLORS.bg,
       border: COLORS.borderSubtle,
       primary: COLORS.amberLight,
       text: COLORS.textPrimary,
     },
-  }), [appearanceKey]);
+    };
+  }, [appearanceKey]);
   const router = useRouter();
   const segments = useSegments();
   const { hydrate, user, setUser, syncFromSupabase, uploadLocalToSupabase, clearUserData, clearAllData, subscribeToCreatorNotifications, subscribeToNewRolls, loadMyProfile } = useFilmLogStore();
@@ -201,7 +208,7 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={navTheme}>
-      <StatusBar style="light" />
+      <StatusBar style={scheme === "light" ? "dark" : "light"} />
       <Stack
         key={appearanceKey}
         screenOptions={{

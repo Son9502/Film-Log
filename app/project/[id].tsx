@@ -6,7 +6,7 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { COLORS, FONTS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
-import { themedStyles } from "@/theme/themedStyles";
+import { colorScheme, themedStyles } from "@/theme/themedStyles";
 import { ScanThumb } from "@/components/ScanThumb";
 import { ScanViewer } from "@/components/ScanViewer";
 import { ShareSheet } from "@/components/ShareSheet";
@@ -294,7 +294,7 @@ const st = themedStyles(() => ({
   cell: { width: 160, flexGrow: 1, maxWidth: 220, gap: 4 },
   thumb: { width: "100%", aspectRatio: 3 / 2, borderRadius: RADIUS.sm, backgroundColor: COLORS.bgElevated },
   thumbEmpty: { alignItems: "center", justifyContent: "center" },
-  thumbNum: { fontFamily: FONTS.mono, fontSize: 14, color: COLORS.amberDim },
+  thumbNum: { fontFamily: FONTS.mono, fontSize: 14, color: colorScheme() === "light" ? COLORS.border : COLORS.amberDim },
   cellLabel: { fontFamily: FONTS.mono, fontSize: 11, color: COLORS.textMuted },
   arrRow: { flexDirection: "row", gap: 4 },
   arrBtn: {

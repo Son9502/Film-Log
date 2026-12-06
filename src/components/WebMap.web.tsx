@@ -6,6 +6,7 @@ import { MapContainer, Marker, TileLayer, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { COLORS } from "@/constants";
+import { colorScheme } from "@/theme/themedStyles";
 import type { MapPoint } from "./WebMap.types";
 
 export type { MapPoint } from "./WebMap.types";
@@ -14,7 +15,7 @@ export type { MapPoint } from "./WebMap.types";
 const TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
-// The standard tiles are light; invert them into a dark map (markers and controls untouched).
+// The standard tiles are light; in dark mode invert them into a dark map (markers and controls untouched).
 if (typeof document !== "undefined" && !document.getElementById("fl-dark-tiles")) {
   const style = document.createElement("style");
   style.id = "fl-dark-tiles";
@@ -53,7 +54,7 @@ export function WebMap({ points, onPress, height }: { points: MapPoint[]; onPres
         style={{ width: "100%", height: "100%", background: COLORS.bg }}
         scrollWheelZoom
       >
-        <TileLayer url={TILES} attribution={ATTRIBUTION} maxZoom={19} className="fl-dark-tiles" />
+        <TileLayer url={TILES} attribution={ATTRIBUTION} maxZoom={19} className={colorScheme() === "dark" ? "fl-dark-tiles" : undefined} />
         <FitToPoints points={points} />
         {points.map((p) => (
           <Marker
