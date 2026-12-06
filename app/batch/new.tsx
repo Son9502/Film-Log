@@ -316,5 +316,5 @@ const s = themedStyles(() => ({
   toggleLabel: { flex: 1, fontSize: 12, color: COLORS.textPrimary, fontFamily: FONTS.sans },
   error: { fontSize: 11, color: COLORS.danger, fontFamily: FONTS.sans, marginTop: 14 },
   primary: { borderRadius: RADIUS.md, backgroundColor: COLORS.amberDim, paddingVertical: 13, alignItems: "center" },
-  primaryText: { color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 12, letterSpacing: 1 },
+  primaryText: { color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 12 },
 }));

@@ -41,6 +41,7 @@ The second version: workflow polish, projects, sharing and public pages, the fil
 - Scans are stored in the cloud as **previews** (about 2,000 px, a few hundred KB); your full-size originals stay where you keep them.
 - Scan links are reused, so scans aren't downloaded again on every screen (much less download allowance).
 - A new look: IBM Plex type, a sidebar and contact sheet on wide windows.
+- Phone polish: Safari's bars match the app (no white strips), the camera, film stock and frame pickers scroll, the intro can be swiped, changing font or colour keeps your place in Settings, roll card options show what each looks like, and button text is no longer stretched out.
 - The project's plans are in one [ROADMAP.md](ROADMAP.md) (MVP.md and V2.md are gone).
 
 ### For contributors

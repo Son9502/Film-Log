@@ -226,7 +226,7 @@ const s = themedStyles(() => ({
     position: "absolute", bottom: 0, left: 0, right: 0,
     backgroundColor: "rgba(0,0,0,0.55)", paddingVertical: 4, alignItems: "center",
   },
-  avatarEditText: { fontSize: 9, color: "#fff", fontFamily: FONTS.sans, letterSpacing: 1 },
+  avatarEditText: { fontSize: 9, color: "#fff", fontFamily: FONTS.sans },
   avatarHint: {
     marginTop: 6, fontSize: 9, color: COLORS.amber, fontFamily: FONTS.sans,
   },
@@ -298,5 +298,5 @@ const s = themedStyles(() => ({
     borderWidth: 1, borderColor: COLORS.border,
     paddingVertical: 14, alignItems: "center",
   },
-  viewProfileText: { fontSize: 12, color: COLORS.textPrimary, fontFamily: FONTS.sans, letterSpacing: 1 },
+  viewProfileText: { fontSize: 12, color: COLORS.textPrimary, fontFamily: FONTS.sans },
 }));
