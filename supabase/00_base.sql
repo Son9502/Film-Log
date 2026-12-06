@@ -1,6 +1,6 @@
 -- The base schema: the first five tables, their row-level security, and the private
--- `scans` bucket. Run this first on a new project, then 01, 02, … in order (SETUP.md).
--- It used to live as SQL blocks in SETUP.md; it's a script now so CI can build a database
+-- `scans` bucket. Run this first on a new project, then 01, 02, … in order (docs/documents/SETUP.md).
+-- It used to live as SQL blocks in SETUP.md (docs/documents/); it's a script now so CI can build a database
 -- from nothing and run supabase/tests. Safe to re-run: it only creates what's missing.
 -- (Later scripts add columns, guarded writes, cascades and tighter policies.)
 

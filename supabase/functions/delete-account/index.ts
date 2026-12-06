@@ -2,7 +2,7 @@
 // then the auth user. Called from Settings → Delete my account. Needs the service role
 // key, which only exists here on the server (Supabase provides it to Edge Functions).
 //
-// Deploy: npx supabase functions deploy delete-account   (see SETUP.md)
+// Deploy: npx supabase functions deploy delete-account   (see docs/documents/SETUP.md)
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const CORS = {

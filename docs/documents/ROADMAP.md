@@ -155,7 +155,7 @@ Public rolls off and the `scans` bucket private with server-side limits (`supaba
 
 | Feature | Status |
 |---|---|
-| **Film advisor** | ✅ Rolls tab → Advisor. Quick (Claude Haiku) or Thorough (Claude Opus), chosen by name and mapped to models on the server; advice only, no tools; a daily limit per user; a summary built on the device that leaves out GPS, places, roll names, subjects and prices (`supabase/26`, `film-advisor` function; setup: [docs/ADVISOR_SETUP.md](docs/ADVISOR_SETUP.md)) |
+| **Film advisor** | ✅ Rolls tab → Advisor. Quick (Claude Haiku) or Thorough (Claude Opus), chosen by name and mapped to models on the server; advice only, no tools; a daily limit per user; a summary built on the device that leaves out GPS, places, roll names, subjects and prices (`supabase/26`, `film-advisor` function; setup: [docs/ADVISOR_SETUP.md](ADVISOR_SETUP.md)) |
 | **Voice logging** | Moved to V4 (needs the standalone app) |
 
 ### 3.5 Projects
@@ -193,7 +193,7 @@ Proportionate zero trust: never trust the app or the network; check every reques
 
 - **V3, editing:** crop, rotate and straighten scans first (cheap, and what scans need most). Brightness and colour only if there's demand: dedicated editors already do them well. Edits are stored separately; the original scan is never changed.
 - **V4, the phone app and negative conversion:**
-  - **Standalone phone app** (moved from v2): everything is prepared (`eas.json`, App Store settings, [TESTFLIGHT.md](TESTFLIGHT.md)); it needs the $99/year Apple Developer account. Also brings sending several photos individually from the share sheet and saving QR images on the phone.
+  - **Standalone phone app** (moved from v2): everything is prepared (`eas.json`, App Store settings, the maintainer's TestFlight notes); it needs the $99/year Apple Developer account. Also brings sending several photos individually from the share sheet and saving QR images on the phone.
   - **Voice logging** (moved from v2): speak a frame's settings ("f8, 125th, overcast"); speech is recognised on the device, only the text is kept and parsed into fields locally, audio is never stored or uploaded.
   - **Negative conversion:** turn a phone or camera photo of a negative into a positive. Black-and-white inversion first; colour negatives (removing the orange mask, balancing per film stock) are a research project.
 

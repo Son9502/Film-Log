@@ -21,8 +21,8 @@ Keep the key secret: anyone with it can spend your credit. Never put it in `.env
 
 In the [Supabase dashboard](https://supabase.com/dashboard) → your project → **SQL Editor** → **New query**:
 
-1. Open [`supabase/26_advisor.sql`](../supabase/26_advisor.sql) in VS Code, copy all of it, paste it into the editor and click **Run**. You should see "Success. No rows returned".
-2. If you haven't yet, do the same with [`supabase/27_two_factor.sql`](../supabase/27_two_factor.sql).
+1. Open [`supabase/26_advisor.sql`](../../supabase/26_advisor.sql) in VS Code, copy all of it, paste it into the editor and click **Run**. You should see "Success. No rows returned".
+2. If you haven't yet, do the same with [`supabase/27_two_factor.sql`](../../supabase/27_two_factor.sql).
 
 This creates the table that counts each person's questions per day. Only the server can add to it.
 

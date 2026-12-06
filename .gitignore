@@ -29,3 +29,6 @@ yarn-error.*
 # Local Supabase (npx supabase start)
 supabase/.temp/
 supabase/.branches/
+
+# Maintainer-only notes, kept on this computer and never committed (e.g. TESTFLIGHT.md)
+private/
