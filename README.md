@@ -44,6 +44,10 @@ On a wide browser window, the tabs become a sidebar and the Rolls tab shows the 
 
 Every feature in detail: [FEATURES.md](FEATURES.md). How it's built: [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## Contributing
+
+Ideas, bug reports and recipe submissions are welcome. Read **[CONTRIBUTING.md](CONTRIBUTING.md)** first (open an issue → fork → branch → pull request), and the [Code of Conduct](CODE_OF_CONDUCT.md). Security problems: please report them privately, see [SECURITY.md](SECURITY.md).
+
 ## Tech stack
 
 | Layer | Tool |

@@ -1,0 +1,63 @@
+name: Recipe or data submission
+description: A development recipe, film stock, developer or other reference data, with its source.
+labels: ["data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        People develop real film with these numbers, so every value needs a **source**: the manufacturer's datasheet. Values copied from third-party charts (such as the Massive Dev Chart) can't be accepted. See CONTRIBUTING.md → Recipes and other reference data.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What are you submitting?
+      options:
+        - Development recipe (time and temperature)
+        - Film stock
+        - Developer or kit
+        - Correction to existing data
+    validations:
+      required: true
+  - type: input
+    id: film
+    attributes:
+      label: Film stock
+      placeholder: "Ilford HP5 Plus"
+  - type: input
+    id: developer
+    attributes:
+      label: Developer and dilution
+      placeholder: "Kodak HC-110, dilution B (1+31)"
+  - type: input
+    id: iso
+    attributes:
+      label: ISO it was exposed at
+      description: Box speed, or the push/pull ISO.
+      placeholder: "400 (box speed) or 1600 (+2)"
+  - type: input
+    id: time
+    attributes:
+      label: Time and temperature
+      placeholder: "5:00 at 20 °C"
+  - type: input
+    id: agitation
+    attributes:
+      label: Agitation
+      placeholder: "Continuous for the first 30 s, then 4 inversions every minute"
+  - type: input
+    id: format
+    attributes:
+      label: Format, if the datasheet differs by format
+      placeholder: "35 mm / 120"
+  - type: textarea
+    id: source
+    attributes:
+      label: Source (required)
+      description: The manufacturer's datasheet. A link or document name, its date or version, and the page or table the values come from.
+      placeholder: "Ilford HP5 Plus technical information sheet, January 2023, page 2, table 'Ilford developers'"
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything else, such as your own results (these go in the notes, not the reference data).
