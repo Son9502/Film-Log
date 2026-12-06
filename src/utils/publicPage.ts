@@ -64,3 +64,36 @@ export function publicCaption(f: Pick<PublicFrame, "film" | "iso" | "camera" | "
 export function pageUrl(id: string, base: string): string {
   return `${base.replace(/\/+$/, "")}/p/${id}`;
 }
+
+/**
+ * What a visitor sees when "Report this page" fails. The server's own message (e.g. a rate limit)
+ * wins; a request that never reached the server says to check the connection, not "try later".
+ */
+export function reportFailureMessage(error: unknown, serverMessage?: string): string {
+  if (serverMessage) return serverMessage;
+  const name = error && typeof error === "object" ? (error as { name?: unknown }).name : undefined;
+  if (name === "FunctionsFetchError") return "Couldn't reach Film Log. Check your connection and try again.";
+  return "Couldn't send the report. Try again in a moment.";
+}
+
+/**
+ * Lets one send run at a time. Held in a ref rather than state: a fast double tap can fire twice
+ * before React re-renders the button as disabled. `run` returns false when a send was already
+ * running (the tap is ignored); the guard is released when the task settles, so a retry works.
+ */
+export function createInFlightGuard() {
+  let busy = false;
+  return {
+    get busy() { return busy; },
+    async run(task: () => Promise<void>): Promise<boolean> {
+      if (busy) return false;
+      busy = true;
+      try {
+        await task();
+        return true;
+      } finally {
+        busy = false;
+      }
+    },
+  };
+}

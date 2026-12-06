@@ -59,6 +59,13 @@ Use a **throwaway account** for anything that deletes data. Make one at sign-up 
 - [ ] Open a scan full screen → the share icon (top right). → It shares just that frame.
 - [ ] Project page → **Share**. → It shares the project's scans.
 
+## 6b. Public page: Report this page
+
+- [ ] Open a published page in a private window → **Report this page**, type a reason → **Send report**. → "Thanks: the report was sent."
+- [ ] Again with the network off (browser dev tools → Network → Offline) → **Send report**. → "Couldn't reach Film Log. Check your connection and try again.", and the button reads **Try again**.
+- [ ] Turn the network back on → **Try again**. → The report is sent.
+- [ ] Double-click **Send report** quickly (or set Network → Slow 3G first). → It shows "Sending…", Cancel is greyed out, and only one report arrives.
+
 ## 7. Film advisor
 
 - [ ] Rolls tab → **Advisor** (top right). → The opt-in page lists what it sees and what's never sent. Notes are off.
