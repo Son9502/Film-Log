@@ -51,6 +51,7 @@ export const PRIVACY_SECTIONS: PrivacySection[] = [
     paragraphs: [
       "Film Log asks for location access to tag frames with where they were taken. It reads your position only while you log a frame or edit a roll, never in the background. You can say no and type place names instead.",
       "When you type a place name to show it on the map, the text is turned into coordinates by your phone's built-in map service (Apple or Google). On the website, the text you typed is sent to OpenStreetMap's Nominatim service instead. No account details are sent with it.",
+      "Maps on the website are drawn from OpenStreetMap's map images. To show the area around your frames, your browser asks OpenStreetMap for the pictures of that area, so it can tell which area is being viewed. No account details or frame information are sent. Maps in the phone app come from Apple or Google.",
     ],
   },
   {
