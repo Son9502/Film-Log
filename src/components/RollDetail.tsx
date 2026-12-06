@@ -44,7 +44,7 @@ export interface RollDetailProps {
 /** A roll's page: details, status, development, scans and frames. */
 export function RollDetail({ rollId: id, embedded = false, onDeleted, initialFrameId }: RollDetailProps) {
   const router = useRouter();
-  const { rolls, cameras, lenses, filmStocks, dropoffs, batches, chemSets, updateRoll, deleteRoll, addShot, deleteShots, addDropoff, updateDropoff, temperatureUnit } = useFilmLogStore();
+  const { rolls, cameras, lenses, filmStocks, dropoffs, batches, chemSets, updateRoll, deleteRoll, addShot, deleteShots, addDropoff, updateDropoff, temperatureUnit, removeSampleRolls } = useFilmLogStore();
 
   const [dropoffOpen, setDropoffOpen] = useState(false);
   const [developedOpen, setDevelopedOpen] = useState(false);
@@ -379,6 +379,20 @@ export function RollDetail({ rollId: id, embedded = false, onDeleted, initialFra
         contentContainerStyle={[s.list, selecting && s.listSelecting]}
         ListHeaderComponent={
           <>
+            {roll.sample && (
+              <View style={s.sampleBanner}>
+                <Text style={s.sampleText}>
+                  This is a sample roll to try things on. Changes stay on this device and it's never synced.
+                </Text>
+                <TouchableOpacity
+                  onPress={() => { onDeleted?.(); removeSampleRolls(); if (!embedded) backOrReplace(router, "/(tabs)"); }}
+                  style={s.sampleRemove}
+                  accessibilityRole="button"
+                >
+                  <Text style={s.sampleRemoveText}>Remove sample</Text>
+                </TouchableOpacity>
+              </View>
+            )}
             {/* Roll card */}
             <View style={s.card}>
               <View style={s.cardTop}>
@@ -494,7 +508,7 @@ export function RollDetail({ rollId: id, embedded = false, onDeleted, initialFra
             </View>
 
             {/* Import Scans for developed and archived rolls */}
-            {(roll.status === "In Scanning" || roll.status === "Archived") && (
+            {(roll.status === "In Scanning" || roll.status === "Archived") && !roll.sample && (
               <TouchableOpacity
                 style={s.importBtn}
                 onPress={() => router.push(`/roll/import?id=${roll.id}`)}
@@ -771,6 +785,10 @@ const s = themedStyles(() => ({
   cardTop: { flexDirection: "row", justifyContent: "space-between", marginBottom: 12 },
   cardLeft: { flex: 1, paddingRight: 8 },
   cardRight: { alignItems: "flex-end" },
+  sampleBanner: { borderRadius: RADIUS.lg, borderWidth: 1, borderColor: COLORS.amberDim, backgroundColor: COLORS.bgCard, padding: 12, marginBottom: 12, gap: 8 },
+  sampleText: { fontFamily: FONTS.sans, fontSize: 13, lineHeight: 19, color: COLORS.textSecondary },
+  sampleRemove: { alignSelf: "flex-start", minHeight: 36, justifyContent: "center" },
+  sampleRemoveText: { fontFamily: FONTS.sansBold, fontSize: 13, color: COLORS.amberLight },
   rollName: { fontSize: 18, color: COLORS.textPrimary, fontFamily: FONTS.sansBold, marginBottom: 4 },
   filmName: { fontSize: 14, color: COLORS.textSecondary, fontFamily: FONTS.sans },
   meta: { fontSize: 14, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 2 },

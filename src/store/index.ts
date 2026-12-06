@@ -7,6 +7,7 @@ import { fetchRollSnapshot, runSyncOp, SyncSetupError } from "@/services/rollSyn
 import { Roll, Camera, Lens, Project, FilmStock, User, Shot, LocationJournal, Walk, WalkStop, WalkCompletion, WalkReview, UserProfile, FilmPurchase, LabDropoff, ChemicalSet, DevBatch } from "@/types";
 import { applyBatchToRolls, fillMissingFromBatches } from "@/utils/chemistry";
 import { mergeProjects } from "@/utils/projects";
+import { buildSampleRoll } from "@/utils/sampleRoll";
 import { DEFAULT_ADVISOR, parseAdvisorPrefs, type AdvisorPrefs } from "@/utils/advisor";
 import { DEFAULT_CAMERAS, DEFAULT_FILM_STOCKS, normalizeStatus } from "@/constants";
 import { computeBadgeStats, computeBadgeNotifications, AppNotification } from "@/utils/badges";
@@ -469,6 +470,9 @@ interface FilmLogState {
   deleteRoll: (id: string) => void;
   /** Deletes several rolls; their frames and scans go too, and other devices learn of it through sync. */
   deleteRolls: (ids: string[]) => void;
+  /** Help → Try a sample roll. Device-only; returns the new roll's id. */
+  addSampleRoll: () => string;
+  removeSampleRolls: () => void;
   /**
    * Factory reset: deletes every roll, frame and scan, the stash, lab drop-offs, chemistry,
    * batches, journals and your own gear, here and in the cloud. Keeps the account, profile
@@ -683,6 +687,20 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
       }
     }
     return { shrunk, originalBytes, failed };
+  },
+
+  addSampleRoll: () => {
+    const existing = get().rolls.find((r) => r.sample);
+    if (existing) return existing.id;
+    const roll = buildSampleRoll(`sample-${uid()}`, new Date());
+    set((s) => ({ rolls: [roll, ...s.rolls] }));
+    get().persist();
+    return roll.id;
+  },
+
+  removeSampleRolls: () => {
+    set((s) => ({ rolls: s.rolls.filter((r) => !r.sample) }));
+    get().persist();
   },
 
   deleteRolls: (ids) => {

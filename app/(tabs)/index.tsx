@@ -22,7 +22,7 @@ import { themedStyles } from "@/theme/themedStyles";
 
 export default function RollsScreen() {
   const router = useRouter();
-  const { rolls, cameras, filmStocks, hydrated, user, rollSync, syncConflicts, syncNotices, dismissSyncNotices, deleteRolls } = useFilmLogStore();
+  const { rolls, cameras, filmStocks, hydrated, user, rollSync, syncConflicts, syncNotices, dismissSyncNotices, deleteRolls, addSampleRoll } = useFilmLogStore();
   const [filters, setFilters] = useState<RollFilters>({});
   const [showFilters, setShowFilters] = useState(false);
   // Wide windows show the list and the open roll side by side.
@@ -117,6 +117,7 @@ export default function RollsScreen() {
           <View style={[s.badge, { backgroundColor: bg, borderColor: fg }]}>
             <Text style={[s.badgeText, { color: fg }]}>{item.status}</Text>
           </View>
+          {item.sample && <Text style={s.sampleBadge}>SAMPLE</Text>}
           <Text style={s.date}>Loaded {formatDate(item.loadedAt)}</Text>
           {item.backedUpAt && item.backedUpCount === item.shots.filter((x) => x.scanUri).length && item.backedUpCount > 0 && (
             <Text style={s.date}>☁ backed up</Text>
@@ -292,6 +293,11 @@ export default function RollsScreen() {
               <Text style={s.emptyText}>
                 {rolls.length > 0 ? "No rolls match your search." : "No rolls loaded yet.\nTap + to start."}
               </Text>
+              {rolls.length === 0 && (
+                <TouchableOpacity style={s.sampleBtn} onPress={() => router.push(`/roll/${addSampleRoll()}`)} accessibilityRole="button">
+                  <Text style={s.sampleBtnText}>Or try a sample roll first</Text>
+                </TouchableOpacity>
+              )}
             </View>
           }
         />
@@ -463,6 +469,9 @@ const s = themedStyles(() => ({
   progressFill: { height: "100%", backgroundColor: COLORS.amber },
   empty: { alignItems: "center", paddingTop: 80 },
   emptyIcon: { fontSize: 48, marginBottom: 16 },
+  sampleBtn: { marginTop: 16, minHeight: 44, paddingHorizontal: 16, borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.border, alignItems: "center", justifyContent: "center" },
+  sampleBtnText: { fontFamily: FONTS.sans, fontSize: 14, color: COLORS.amberLight },
+  sampleBadge: { fontFamily: FONTS.mono, fontSize: 10, letterSpacing: 1, color: COLORS.textMuted, borderWidth: 1, borderColor: COLORS.border, borderRadius: RADIUS.sm, paddingHorizontal: 5, paddingVertical: 1 },
   emptyText: { fontSize: 14, color: COLORS.textMuted, textAlign: "center", lineHeight: 20, fontFamily: FONTS.sans, letterSpacing: 1 },
   fab: {
     position: "absolute",

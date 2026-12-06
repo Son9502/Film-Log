@@ -181,6 +181,8 @@ export interface Roll {
    */
   expiryCompStops?: number;
   isPublic?: boolean;   // whether others can view this roll's content on your profile
+  /** A sample roll to try the app with: kept on this device only, never synced or counted. */
+  sample?: true;
   createdAt: string;
   updatedAt: string;
 }
