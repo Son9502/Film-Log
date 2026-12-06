@@ -10,6 +10,7 @@ import { themedStyles } from "@/theme/themedStyles";
 import { ScanThumb } from "@/components/ScanThumb";
 import { ScanViewer } from "@/components/ScanViewer";
 import { ShareSheet } from "@/components/ShareSheet";
+import { afterModalCloses } from "@/utils/afterModalCloses";
 import { lensName } from "@/utils/lens";
 import type { FrameHit } from "@/utils/frameSearch";
 import { moveFrame, projectCover, projectFrames, projectSummary, smartDescription } from "@/utils/projects";
@@ -25,6 +26,8 @@ export default function ProjectScreen() {
   const [arranging, setArranging] = useState(false);
   const [viewing, setViewing] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // A frame waiting for a second tap before it's taken out of the project.
+  const [removing, setRemoving] = useState<string | null>(null);
   const [sharing, setSharing] = useState<FrameHit[] | null>(null);
   // True when the project's Share button opened the sheet (it then offers the public page too).
   const [sharingProject, setSharingProject] = useState(false);
@@ -131,7 +134,12 @@ export default function ProjectScreen() {
         </View>
 
         {arranging && (
-          <Text style={st.hint}>Move frames earlier or later, set the cover, or take frames out. Frames stay on their rolls.</Text>
+          <View style={st.legend}>
+            <Text style={st.hint}>Under each frame:</Text>
+            <Text style={st.hint}>‹ ›  move it earlier or later</Text>
+            <Text style={st.hint}>★  make it the cover, the photo on the project's card (filled star = the cover now)</Text>
+            <Text style={st.hint}>✕  take it out of the project. It stays on its roll; you'll be asked to confirm.</Text>
+          </View>
         )}
 
         {frames.length === 0 ? (
@@ -162,15 +170,32 @@ export default function ProjectScreen() {
                       {roll.name?.trim() || names.film(roll.filmStockId)} · {shot.frame}{isCover ? "  · cover" : ""}
                     </Text>
                   </TouchableOpacity>
-                  {arranging && (
+                  {arranging && removing === shot.id ? (
+                    <View style={st.arrRow}>
+                      <TouchableOpacity style={[st.arrBtn, st.confirmKeep]} onPress={() => setRemoving(null)} accessibilityRole="button">
+                        <Text style={st.confirmKeepText}>Keep</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={[st.arrBtn, st.confirmRemove]}
+                        onPress={() => {
+                          setRemoving(null);
+                          save({
+                            shotIds: shownIds.filter((x) => x !== shot.id),
+                            coverShotId: project.coverShotId === shot.id ? undefined : project.coverShotId,
+                          });
+                        }}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Take frame ${shot.frame} out of the project`}
+                      >
+                        <Text style={st.confirmRemoveText}>Take out</Text>
+                      </TouchableOpacity>
+                    </View>
+                  ) : arranging && (
                     <View style={st.arrRow}>
                       {iconBtn("chevron-left", "Move earlier", () => save({ shotIds: moveFrame(shownIds, shot.id, -1) }), i === 0)}
                       {iconBtn("chevron-right", "Move later", () => save({ shotIds: moveFrame(shownIds, shot.id, 1) }), i === frames.length - 1)}
                       {iconBtn(isCover ? "star" : "star-outline", "Make this the cover", () => save({ coverShotId: shot.id }), !shot.scanUri)}
-                      {iconBtn("close", "Take out of the project", () => save({
-                        shotIds: shownIds.filter((x) => x !== shot.id),
-                        coverShotId: project.coverShotId === shot.id ? undefined : project.coverShotId,
-                      }))}
+                      {iconBtn("close", "Take out of the project", () => setRemoving(shot.id))}
                     </View>
                   )}
                 </View>
@@ -219,7 +244,7 @@ export default function ProjectScreen() {
             onShare={(i) => {
               const hit = scanned[i];
               setViewing(null);
-              if (hit) { setSharingProject(false); setSharing([hit]); }
+              if (hit) afterModalCloses(() => { setSharingProject(false); setSharing([hit]); });
             }}
           />
         )}
@@ -258,7 +283,12 @@ const st = themedStyles(() => ({
   btnPrimaryText: { fontFamily: FONTS.sansBold, fontSize: 14, color: COLORS.bg },
   btnDanger: { borderColor: COLORS.danger, backgroundColor: COLORS.dangerBg },
   btnDangerText: { fontFamily: FONTS.sansBold, fontSize: 14, color: COLORS.dangerLight },
-  hint: { fontFamily: FONTS.sans, fontSize: 13, color: COLORS.textMuted, paddingHorizontal: 16, paddingBottom: 10 },
+  legend: { paddingBottom: 6 },
+  confirmKeep: { flex: 1 },
+  confirmKeepText: { fontFamily: FONTS.sans, fontSize: 12, color: COLORS.textSecondary },
+  confirmRemove: { flex: 1, borderColor: COLORS.danger, backgroundColor: COLORS.dangerBg },
+  confirmRemoveText: { fontFamily: FONTS.sansBold, fontSize: 12, color: COLORS.dangerLight },
+  hint: { fontFamily: FONTS.sans, fontSize: 13, lineHeight: 19, color: COLORS.textMuted, paddingHorizontal: 16, paddingBottom: 3 },
   empty: { fontFamily: FONTS.sans, fontSize: 14, color: COLORS.textMuted, textAlign: "center", marginTop: 24, paddingHorizontal: 16 },
   grid: { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 12, gap: 8, borderTopWidth: 1, borderTopColor: COLORS.borderSubtle, paddingTop: 12 },
   cell: { width: 160, flexGrow: 1, maxWidth: 220, gap: 4 },

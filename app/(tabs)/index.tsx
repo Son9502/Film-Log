@@ -14,6 +14,8 @@ import Dropdown from "@/components/Dropdown";
 import { RollDetail } from "@/components/RollDetail";
 import { FrameSearch } from "@/components/FrameSearch";
 import { ProjectList } from "@/components/ProjectList";
+import { ScanThumb } from "@/components/ScanThumb";
+import { rollCover } from "@/utils/rollCover";
 import { toggleSelected } from "@/utils/frameSelection";
 import { deleteRollsConfirmText, pruneRollSelection } from "@/utils/rollSelection";
 import { useLayout } from "@/hooks/useLayout";
@@ -22,7 +24,7 @@ import { themedStyles } from "@/theme/themedStyles";
 
 export default function RollsScreen() {
   const router = useRouter();
-  const { rolls, cameras, filmStocks, hydrated, user, rollSync, syncConflicts, syncNotices, dismissSyncNotices, deleteRolls } = useFilmLogStore();
+  const { rolls, cameras, filmStocks, hydrated, user, rollSync, syncConflicts, syncNotices, dismissSyncNotices, deleteRolls, rollCardStyle } = useFilmLogStore();
   const [filters, setFilters] = useState<RollFilters>({});
   const [showFilters, setShowFilters] = useState(false);
   // Wide windows show the list and the open roll side by side.
@@ -85,6 +87,11 @@ export default function RollsScreen() {
     const cameraName = getCameraName(item.cameraId);
 
     const isSelected = selected.has(item.id);
+    const { cover, strip } = rollCardStyle === "plain" ? { cover: undefined, strip: [] } : rollCover(item);
+    // Cover photo (or a frame-shaped placeholder naming the film), per Settings → Appearance.
+    const thumb = (style: object) => cover?.scanUri
+      ? <ScanThumb path={cover.scanUri} style={style} resizeMode="cover" />
+      : <View style={[style, s.coverEmpty]}><Text style={s.coverEmptyText} numberOfLines={2}>{filmName}</Text></View>;
     return (
       <TouchableOpacity
         style={[s.card, selecting && s.cardSelecting, !selecting && item.id === openRollId && s.cardOpen, isSelected && s.cardSelected]}
@@ -102,7 +109,18 @@ export default function RollsScreen() {
             {isSelected && <Text style={s.checkboxMark}>✓</Text>}
           </View>
         )}
+        {rollCardStyle === "strip" && (
+          <View style={[s.stripRow, !cover && s.stripRowEmpty]}>
+            {thumb(cover ? s.stripCover : s.stripCoverEmpty)}
+            {cover && strip.length > 0 && (
+              <View style={s.stripSide}>
+                {strip.map((sh) => <ScanThumb key={sh.id} path={sh.scanUri!} style={s.stripFrame} resizeMode="cover" />)}
+              </View>
+            )}
+          </View>
+        )}
         <View style={s.cardHeader}>
+          {rollCardStyle === "compact" && thumb(s.thumb)}
           <View style={s.cardLeft}>
             <Text style={s.rollName}>{item.name?.trim() || filmName}</Text>
             {!!item.name?.trim() && <Text style={s.filmName}>{filmName}</Text>}
@@ -445,7 +463,16 @@ const s = themedStyles(() => ({
     marginBottom: 12,
     padding: 14,
   },
-  cardHeader: { flexDirection: "row", justifyContent: "space-between", marginBottom: 10 },
+  cardHeader: { flexDirection: "row", justifyContent: "space-between", marginBottom: 10, gap: 12 },
+  thumb: { width: 84, height: 56, borderRadius: RADIUS.sm, backgroundColor: COLORS.bgElevated },
+  coverEmpty: { alignItems: "center", justifyContent: "center", borderWidth: 1, borderStyle: "dashed", borderColor: COLORS.border, padding: 4 },
+  coverEmptyText: { fontFamily: FONTS.mono, fontSize: 10, color: COLORS.textMuted, textAlign: "center" },
+  stripRow: { flexDirection: "row", gap: 2, height: 128, marginBottom: 12, borderRadius: RADIUS.sm, overflow: "hidden" },
+  stripCover: { flex: 2, height: 128, backgroundColor: COLORS.bgElevated },
+  stripSide: { flex: 1, gap: 2 },
+  stripRowEmpty: { height: 48 },
+  stripCoverEmpty: { flex: 1, height: 48 },
+  stripFrame: { flex: 1, width: "100%", backgroundColor: COLORS.bgElevated },
   cardLeft: { flex: 1, paddingRight: 8 },
   cardRight: { alignItems: "flex-end" },
   rollName: { fontSize: 18, color: COLORS.textPrimary, marginBottom: 2, fontFamily: FONTS.sansBold },
