@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Platform, TextInput, Switch } from "react-native";
 import { useRouter } from "expo-router";
 import { COLORS, SOCIAL_ENABLED, FONTS, RADIUS } from "@/constants";
@@ -17,8 +17,21 @@ import { ACCENTS, COLOR_MODES, FONT_CHOICES, TEXT_SIZES, fontStacks } from "@/th
 import { RESET_WORD, resetConfirmed, resetSummary, resetSummaryLines } from "@/utils/factoryReset";
 import { DELETE_WORD, deleteConfirmed } from "@/utils/accountDeletion";
 import { ROLL_CARD_STYLES } from "@/utils/rollCover";
+import { RollCardSketch } from "@/components/RollCardSketch";
+
+// Where Settings was scrolled to. Changing the font, size or colour rebuilds every screen
+// (so all styles pick it up), which would otherwise jump this page back to the top.
+let savedScrollY = 0;
 
 export default function SettingsScreen() {
+  const scrollRef = useRef<{ scrollTo: (o: { y: number; animated?: boolean }) => void } | null>(null);
+  useEffect(() => {
+    if (savedScrollY <= 0) return;
+    const y = savedScrollY;
+    // After layout, so the content is tall enough to scroll that far.
+    const t = setTimeout(() => scrollRef.current?.scrollTo({ y, animated: false }), 0);
+    return () => clearTimeout(t);
+  }, []);
   const router = useRouter();
   const {
     user, clearUserData, rolls, cameras, lenses, filmStocks,
@@ -110,7 +123,13 @@ export default function SettingsScreen() {
   };
 
   return (
-    <ScrollView style={s.screen} contentContainerStyle={s.container}>
+    <ScrollView
+      ref={scrollRef as never}
+      style={s.screen}
+      contentContainerStyle={s.container}
+      scrollEventThrottle={100}
+      onScroll={(e) => { savedScrollY = e.nativeEvent.contentOffset.y; }}
+    >
       <Text style={s.sectionLabel}>Sync</Text>
       <SyncPanel />
       <View style={{ height: 24 }} />
@@ -289,8 +308,13 @@ export default function SettingsScreen() {
                 accessibilityState={{ checked: on }}
                 accessibilityLabel={`Roll cards: ${c.label}`}
               >
-                <Text style={[s.appChoiceText, on && s.appChoiceTextOn]}>{c.label}</Text>
-                <Text style={s.fontNote}>{c.note}</Text>
+                <View style={s.cardChoiceRow}>
+                  <RollCardSketch variant={c.id} mini />
+                  <View style={s.cardChoiceText}>
+                    <Text style={[s.appChoiceText, on && s.appChoiceTextOn]}>{c.label}</Text>
+                    <Text style={s.fontNote}>{c.note}</Text>
+                  </View>
+                </View>
               </TouchableOpacity>
             );
           })}
@@ -307,6 +331,8 @@ export default function SettingsScreen() {
           <View style={s.previewBtn}><Text style={s.previewBtnText}>Log Frame</Text></View>
           <Text style={s.previewSmall}>Loaded Nov 27, 2026</Text>
         </View>
+        <Text style={[s.previewLabel, s.previewSubLabel]}>ROLL CARD</Text>
+        <RollCardSketch variant={rollCardStyle} />
       </View>
 
       <Text style={[s.sectionLabel, { marginTop: 28 }]}>Units</Text>
@@ -488,6 +514,9 @@ const s = themedStyles(() => ({
   rowSub: { fontSize: 13, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 2, flexShrink: 1 },
   arrow: { fontSize: 20, color: COLORS.textDim },
   preview: { marginTop: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.bgCard, padding: 14, gap: 6, borderWidth: 1, borderColor: COLORS.borderSubtle },
+  previewSubLabel: { marginTop: 10 },
+  cardChoiceRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  cardChoiceText: { flex: 1 },
   previewLabel: { fontFamily: FONTS.mono, fontSize: 11, letterSpacing: 2, color: COLORS.textMuted },
   previewTitle: { fontFamily: FONTS.sansBold, fontSize: 18, color: COLORS.textPrimary },
   previewMono: { fontFamily: FONTS.mono, fontSize: 13, color: COLORS.amberLight },

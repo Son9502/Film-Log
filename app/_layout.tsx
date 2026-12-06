@@ -22,6 +22,7 @@ import { introAction, introSeenKey } from "@/utils/intro";
 import { useLayout } from "@/hooks/useLayout";
 import { CONTENT_MAX_WIDTH } from "@/utils/layout";
 import { appearanceVersion, applyAppearance, colorScheme, themedText } from "@/theme/themedStyles";
+import { applyWebChrome } from "@/theme/webChrome";
 
 export default function RootLayout() {
   // The keys must match the family names in FONTS (src/constants).
@@ -43,6 +44,8 @@ export default function RootLayout() {
   applyAppearance(appearance, systemScheme);
   const scheme = colorScheme();
   const appearanceKey = appearanceVersion();
+  // Safari's bars and the page behind the app follow the app's background (not white).
+  useEffect(() => { applyWebChrome(COLORS.bg); }, [appearanceKey]);
   // Navigation chrome in the app's colours. Without it, areas the screens don't cover
   // (beside a width-capped screen on a wide window) show the default light grey.
   const navTheme = useMemo(() => {

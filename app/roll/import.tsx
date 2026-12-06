@@ -383,41 +383,44 @@ export default function ImportScansScreen() {
         <View style={s.pickerOverlay}>
           <View style={s.pickerSheet}>
             <Text style={s.pickerTitle}>Assign to Frame</Text>
-            <TouchableOpacity
-              style={s.pickerOption}
-              onPress={() => assigningFile && skipFrameBefore(assigningFile)}
-            >
-              <Text style={s.pickerOptionText}>Skip a frame before this photo</Text>
-              <Text style={s.pickerOptionSub}>Moves this photo and all later ones down one frame</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={s.pickerOption}
-              onPress={() => assigningFile && assignFrame(assigningFile, null)}
-            >
-              <Text style={s.pickerOptionMuted}>Unassigned</Text>
-            </TouchableOpacity>
-            {frameNumbers.map((fn) => {
-              const isCurrentFile = assigningFile !== null && assignments[assigningFile] === fn;
-              const takenBy = Object.keys(assignments).find(
-                (k) => k !== assigningFile && assignments[k] === fn,
-              );
-              return (
-                <TouchableOpacity
-                  key={fn}
-                  style={[s.pickerOption, isCurrentFile && s.pickerOptionActive]}
-                  onPress={() => assigningFile && assignFrame(assigningFile, fn)}
-                >
-                  <Text style={[s.pickerOptionText, isCurrentFile && s.pickerOptionTextActive]}>
-                    Frame {fn}
-                  </Text>
-                  {takenBy && !isCurrentFile && (
-                    <Text style={s.pickerOptionSub} numberOfLines={1}>
-                      Currently: {files.find((file) => file.id === takenBy)?.name}
+            {/* The frames scroll; the title and Cancel stay put. */}
+            <ScrollView style={s.pickerList} contentContainerStyle={s.pickerListContent}>
+              <TouchableOpacity
+                style={s.pickerOption}
+                onPress={() => assigningFile && skipFrameBefore(assigningFile)}
+              >
+                <Text style={s.pickerOptionText}>Skip a frame before this photo</Text>
+                <Text style={s.pickerOptionSub}>Moves this photo and all later ones down one frame</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={s.pickerOption}
+                onPress={() => assigningFile && assignFrame(assigningFile, null)}
+              >
+                <Text style={s.pickerOptionMuted}>Unassigned</Text>
+              </TouchableOpacity>
+              {frameNumbers.map((fn) => {
+                const isCurrentFile = assigningFile !== null && assignments[assigningFile] === fn;
+                const takenBy = Object.keys(assignments).find(
+                  (k) => k !== assigningFile && assignments[k] === fn,
+                );
+                return (
+                  <TouchableOpacity
+                    key={fn}
+                    style={[s.pickerOption, isCurrentFile && s.pickerOptionActive]}
+                    onPress={() => assigningFile && assignFrame(assigningFile, fn)}
+                  >
+                    <Text style={[s.pickerOptionText, isCurrentFile && s.pickerOptionTextActive]}>
+                      Frame {fn}
                     </Text>
-                  )}
-                </TouchableOpacity>
-              );
-            })}
+                    {takenBy && !isCurrentFile && (
+                      <Text style={s.pickerOptionSub} numberOfLines={1}>
+                        Currently: {files.find((file) => file.id === takenBy)?.name}
+                      </Text>
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
             <TouchableOpacity style={s.pickerCancel} onPress={() => setAssigningFile(null)}>
               <Text style={s.pickerCancelText}>Cancel</Text>
             </TouchableOpacity>
@@ -461,7 +464,7 @@ const s = themedStyles(() => ({
   },
   mismatchText: { fontSize: 14, color: COLORS.textMuted, fontFamily: FONTS.sans, lineHeight: 21 },
   createFramesBtn: { borderRadius: RADIUS.md, marginTop: 10, borderWidth: 1, borderColor: COLORS.amber, paddingVertical: 8, alignItems: "center" },
-  createFramesText: { fontSize: 14, color: COLORS.amberLight, fontFamily: FONTS.sans, letterSpacing: 0.5, textAlign: "center" },
+  createFramesText: { fontSize: 14, color: COLORS.amberLight, fontFamily: FONTS.sans, textAlign: "center" },
   mismatchHighlight: { color: COLORS.amber },
 
   btn: { borderRadius: RADIUS.md, flex: 1, backgroundColor: COLORS.amber, paddingVertical: 14, alignItems: "center" },
@@ -493,6 +496,8 @@ const s = themedStyles(() => ({
     backgroundColor: COLORS.bgElevated, borderTopWidth: 1,
     borderTopColor: COLORS.border, paddingTop: 20, paddingBottom: 40, maxHeight: "80%",
   },
+  pickerList: { flexShrink: 1 },
+  pickerListContent: { paddingBottom: 4 },
   pickerTitle: {
     fontSize: 15, color: COLORS.amberLight, letterSpacing: 1, textTransform: "uppercase",
     fontFamily: FONTS.mono, marginBottom: 8, paddingHorizontal: 20,
@@ -507,5 +512,5 @@ const s = themedStyles(() => ({
   pickerOptionSub: { fontSize: 13, color: COLORS.textDim, fontFamily: FONTS.sans, marginTop: 2 },
   pickerOptionMuted: { fontSize: 13, color: COLORS.textDim, fontFamily: FONTS.sans },
   pickerCancel: { paddingVertical: 16, alignItems: "center" },
-  pickerCancelText: { fontSize: 14, color: COLORS.textMuted, fontFamily: FONTS.sans, letterSpacing: 1 },
+  pickerCancelText: { fontSize: 14, color: COLORS.textMuted, fontFamily: FONTS.sans },
 }));

@@ -823,7 +823,7 @@ const s = themedStyles(() => ({
   dropoffTitle: { fontSize: 15, color: COLORS.textPrimary, fontFamily: FONTS.sans },
   dropoffLine: { fontSize: 14, color: COLORS.textMuted, fontFamily: FONTS.sans, marginTop: 3 },
   advanceBtn: { borderRadius: RADIUS.md, minHeight: 44, maxWidth: "100%", justifyContent: "center", paddingHorizontal: 10, paddingVertical: 6, borderWidth: 1, borderColor: COLORS.amberDim },
-  advanceText: { fontSize: 14, color: COLORS.amberLight, fontFamily: FONTS.sans, letterSpacing: 0.5, flexShrink: 1 },
+  advanceText: { fontSize: 14, color: COLORS.amberLight, fontFamily: FONTS.sans, flexShrink: 1 },
 
   actionRow: { flexDirection: "row", flexWrap: "wrap", gap: 16, borderTopWidth: 1, borderTopColor: COLORS.borderSubtle, paddingTop: 12 },
   actionBtn: {},

@@ -4,7 +4,7 @@
 -- 1. Public rolls are off until the social features (v2). A public roll let any
 --    signed-in user read its frames, including GPS coordinates and notes, and
 --    anyone can sign up. Owners still read their own rows through "own rows".
---    v2 brings sharing back with locations removed (see ROADMAP.md).
+--    v2 brings sharing back with locations removed (see docs/documents/ROADMAP.md).
 -- 2. The "scans" bucket is kept private, and the server enforces the same limits
 --    as the app (50 MB, images only), so calling the API directly can't skip them.
 -- 3. Scans get an UPDATE policy: re-uploading a frame's scan uses upsert, which

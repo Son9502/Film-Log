@@ -3,7 +3,7 @@
 // The Anthropic API key lives only here (a Supabase secret), never in the app.
 //
 // Deploy: npx supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
-//         npx supabase functions deploy film-advisor          (see SETUP.md)
+//         npx supabase functions deploy film-advisor          (see docs/documents/SETUP.md)
 // Optional secrets: ADVISOR_DAILY_LIMIT (questions per user per day, default 20).
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk@1";

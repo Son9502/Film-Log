@@ -1,6 +1,6 @@
 # Film Log: every feature
 
-The full list (the [README](README.md) has the highlights).
+The full list (the [README](../../README.md) has the highlights).
 
 ## Features
 

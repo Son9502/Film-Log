@@ -227,7 +227,7 @@ const s = themedStyles(() => ({
   tabs: { borderRadius: RADIUS.md, overflow: "hidden", flexDirection: "row", borderWidth: 1, borderColor: COLORS.border },
   tab: { flex: 1, paddingVertical: 10, alignItems: "center" },
   tabActive: { backgroundColor: COLORS.amberDim },
-  tabText: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.sans, letterSpacing: 1 },
+  tabText: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONTS.sans },
   tabTextActive: { color: COLORS.textPrimary },
   label: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.mono, letterSpacing: 1, marginTop: 14, marginBottom: 6, textTransform: "uppercase" },
   row: { flexDirection: "row", gap: 10 },
@@ -247,5 +247,5 @@ const s = themedStyles(() => ({
   disclaimer: { fontSize: 10, color: COLORS.textDim, fontFamily: FONTS.sans, marginTop: 16, textAlign: "center" },
   saveBox: { marginTop: 16, borderTopWidth: 1, borderTopColor: COLORS.border, paddingTop: 14 },
   saveBtn: { borderRadius: RADIUS.md, marginTop: 10, backgroundColor: COLORS.amberDim, paddingVertical: 11, alignItems: "center" },
-  saveBtnText: { color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 12, letterSpacing: 1 },
+  saveBtnText: { color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 12 },
 }));

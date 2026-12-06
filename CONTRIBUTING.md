@@ -18,7 +18,7 @@ Small, focused PRs are reviewed fastest. One feature or fix per PR.
 
 ## Setting up
 
-Follow **[SETUP.md](SETUP.md)**: install, your own Supabase project (the SQL scripts to run, in order), `.env`, and running the app on the web or a phone. Use **your own** Supabase project for development, never someone else's.
+Follow **[SETUP.md](docs/documents/SETUP.md)**: install, your own Supabase project (the SQL scripts to run, in order), `.env`, and running the app on the web or a phone. Use **your own** Supabase project for development, never someone else's.
 
 Before opening a PR:
 
@@ -37,14 +37,14 @@ These are checked in review. A PR that breaks one won't be merged, however good 
 - **Every new table needs row-level security.** Enable RLS, add owner-only policies (`auth.uid() = user_id`), revoke `anon`, and add a test in `supabase/tests/` showing another user can't read or change the rows. Database changes go in a new numbered script (`supabase/NN_name.sql`) that's safe to re-run; never edit a script that's already been released.
 - **The server enforces the rules.** Checks in the app are for convenience; access, sizes and types are enforced by row-level security, bucket settings, database functions and Edge Functions.
 - **Private by default.** Nothing becomes visible to other people unless the user publishes it, and published things never include GPS, notes, places or prices.
-- **No new outside services without discussion.** Anything that sends users' data somewhere new (analytics, an API, a CDN) needs an issue first and a change to the [privacy policy](PRIVACY.md) (`src/content/privacy.ts`, kept in step with `PRIVACY.md`).
+- **No new outside services without discussion.** Anything that sends users' data somewhere new (analytics, an API, a CDN) needs an issue first and a change to the [privacy policy](docs/documents/PRIVACY.md) (`src/content/privacy.ts`, kept in step with `PRIVACY.md`).
 
 ## Code
 
 - **TypeScript**, React Native with Expo Router. Logic goes in `src/utils/` as plain functions **with Jest tests**; screens stay thin. Roll-page features go in their own component under `src/components/roll/`.
 - Styles use `themedStyles` (so Settings → Appearance applies), not `StyleSheet.create`.
 - Buttons and inputs need accessibility labels, and touch targets at least 44 px.
-- **Update the docs in the same PR** when behaviour changes: [FEATURES.md](FEATURES.md), [ARCHITECTURE.md](ARCHITECTURE.md), [SETUP.md](SETUP.md), [ROADMAP.md](ROADMAP.md), and [MANUAL_TESTS.md](MANUAL_TESTS.md) for anything that needs checking by hand.
+- **Update the docs in the same PR** when behaviour changes: [FEATURES.md](docs/documents/FEATURES.md), [ARCHITECTURE.md](docs/documents/ARCHITECTURE.md), [SETUP.md](docs/documents/SETUP.md), [ROADMAP.md](docs/documents/ROADMAP.md), and [MANUAL_TESTS.md](docs/documents/MANUAL_TESTS.md) for anything that needs checking by hand.
 - Commit messages: a short summary line (`fix(search): …`, `feat(projects): …`), then why.
 
 ## Recipes and other reference data

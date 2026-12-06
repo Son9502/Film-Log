@@ -265,9 +265,9 @@ const s = themedStyles(() => ({
     fontFamily: FONTS.mono,
   },
   editActions: { flexDirection: "row", gap: 14 },
-  actionLink: { fontSize: 10, color: COLORS.amber, fontFamily: FONTS.sans, letterSpacing: 1 },
-  cancelLink: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans, letterSpacing: 1 },
-  saveLink: { fontSize: 10, color: COLORS.success, fontFamily: FONTS.sans, letterSpacing: 1 },
+  actionLink: { fontSize: 10, color: COLORS.amber, fontFamily: FONTS.sans },
+  cancelLink: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans },
+  saveLink: { fontSize: 10, color: COLORS.success, fontFamily: FONTS.sans },
 
   bodyInput: { borderRadius: RADIUS.md,
     color: COLORS.textPrimary, fontFamily: FONTS.sans, fontSize: 13,
@@ -287,7 +287,7 @@ const s = themedStyles(() => ({
     marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: COLORS.borderSubtle,
   },
   deleteConfirm: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONTS.sans },
-  deleteLink: { fontSize: 10, color: COLORS.danger, fontFamily: FONTS.sans, letterSpacing: 0.5 },
+  deleteLink: { fontSize: 10, color: COLORS.danger, fontFamily: FONTS.sans },
   deleteYes: { fontSize: 10, color: COLORS.danger, fontFamily: FONTS.sans },
   deleteNo: { fontSize: 10, color: COLORS.amber, fontFamily: FONTS.sans },
 
