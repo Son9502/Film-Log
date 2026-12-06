@@ -1,0 +1,7 @@
+# Every change needs the maintainer's review (with "Require review from Code Owners" on in
+# the branch protection for main). Database scripts, server functions and CI matter most.
+*                     @Son9502
+/supabase/            @Son9502
+/.github/             @Son9502
+/package.json         @Son9502
+/package-lock.json    @Son9502

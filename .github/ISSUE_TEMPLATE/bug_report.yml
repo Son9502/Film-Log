@@ -1,0 +1,46 @@
+name: Bug report
+description: Something in Film Log doesn't work as it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. **Security problems go to SECURITY.md, not here.** Please don't include passwords, keys, or other people's personal details; this issue is public.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a roll …
+        2. Tap …
+        3. See …
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - Website (computer)
+        - Website (phone browser)
+        - Phone app (Expo Go)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Browser or device
+      placeholder: "Safari 18 on iPhone 15, Chrome 131 on Windows, …"
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or error messages
+      description: Crop out anything personal (email, locations).
