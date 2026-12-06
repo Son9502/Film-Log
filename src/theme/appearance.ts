@@ -1,19 +1,58 @@
 /**
- * Appearance settings (Settings → Appearance): text size, font and accent colour.
+ * Appearance settings (Settings → Appearance): light or dark, text size, font and accent colour.
  * Pure rules only; src/theme/themedStyles.ts applies them to every screen's styles.
  */
 
 export type TextSize = "small" | "default" | "large" | "xlarge";
 export type FontChoice = "plex" | "system" | "typewriter";
 export type Accent = "amber" | "safelight" | "cyanotype" | "green";
+/** What the user picks; Auto follows the phone or computer. */
+export type ColorMode = "dark" | "light" | "auto";
+/** What is actually shown. */
+export type Scheme = "dark" | "light";
 
 export interface Appearance {
+  mode: ColorMode;
   textSize: TextSize;
   font: FontChoice;
   accent: Accent;
 }
 
-export const DEFAULT_APPEARANCE: Appearance = { textSize: "default", font: "plex", accent: "amber" };
+export const DEFAULT_APPEARANCE: Appearance = { mode: "dark", textSize: "default", font: "plex", accent: "amber" };
+
+export const COLOR_MODES: { id: ColorMode; label: string }[] = [
+  { id: "dark", label: "Dark" },
+  { id: "light", label: "Light" },
+  { id: "auto", label: "Auto" },
+];
+
+/** The scheme to show: Auto follows the system, and falls back to dark when it's unknown. */
+export function resolveScheme(mode: ColorMode, system: string | null | undefined): Scheme {
+  if (mode === "auto") return system === "light" ? "light" : "dark";
+  return mode;
+}
+
+/** Every colour in COLORS except the accent shades, for each scheme. */
+export const PALETTES: Record<Scheme, {
+  bg: string; bgCard: string; bgElevated: string; bgSidebar: string; border: string; borderSubtle: string;
+  textPrimary: string; textSecondary: string; textMuted: string; textDim: string;
+  danger: string; dangerLight: string; dangerBg: string; success: string; successLight: string; info: string;
+}> = {
+  dark: {
+    bg: "#101820", bgCard: "#19242d", bgElevated: "#24333e", bgSidebar: "#0d141a",
+    border: "#52616b", borderSubtle: "#364651",
+    textPrimary: "#f0e6d0", textSecondary: "#e8dcc8", textMuted: "#c0cbd0", textDim: "#adbac1",
+    danger: "#8b3030", dangerLight: "#ff9588", dangerBg: "#2a1a1c", success: "#4a8a4a", successLight: "#87c987", info: "#4a4a8a",
+  },
+  // Warm paper, like a contact sheet. Text and borders are dark enough to read in daylight.
+  light: {
+    bg: "#f4efe4", bgCard: "#fffbf3", bgElevated: "#e9e2d4", bgSidebar: "#ebe4d6",
+    border: "#9a917f", borderSubtle: "#d5ccbb",
+    textPrimary: "#1b2329", textSecondary: "#2a333a", textMuted: "#4c565e", textDim: "#5b666e",
+    // Danger buttons carry textPrimary, so the fill is a soft red the dark text reads on.
+    danger: "#e0928a", dangerLight: "#a3261b", dangerBg: "#f6dcd8", success: "#3d7a3d", successLight: "#2f6a2e", info: "#4a4a8a",
+  },
+};
 
 export const TEXT_SIZES: { id: TextSize; label: string; scale: number }[] = [
   { id: "small", label: "Small", scale: 0.9 },
@@ -28,18 +67,40 @@ export const FONT_CHOICES: { id: FontChoice; label: string; note: string }[] = [
   { id: "typewriter", label: "Typewriter", note: "The original Courier look" },
 ];
 
-/** The three accent shades: main (buttons, bars), light (text, active tabs), dim (fills). */
-export const ACCENTS: { id: Accent; label: string; amber: string; amberLight: string; amberDim: string }[] = [
-  { id: "amber", label: "Amber", amber: "#b8860b", amberLight: "#d4a017", amberDim: "#7a5a08" },
-  { id: "safelight", label: "Safelight red", amber: "#b5452f", amberLight: "#e0705f", amberDim: "#6e2a1f" },
-  { id: "cyanotype", label: "Cyanotype blue", amber: "#2f7f9a", amberLight: "#5fb3cf", amberDim: "#1d4d5e" },
-  { id: "green", label: "Darkroom green", amber: "#4c8a4a", amberLight: "#7fbf7f", amberDim: "#2f5a2e" },
+interface AccentShades { amber: string; amberLight: string; amberDim: string }
+
+/**
+ * The three accent shades: main (buttons, bars), light (text, active tabs), dim (fills).
+ * In light mode "light" means the readable one: it's darker, so it stands out on paper.
+ */
+export const ACCENTS: { id: Accent; label: string; dark: AccentShades; light: AccentShades }[] = [
+  {
+    id: "amber", label: "Amber",
+    dark: { amber: "#b8860b", amberLight: "#d4a017", amberDim: "#7a5a08" },
+    light: { amber: "#7f5c06", amberLight: "#7a5806", amberDim: "#d9bf72" },
+  },
+  {
+    id: "safelight", label: "Safelight red",
+    dark: { amber: "#b5452f", amberLight: "#e0705f", amberDim: "#6e2a1f" },
+    light: { amber: "#a0392a", amberLight: "#9a3322", amberDim: "#e6a797" },
+  },
+  {
+    id: "cyanotype", label: "Cyanotype blue",
+    dark: { amber: "#2f7f9a", amberLight: "#5fb3cf", amberDim: "#1d4d5e" },
+    light: { amber: "#1f6680", amberLight: "#1b5f77", amberDim: "#99c6d8" },
+  },
+  {
+    id: "green", label: "Darkroom green",
+    dark: { amber: "#4c8a4a", amberLight: "#7fbf7f", amberDim: "#2f5a2e" },
+    light: { amber: "#356e33", amberLight: "#2f6a2e", amberDim: "#a6cfa5" },
+  },
 ];
 
 /** Reads a stored value, falling back to the default for anything unknown or missing. */
 export function parseAppearance(raw: unknown): Appearance {
   const r = (raw && typeof raw === "object" ? raw : {}) as Partial<Record<keyof Appearance, unknown>>;
   return {
+    mode: COLOR_MODES.some((m) => m.id === r.mode) ? (r.mode as ColorMode) : DEFAULT_APPEARANCE.mode,
     textSize: TEXT_SIZES.some((t) => t.id === r.textSize) ? (r.textSize as TextSize) : DEFAULT_APPEARANCE.textSize,
     font: FONT_CHOICES.some((f) => f.id === r.font) ? (r.font as FontChoice) : DEFAULT_APPEARANCE.font,
     accent: ACCENTS.some((a) => a.id === r.accent) ? (r.accent as Accent) : DEFAULT_APPEARANCE.accent,
@@ -50,9 +111,9 @@ export function textScale(size: TextSize): number {
   return TEXT_SIZES.find((t) => t.id === size)?.scale ?? 1;
 }
 
-export function accentColors(accent: Accent) {
+export function accentColors(accent: Accent, scheme: Scheme = "dark"): AccentShades {
   const a = ACCENTS.find((x) => x.id === accent) ?? ACCENTS[0];
-  return { amber: a.amber, amberLight: a.amberLight, amberDim: a.amberDim };
+  return { ...a[scheme] };
 }
 
 /** What each IBM Plex family name in FONTS means, so another font can stand in for it. */

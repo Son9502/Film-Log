@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { FlatList, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { COLORS, FONTS, MAX_STARS, RADIUS } from "@/constants";
 import { useFilmLogStore } from "@/store";
-import { themedStyles } from "@/theme/themedStyles";
+import { colorScheme, themedStyles } from "@/theme/themedStyles";
 import { ScanThumb } from "@/components/ScanThumb";
 import { KEEPER_RATING, searchFrames, type FrameHit, type FrameSort } from "@/utils/frameSearch";
 import { frameLensId, lensName } from "@/utils/lens";
@@ -155,7 +155,7 @@ const st = themedStyles(() => ({
   rowOpen: { borderColor: COLORS.amber },
   thumb: { width: 72, height: 48, borderRadius: RADIUS.sm },
   thumbEmpty: { backgroundColor: COLORS.bgElevated, alignItems: "center", justifyContent: "center" },
-  thumbNum: { fontFamily: FONTS.mono, fontSize: 13, color: COLORS.amberDim },
+  thumbNum: { fontFamily: FONTS.mono, fontSize: 13, color: colorScheme() === "light" ? COLORS.border : COLORS.amberDim },
   body: { flex: 1, minWidth: 0, gap: 2 },
   title: { fontFamily: FONTS.sansBold, fontSize: 14, color: COLORS.textPrimary },
   frameNo: { fontFamily: FONTS.mono, fontSize: 13, color: COLORS.amberLight },

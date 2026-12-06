@@ -150,7 +150,7 @@ const s = themedStyles(() => ({
   chipText: { color: COLORS.textMuted, fontFamily: FONTS.mono, fontSize: 11 },
   toggleRow: { borderRadius: RADIUS.lg, flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: COLORS.bgCard, paddingHorizontal: 12, paddingVertical: 10, marginTop: 12 },
   toggleLabel: { fontSize: 13, color: COLORS.textPrimary, fontFamily: FONTS.sans },
-  error: { color: "#c0392b", fontFamily: FONTS.sans, fontSize: 11, marginTop: 12 },
+  error: { color: COLORS.dangerLight, fontFamily: FONTS.sans, fontSize: 11, marginTop: 12 },
   saveBtn: { borderRadius: RADIUS.md, marginTop: 24, backgroundColor: COLORS.amber, paddingVertical: 14, alignItems: "center" },
   saveText: { color: COLORS.bg, fontFamily: FONTS.sansBold, fontSize: 14 },
   cancelBtn: { paddingVertical: 14, alignItems: "center", marginBottom: 20 },

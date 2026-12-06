@@ -445,7 +445,7 @@ const s = themedStyles(() => ({
     lineHeight: 22, marginBottom: 16,
   },
   warning: { fontSize: 14, color: COLORS.amberLight, fontFamily: FONTS.sans, marginBottom: 16 },
-  error: { fontSize: 14, color: "#ff9588", fontFamily: FONTS.sans, marginBottom: 12, lineHeight: 20 },
+  error: { fontSize: 14, color: COLORS.dangerLight, fontFamily: FONTS.sans, marginBottom: 12, lineHeight: 20 },
   muted: { fontSize: 15, color: COLORS.textMuted, fontFamily: FONTS.sans },
 
   optionBtn: { borderRadius: RADIUS.md,
