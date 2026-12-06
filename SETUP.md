@@ -86,6 +86,8 @@ Supabase provides `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE
 
 ### Film advisor (Edge Function)
 
+A step-by-step version for first-timers, with costs and troubleshooting, is in [docs/ADVISOR_SETUP.md](docs/ADVISOR_SETUP.md).
+
 The advisor calls Claude through the `film-advisor` Edge Function, which holds your Anthropic API key (never put it in `.env` or the app). Get a key at [console.anthropic.com](https://console.anthropic.com) → API Keys, and set a monthly spend limit there too. Then, after running `supabase/26_advisor.sql`:
 
 ```bash
