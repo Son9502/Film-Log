@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Image, Linking, Platform, ScrollView, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { Head } from "expo-router/head";
 import { COLORS, FONTS, RADIUS } from "@/constants";
 import { fetchPublicPage, reportPublicPage, type VisitorPage } from "@/services/supabase";
 import { themedStyles } from "@/theme/themedStyles";
@@ -68,6 +69,7 @@ export default function PublicPageScreen() {
     return (
       <View style={st.screen}>
         <Stack.Screen options={{ headerShown: false, title: "Not shared · Film Log" }} />
+        <Head><title>Not shared · Film Log</title></Head>
         {header}
         <View style={st.center}>
           <Text style={st.title} accessibilityRole="header">This page is no longer shared</Text>
@@ -83,6 +85,7 @@ export default function PublicPageScreen() {
   return (
     <View style={st.screen}>
       <Stack.Screen options={{ headerShown: false, title: `${page.title} · Film Log` }} />
+      <Head><title>{page.title} · Film Log</title></Head>
       {header}
       <ScrollView contentContainerStyle={st.content}>
         <Text style={st.title} accessibilityRole="header">{page.title}</Text>
