@@ -26,6 +26,8 @@ export default function ProjectScreen() {
   const [viewing, setViewing] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [sharing, setSharing] = useState<FrameHit[] | null>(null);
+  // True when the project's Share button opened the sheet (it then offers the public page too).
+  const [sharingProject, setSharingProject] = useState(false);
 
   const names = useMemo(() => ({
     film: (fid: string) => filmStocks.find((f) => f.id === fid)?.name ?? fid,
@@ -122,7 +124,7 @@ export default function ProjectScreen() {
             </TouchableOpacity>
           )}
           {scanned.length > 0 && !arranging && (
-            <TouchableOpacity style={st.btn} onPress={() => setSharing(scanned)} accessibilityRole="button">
+            <TouchableOpacity style={st.btn} onPress={() => { setSharingProject(true); setSharing(scanned); }} accessibilityRole="button">
               <Text style={st.btnText}>Share</Text>
             </TouchableOpacity>
           )}
@@ -217,13 +219,13 @@ export default function ProjectScreen() {
             onShare={(i) => {
               const hit = scanned[i];
               setViewing(null);
-              if (hit) setSharing([hit]);
+              if (hit) { setSharingProject(false); setSharing([hit]); }
             }}
           />
         )}
       </Modal>
 
-      <ShareSheet frames={sharing} title={project.title} onClose={() => setSharing(null)} />
+      <ShareSheet frames={sharing} title={project.title} onClose={() => setSharing(null)} project={sharingProject ? project : undefined} />
     </>
   );
 }
