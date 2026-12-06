@@ -176,13 +176,12 @@ Proportionate zero trust: never trust the app or the network; check every reques
 - ✅ Two-factor sign-in on the admin accounts.
 - ✅ Optional two-factor sign-in for app users, enforced by the database (`supabase/27`, `mfa_ok()`).
 - ✅ Dependabot, a CI audit that fails on critical vulnerabilities, `npm audit fix`.
-- ❌ Run `supabase/tests/*.sql` in CI against a disposable database (in progress).
+- ✅ The SQL tests run in CI on a database built from nothing (`supabase/00_base.sql`, `scripts/sql-tests.sh`, job "Database tests"; #51).
 - ❌ Switches only the owner can flip: GitHub secret scanning and push protection (Settings → Code security); Supabase leaked-password protection (Pro plan).
 - ❌ Glance at Supabase's auth and storage logs each month.
 
 ### What's left in v2
 
-- SQL tests in CI.
 - The two security switches above.
 - README screenshots of the v2 features.
 - The roll page's main button following the roll's status.
