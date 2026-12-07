@@ -10,7 +10,7 @@ By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md). **Found a
 2. **Fork** the repository to your own account.
 3. **Branch** from `main` with a short, descriptive name: `fix/frame-search-apertures`, `feat/roll-status-button`, `docs/setup-typo`.
 4. **Make the change**, with tests (below), and run the checks.
-5. **Open a pull request** into `main`, link the issue (`Closes #123`), and fill in the template. CI runs the type-check, the unit tests, a dependency audit and the database tests. A maintainer reviews every PR before it's merged; nothing is merged automatically.
+5. **Open a pull request** into `main`, link the issue (`Closes #123`), and fill in the template. CI runs the type-check, the unit tests, a dependency audit and the database tests ([Checks on your pull request](#checks-on-your-pull-request)). A maintainer reviews every PR before it's merged; nothing is merged automatically.
 
 Small, focused PRs are reviewed fastest. One feature or fix per PR.
 
@@ -23,11 +23,18 @@ Follow **[SETUP.md](docs/documents/SETUP.md)**: install, your own Supabase proje
 Before opening a PR:
 
 ```bash
-npx tsc --noEmit        # type-check
-npm test                # unit tests (Jest)
+npx tsc --noEmit                  # type-check
+npm test                          # unit tests (Jest)
+npx expo export --platform web    # the web build (what the live site is built from)
 ```
 
 Database tests (`supabase/tests/`) run in CI; to run them yourself you need Docker: `npx supabase start`, then `scripts/sql-tests.sh` (SETUP.md → Database tests).
+
+### Checks on your pull request
+
+- **First PR?** GitHub waits for a maintainer to approve the CI run, so the checks may show as pending for a while.
+- **What has to pass:** **CI / Type-check and tests** and **CI / Database tests**.
+- **The Vercel check will fail on PRs from forks** with "Authorization required to deploy". That's expected and isn't something you need to fix: Vercel only builds a preview once a maintainer has reviewed the change and authorized it.
 
 ## Rules that keep users' data safe
 
