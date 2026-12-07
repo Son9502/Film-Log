@@ -95,6 +95,7 @@ Only the **anon / publishable** key belongs in `.env`; row-level security is wha
 the data, and the `service_role` key never goes in the app. Setting up your own Supabase
 project (the SQL to run, in order), deploying the web app, and the project's structure are
 in **[SETUP.md](docs/documents/SETUP.md)**. Unit tests: `npm test`.
+Manual checks to run by hand are in **[MANUAL_TESTS.md](docs/documents/MANUAL_TESTS.md)**.
 
 ## Roadmap
 
