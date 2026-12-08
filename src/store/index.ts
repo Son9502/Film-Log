@@ -135,9 +135,10 @@ async function saveGear(table: "cameras" | "lenses", op: "insert" | "upsert", ro
 }
 
 
-/** Stored copies of the default stocks predate `process`; fill it in from the defaults. */
-const withDefaultProcesses = (stocks: FilmStock[]): FilmStock[] =>
-  stocks.map((f) => f.process ? f : { ...f, process: DEFAULT_FILM_STOCKS.find((d) => d.id === f.id)?.process });
+/** Built-ins always come from the code (so renames and newly added stocks appear);
+ *  stored copies only contribute custom stocks, which keep their own `process`. */
+export const mergeFilmStocks = (stocksRaw: string | null): FilmStock[] =>
+  [...DEFAULT_FILM_STOCKS, ...(stocksRaw ? (JSON.parse(stocksRaw) as FilmStock[]).filter((f) => f.isCustom) : [])];
 
 const isNetworkError = (e: unknown) =>
   e instanceof TypeError || /network request failed|failed to fetch|fetch failed|load failed/i.test(String((e as Error)?.message ?? e));
@@ -1767,7 +1768,7 @@ export const useFilmLogStore = create<FilmLogState>((set, get) => ({
         cameras: [...DEFAULT_CAMERAS, ...(camerasRaw ? (JSON.parse(camerasRaw) as Camera[]).filter((c) => c.isCustom) : [])],
         lenses: lensesRaw ? JSON.parse(lensesRaw) as Lens[] : [],
         projects: projectsRaw ? JSON.parse(projectsRaw) as Project[] : [],
-        filmStocks: stocksRaw ? withDefaultProcesses(JSON.parse(stocksRaw)) : DEFAULT_FILM_STOCKS,
+        filmStocks: mergeFilmStocks(stocksRaw),
         journals: journalsRaw ? JSON.parse(journalsRaw) : [],
         personalWalks: walksRaw ? JSON.parse(walksRaw) : [],
         completions: completionsRaw ? JSON.parse(completionsRaw) : [],
