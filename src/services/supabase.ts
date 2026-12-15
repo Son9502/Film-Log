@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { ShrinkItem, StoredScan } from "@/utils/shrinkScans";
 import { createSignedUrlCache } from "@/utils/signedUrlCache";
 import { getRandomBytes } from "expo-crypto";
-import { newPageId, type PublicFrame } from "@/utils/publicPage";
+import { newPageId, reportFailureMessage, type PublicFrame } from "@/utils/publicPage";
 import { cleanCode, needsTwoFactorCode } from "@/utils/twoFactor";
 import { advisorErrorMessage, type AdvisorChoice, type AdvisorTurn } from "@/utils/advisor";
 import {
@@ -306,7 +306,7 @@ export async function reportPublicPage(id: string, reason: string): Promise<void
     const res = (error as { context?: Response }).context;
     let msg: string | undefined;
     try { msg = res ? (await res.json())?.error : undefined; } catch { /* not JSON */ }
-    throw new Error(msg ?? "Couldn't send the report. Try again later.");
+    throw new Error(reportFailureMessage(error, msg));
   }
 }
 
