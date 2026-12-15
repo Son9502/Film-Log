@@ -32,7 +32,7 @@ Database tests (`supabase/tests/`) run in CI; to run them yourself you need Dock
 
 ### Checks on your pull request
 
-- **First PR?** GitHub waits for a maintainer to approve the CI run, so the checks may show as pending for a while.
+- **From a fork?** GitHub waits for a maintainer to approve each CI run, so the checks may show as pending for a while.
 - **What has to pass:** **CI / Type-check and tests** and **CI / Database tests**.
 - **The Vercel check will fail on PRs from forks** with "Authorization required to deploy". That's expected and isn't something you need to fix: Vercel only builds a preview once a maintainer has reviewed the change and authorized it.
 
