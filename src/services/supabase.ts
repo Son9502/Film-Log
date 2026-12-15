@@ -246,6 +246,13 @@ export async function getMyPublicPage(projectId: string): Promise<MyPublicPage |
   return data ? toMyPage(data) : null;
 }
 
+/** The project ids of this account's currently published pages, for Live badges on lists. */
+export async function listMyPublicPages(): Promise<Set<string>> {
+  const { data, error } = await supabase.from("public_pages").select("project_id").eq("published", true);
+  if (error) throw error;
+  return new Set((data ?? []).map((r: any) => r.project_id as string));
+}
+
 /**
  * Publishes (or refreshes) a project's page with a snapshot of its public frames. A page
  * that already exists keeps its link; `newLink` replaces the link (old ones stop working).
